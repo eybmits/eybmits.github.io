@@ -12,7 +12,7 @@ Markus Baumann, Jonas Stein, and Claudia Linnhoff-Popien. Submitted to Physical 
 
 Size-independent bounds on input memory under local depolarizing noise, with fresh-qubit supply as the limiting resource.
 
-[Full manuscript and Supplemental Material](https://github.com/eybmits/fresh-qubits-memory/blob/main/paper/memory_limits_prl_2026-10-19-concise.pdf) · [Code and data](https://github.com/eybmits/fresh-qubits-memory)
+[arXiv:2610.26228](https://arxiv.org/abs/2610.26228) · [DOI](https://doi.org/10.48550/arXiv.2610.26228) · [Full manuscript and Supplemental Material](https://github.com/eybmits/fresh-qubits-memory/blob/main/paper/memory_limits_prl_2026-10-19-concise.pdf) · [Code and data](https://github.com/eybmits/fresh-qubits-memory)
 
 ## Navigation
 
