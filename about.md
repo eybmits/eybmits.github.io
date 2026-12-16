@@ -1,45 +1,35 @@
 # About Markus Baumann
 
-I'm Markus Baumann, a researcher at LMU Munich / QAR-Lab working on Quantum Reservoir Computing, Quantum Machine Learning, and time-series forecasting. I keep research outputs reproducible and inspectable through public code, experiment manifests, cached artifacts, figures, and paper material where possible.
+I'm Markus Baumann, a researcher at LMU Munich and the Quantum Applications and Research Laboratory (QAR-Lab).
 
-This page follows the public GitHub profile as the ground truth for current project orientation.
+I want to find out how AI can accelerate science itself. My testing ground is quantum computation and quantum information: a field where questions can be stated precisely, answers can be checked rigorously, and real breakthroughs are still waiting to be found.
 
-## Current Research Focus
+Much of my work so far is on quantum reservoir computing: how much a noisy quantum system can remember, and what it can learn from a time series. Lately it has widened to quantum algorithms and to the physics of stochastic clocks.
 
-- Quantum Reservoir Computing with strict classical, feature-budget, and shot-budget controls
-- Quantum Machine Learning benchmarks where claims, baselines, and evidence stay auditable
-- Time-series forecasting from quantum measurement records and controlled reservoir features
-- Research reproducibility: scripts, manifests, cached artifacts, and publication figures
-- Quantum generative modeling, parametrized Hamiltonians, and optimization workflows
+I publish every result with its code and data, and where I can with machine-checked proofs, so that anyone can verify it instead of having to trust it.
 
-## Open Research
+## Latest paper
 
-- [The Fundamental Memory Ceiling of Noisy Quantum Reservoirs](https://arxiv.org/abs/2610.26228): Markus Baumann, Jonas Stein, and Claudia Linnhoff-Popien. Size-independent bounds on input memory under local depolarizing noise, with fresh-qubit supply as the limiting resource. Preprint, 19 October 2026; submitted to Physical Review Letters. [DOI](https://doi.org/10.48550/arXiv.2610.26228) · [Code and data](https://github.com/eybmits/fresh-qubits-memory) · [Full manuscript and Supplemental Material](https://github.com/eybmits/fresh-qubits-memory/blob/main/paper/memory_limits_prl_2026-10-19-concise.pdf).
-- QRC Operating Band: https://github.com/eybmits/qrc-operating-band
-- VQML Symmetry Artifact: https://github.com/eybmits/vqml-symmetry-artifact
-- IQP Generative Modeling: https://github.com/eybmits/iqp-generative-modeling
-- Hamiltonian Implicit Differentiation: https://github.com/eybmits/hamiltonian-implicit-differentiation
-- Statistically Learnable QRC: https://github.com/eybmits/qrc-statistical-learning
+[Can One Hear the Size of a Clock?](https://github.com/eybmits/can-one-hear-the-size-of-a-clock-code), with C. Linnhoff-Popien. Submitted to Physical Review Letters, 2026.
 
-## Public Documentation and Tools
+## All research
 
-- VibeTracker: https://eybmits.github.io/vibe-tracker-pages/ and https://github.com/eybmits/vibe-tracker
-- Interactive QRC learning platform: https://eybmits.github.io/qrc-learning-platform/ and https://github.com/eybmits/qrc-learning-platform
-- Research website and identity hub: https://eybmits.github.io and https://github.com/eybmits/research-website
-- Spaced-repetition tutor: https://memry-7ppl.onrender.com and https://github.com/eybmits/spaced-repetition-tutor
-- Terminal-first longevity tracker: https://eybmits.github.io/posts/2026/longevity-logbook and https://github.com/eybmits/longevity-logbook
-- 100x100 Pomodoro tracker: https://eybmits.github.io/pomodoro-100x100/#/ and https://github.com/eybmits/pomodoro-100x100
-- Cognitive decision tree: https://eybmits.github.io/cognitive-decision-tree/ and https://github.com/eybmits/cognitive-decision-tree
-- macOS writing assistant: https://github.com/eybmits/writing-assistant-macos
+- Papers: [Google Scholar](https://scholar.google.com/citations?hl=en&user=gjjgrw0AAAAJ)
+- Code and data: [GitHub](https://github.com/eybmits)
+
+## Projects
+
+- [100x100 Pomodoro](https://eybmits.github.io/pomodoro-100x100/#/)
+- [QRC learning platform](https://eybmits.github.io/qrc-learning-platform/)
+- [Longevity Logbook](https://eybmits.github.io/posts/2026/longevity-logbook/)
+- [Cognitive decision tree](https://eybmits.github.io/cognitive-decision-tree/)
+- [Spaced-repetition tutor](https://github.com/eybmits/spaced-repetition-tutor)
+- [Vibe Shuffle](https://github.com/eybmits/vibe-shuffle)
+- [Writing assistant for macOS](https://github.com/eybmits/writing-assistant-macos)
 
 ## Contact
 
-- Personal website: https://eybmits.github.io/
-- GitHub: https://github.com/eybmits
-- Google Scholar: https://scholar.google.com/citations?hl=en&user=gjjgrw0AAAAJ
-- LMU profile: https://www.ifi.lmu.de/mvs/de/team/kontaktseite/markus-baumann-eb504667.html
-- QAR-Lab: https://qarlab.de/en/
-- Email: markus.baumann@campus.lmu.de
+[Google Scholar](https://scholar.google.com/citations?hl=en&user=gjjgrw0AAAAJ) · [GitHub](https://github.com/eybmits) · [LMU](https://www.ifi.lmu.de/mvs/de/team/kontaktseite/markus-baumann-eb504667.html) · [QAR-Lab](https://qarlab.de/en/) · Email: see [the website](https://eybmits.github.io/about/#contact)
 
 ---
 

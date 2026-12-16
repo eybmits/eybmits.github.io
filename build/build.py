@@ -157,9 +157,10 @@ def build_home(posts):
 <a class="strong" href="https://github.com/eybmits/what-a-dissipative-quantum-system-remembers">What a Dissipative Quantum System Remembers</a>
 <div class="meta">manuscript and code</div>
 </div>
-<a class="more" href="/about/#open-research">All research and code</a>''') + row('Writing', writing + '\n<a class="more" href="/posts/">All writing</a>') + row('Projects', '''<div><a href="/posts/2026/longevity-logbook/">Longevity Logbook</a> <span class="muted">— a terminal-first training tracker</span></div>
+<div class="more">All papers on <a href="https://scholar.google.com/citations?hl=en&amp;user=gjjgrw0AAAAJ">Google Scholar</a> · all code on <a href="https://github.com/eybmits">GitHub</a></div>''') + row('Writing', writing + '\n<a class="more" href="/posts/">All writing</a>') + row('Projects', '''<div><a href="https://eybmits.github.io/pomodoro-100x100/#/">100x100 Pomodoro</a> <span class="muted">— 100 focused sessions in each of up to 100 skills</span></div>
+<div><a href="/posts/2026/longevity-logbook/">Longevity Logbook</a> <span class="muted">— a terminal-first training tracker</span></div>
 <div><a href="/posts/2026/brainfog-decision-tree-mvp/">Brainfog Decision Tree</a> <span class="muted">— a checklist as an animated decision tree</span></div>
-<a class="more" href="/about/#public-documentation-and-tools">All projects</a>''') + row('Elsewhere', f'<div class="links">\n{links_html()}\n</div>', 'last')
+<a class="more" href="/about/#projects">All projects</a>''') + row('Elsewhere', f'<div class="links">\n{links_html()}\n</div>', 'last')
     head = f'<script type="application/ld+json">{json.dumps(person)}</script>\n'
     write('index.html', page(NAME, DESCRIPTION, '/', main, extra_head=head, bar=False))
 
@@ -208,15 +209,11 @@ def build_post(p, posts):
 def build_about():
     with open(os.path.join(CONTENT, 'about.html')) as f:
         body = f.read()
-    main = f'''<article class="row post">
+    main = f'''<header class="row hero small">
 <div class="label"><img class="portrait" src="/assets/me.jpg" alt="Portrait of {NAME}" width="136" height="136"></div>
-<div class="body">
-<h1>About</h1>
-<div class="prose">
-{body}</div>
-</div>
-</article>
-'''
+<div class="body"><h1>About</h1></div>
+</header>
+''' + body
     write('about/index.html', page('About', DESCRIPTION, '/about/', main))
 
 
