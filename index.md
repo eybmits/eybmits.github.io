@@ -22,7 +22,7 @@ Size-independent bounds on input memory under local depolarizing noise, with fre
 
 ## Links
 
-- Personal website: [eybmits.github.io](https://eybmits.github.io/)
+- Personal website: [markus-baumann.github.io](https://markus-baumann.github.io/)
 - GitHub: [eybmits](https://github.com/eybmits)
 - Google Scholar: [Markus Baumann profile](https://scholar.google.com/citations?hl=en&user=gjjgrw0AAAAJ)
 - LMU profile: [Markus Baumann](https://www.ifi.lmu.de/mvs/de/team/kontaktseite/markus-baumann-eb504667.html)
@@ -31,4 +31,4 @@ Size-independent bounds on input memory under local depolarizing noise, with fre
 
 ---
 
-*This is the markdown-only view. The full website is at https://eybmits.github.io/.*
+*This is the markdown-only view. The full website is at https://markus-baumann.github.io/.*

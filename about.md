@@ -27,7 +27,7 @@ I publish every result with its code and data, and where I can with machine-chec
 
 ## Contact
 
-[Google Scholar](https://scholar.google.com/citations?hl=en&user=gjjgrw0AAAAJ) · [GitHub](https://github.com/eybmits) · [LMU](https://www.ifi.lmu.de/mvs/de/team/kontaktseite/markus-baumann-eb504667.html) · [QAR-Lab](https://qarlab.de/en/) · Email: see [the website](https://eybmits.github.io/about/#contact)
+[Google Scholar](https://scholar.google.com/citations?hl=en&user=gjjgrw0AAAAJ) · [GitHub](https://github.com/eybmits) · [LMU](https://www.ifi.lmu.de/mvs/de/team/kontaktseite/markus-baumann-eb504667.html) · [QAR-Lab](https://qarlab.de/en/) · Email: see [the website](https://markus-baumann.github.io/about/#contact)
 
 ---
 

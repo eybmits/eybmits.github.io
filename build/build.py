@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate eybmits.github.io from build/content.
+"""Generate the personal site from build/content.
 
 Usage:  python3 build/build.py
 
@@ -18,7 +18,9 @@ from email.utils import format_datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, 'build', 'content')
-SITE = 'https://eybmits.github.io'
+SITE = 'https://markus-baumann.github.io'
+# Keep the existing feed's item IDs stable for readers subscribed at the original URL.
+RSS_ID_BASE = 'https://eybmits.github.io'
 NAME = 'Markus Baumann'
 TAGLINE = ('Researcher at LMU Munich and QAR-Lab. I work on how AI can accelerate science, '
            'above all in the search for breakthroughs in quantum computation and quantum information.')
@@ -306,7 +308,7 @@ def build_redirects():
 
 def build_feeds(posts):
     now = max(p['date'] for p in posts)  # stable: rebuilds without new posts change nothing
-    items = ''.join(f'''<item><title>{e(p["title"])}</title><link>{SITE}{p["url"]}</link><guid>{SITE}{p["url"]}</guid><description>{e(p["description"])}</description><pubDate>{format_datetime(p["date"])}</pubDate></item>'''
+    items = ''.join(f'''<item><title>{e(p["title"])}</title><link>{SITE}{p["url"]}</link><guid>{RSS_ID_BASE}{p["url"]}</guid><description>{e(p["description"])}</description><pubDate>{format_datetime(p["date"])}</pubDate></item>'''
                     for p in posts)
     write('rss.xml', f'''<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{NAME}</title><description>{e(DESCRIPTION)}</description><link>{SITE}/</link><lastBuildDate>{format_datetime(now)}</lastBuildDate>{items}</channel></rss>
 ''')
