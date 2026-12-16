@@ -212,14 +212,6 @@ def build_home(posts):
 <a class="strong" href="https://arxiv.org/abs/2612.10800">Sampling the Excess: Faster Quantum Algorithms for Pigeonhole Equal Subset Sum</a>
 <div class="meta">with C. Linnhoff-Popien · preprint, 2026 · <a href="https://arxiv.org/abs/2612.10800">arXiv</a> · <a href="https://github.com/eybmits/pess-quantum">code</a></div>
 </div>
-<div class="item">
-<a class="strong" href="https://arxiv.org/abs/2610.26228">The Fundamental Memory Ceiling of Noisy Quantum Reservoirs</a>
-<div class="meta">with J. Stein and C. Linnhoff-Popien · submitted to PRL, 2026 · <a href="https://github.com/eybmits/fresh-qubits-memory/blob/main/paper/memory_limits_prl_2026-10-19-concise.pdf">pdf</a> · <a href="https://github.com/eybmits/fresh-qubits-memory">code</a></div>
-</div>
-<div class="item">
-<a class="strong" href="https://github.com/eybmits/what-a-dissipative-quantum-system-remembers">What a Dissipative Quantum System Remembers</a>
-<div class="meta">manuscript and code</div>
-</div>
 <div class="more">All papers on <a href="https://scholar.google.com/citations?hl=en&amp;user=gjjgrw0AAAAJ">Google Scholar</a> · all code on <a href="https://github.com/eybmits">GitHub</a></div>''') + row('Writing', writing + '\n<a class="more" href="/posts/">All writing</a>') + row('Projects', '''<div><a href="https://eybmits.github.io/pomodoro-100x100/#/">100x100 Pomodoro</a> <span class="muted">— 100 focused sessions in each of up to 100 skills</span></div>
 <a class="more" href="/about/#projects">All projects</a>''', 'last')
     head = f'<script type="application/ld+json">{json.dumps(person)}</script>\n'
