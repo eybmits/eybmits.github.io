@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""Generate eybmits.github.io from build/content.
+
+Usage:  python3 build/build.py
+
+Content lives in build/content/:
+  posts.json          one entry per post (slug, title, description, published, ...)
+  posts/<slug>.html   the post body as HTML
+  about.html          the About page body as HTML
+To add a post: write posts/<slug>.html, add its entry to posts.json, run this script.
+Everything the script writes is plain static HTML; no other tooling is needed.
+"""
+import html
+import json
+import os
+from datetime import datetime, timezone
+from email.utils import format_datetime
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONTENT = os.path.join(ROOT, 'build', 'content')
+SITE = 'https://eybmits.github.io'
+NAME = 'Markus Baumann'
+TAGLINE = ('Researcher at LMU Munich and QAR-Lab. I study how much a noisy quantum system '
+           'can remember, and what it can learn from time series.')
+DESCRIPTION = ('Markus Baumann is a researcher at LMU Munich / QAR-Lab working on Quantum Reservoir '
+               'Computing, Quantum Machine Learning, and time-series forecasting.')
+
+LINKS = [  # order as shown on the site
+    ('Google Scholar', 'https://scholar.google.com/citations?hl=en&user=gjjgrw0AAAAJ'),
+    ('GitHub', 'https://github.com/eybmits'),
+    ('LMU', 'https://www.ifi.lmu.de/mvs/de/team/kontaktseite/markus-baumann-eb504667.html'),
+    ('QAR-Lab', 'https://qarlab.de/en/'),
+    ('Email', 'mailto:markus.baumann@campus.lmu.de'),
+]
+
+e = html.escape
+
+
+def load_posts():
+    with open(os.path.join(CONTENT, 'posts.json')) as f:
+        posts = json.load(f)
+    for p in posts:
+        p['date'] = datetime.fromisoformat(p['published'].replace('Z', '+00:00'))
+        p['url'] = f"/posts/{p['date'].year}/{p['slug']}/"
+        with open(os.path.join(CONTENT, 'posts', p['slug'] + '.html')) as f:
+            p['body'] = f.read()
+    posts.sort(key=lambda p: p['date'], reverse=True)
+    return posts
+
+
+def nice_date(d):
+    return f"{d.day} {d.strftime('%b')} {d.year}"
+
+
+def write(path, text):
+    full = os.path.join(ROOT, path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, 'w') as f:
+        f.write(text)
+
+
+def page(title, description, path, main, og_image='/avatar.png', og_type='website', extra_head='', bar=True):
+    url = SITE + path
+    full_title = NAME if title == NAME else f'{title} · {NAME}'
+    nav = ''
+    if bar:
+        nav = f'''<header class="bar">
+<a class="me" href="/"><img src="/assets/me.jpg" alt="" width="28" height="28">{NAME}</a>
+<nav><a href="/posts/">Writing</a><a href="/about/">About</a></nav>
+</header>
+'''
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(full_title)}</title>
+<meta name="description" content="{e(description)}">
+<meta name="author" content="{NAME}">
+<link rel="canonical" href="{url}">
+<link rel="icon" href="/favicon.ico">
+<link rel="alternate" type="application/rss+xml" title="{NAME}" href="/rss.xml">
+<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<meta property="og:type" content="{og_type}">
+<meta property="og:title" content="{e(full_title)}">
+<meta property="og:description" content="{e(description)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE}{og_image}">
+<meta name="twitter:card" content="summary">
+{extra_head}</head>
+<body>
+<div class="wrap">
+{nav}{main}
+</div>
+</body>
+</html>
+'''
+
+
+def row(label, body, cls=''):
+    return f'''<section class="row{(' ' + cls) if cls else ''}">
+<h2 class="label">{label}</h2>
+<div class="body">
+{body}
+</div>
+</section>
+'''
+
+
+def links_html():
+    out = []
+    for n, u in LINKS:
+        rel = '' if u.startswith('mailto') else ' rel="me"'
+        out.append(f'<a href="{e(u)}"{rel}>{n}</a>')
+    return '\n'.join(out)
+
+
+def build_home(posts):
+    writing = '\n'.join(
+        f'<div class="line"><a href="{p["url"]}">{e(p["title"])}</a><span class="meta">{p["date"].year}</span></div>'
+        for p in posts[:5])
+    person = {
+        '@context': 'https://schema.org', '@type': 'Person', '@id': SITE + '/#person', 'name': NAME,
+        'url': SITE + '/', 'image': SITE + '/avatar.png', 'jobTitle': 'Researcher',
+        'affiliation': {'@type': 'Organization', 'name': 'LMU Munich / QAR-Lab'},
+        'sameAs': [u for _, u in LINKS if not u.startswith('mailto')],
+    }
+    main = f'''<header class="row hero">
+<div class="label"><img class="portrait" src="/assets/me.jpg" alt="Portrait of {NAME}" width="136" height="136"></div>
+<div class="body">
+<h1>{NAME}</h1>
+<p class="lede">{TAGLINE}</p>
+</div>
+</header>
+''' + row('Now', '<p>Proving where the memory of noisy quantum reservoirs runs out, and why fresh qubits are the resource that decides it.</p>') + row('Research', '''<div class="item">
+<a class="strong" href="https://arxiv.org/abs/2610.26228">The Fundamental Memory Ceiling of Noisy Quantum Reservoirs</a>
+<div class="meta">with J. Stein and C. Linnhoff-Popien · submitted to PRL, 2026 · <a href="https://github.com/eybmits/fresh-qubits-memory/blob/main/paper/memory_limits_prl_2026-10-19-concise.pdf">pdf</a> · <a href="https://github.com/eybmits/fresh-qubits-memory">code</a></div>
+</div>
+<div class="item">
+<a class="strong" href="https://github.com/eybmits/what-a-dissipative-quantum-system-remembers">What a Dissipative Quantum System Remembers</a>
+<div class="meta">manuscript and code</div>
+</div>
+<a class="more" href="/about/#open-research">All research and code</a>''') + row('Writing', writing + '\n<a class="more" href="/posts/">All writing</a>') + row('Projects', '''<div><a href="/posts/2026/longevity-logbook/">Longevity Logbook</a> <span class="muted">— a terminal-first training tracker</span></div>
+<div><a href="/posts/2026/brainfog-decision-tree-mvp/">Brainfog Decision Tree</a> <span class="muted">— a checklist as an animated decision tree</span></div>
+<a class="more" href="/about/#public-documentation-and-tools">All projects</a>''') + row('Elsewhere', f'<div class="links">\n{links_html()}\n</div>', 'last')
+    head = f'<script type="application/ld+json">{json.dumps(person)}</script>\n'
+    write('index.html', page(NAME, DESCRIPTION, '/', main, extra_head=head, bar=False))
+
+
+def build_posts_index(posts):
+    years = {}
+    for p in posts:
+        years.setdefault(p['date'].year, []).append(p)
+    rows = ''
+    for y in sorted(years, reverse=True):
+        items = '\n'.join(f'''<div class="entry">
+<div class="line"><a class="strong" href="{p["url"]}">{e(p["title"])}</a><span class="meta">{p["date"].day} {p["date"].strftime("%b")}</span></div>
+<p class="meta">{e(p["description"])}</p>
+</div>''' for p in years[y])
+        rows += row(str(y), items)
+    main = f'''<header class="row hero small">
+<div class="label"></div>
+<div class="body"><h1>Writing</h1><p class="lede">Everything I have written here, newest first. <a href="/rss.xml">RSS</a></p></div>
+</header>
+''' + rows
+    write('posts/index.html', page('Writing', 'All writing by Markus Baumann.', '/posts/', main))
+
+
+def build_post(p, posts):
+    i = posts.index(p)
+    newer = posts[i - 1] if i > 0 else None
+    older = posts[i + 1] if i + 1 < len(posts) else None
+    meta = [f'<time datetime="{p["published"]}">{nice_date(p["date"])}</time>']
+    if p.get('minutes'):
+        meta.append(f'{p["minutes"]} min read')
+    if p.get('updated'):
+        u = datetime.fromisoformat(p['updated'].replace('Z', '+00:00'))
+        meta.append(f'Updated {nice_date(u)}')
+    pager = ''
+    if older:
+        pager += f'<a href="{older["url"]}"><span class="meta">Older</span>{e(older["title"])}</a>'
+    if newer:
+        pager += f'<a class="next" href="{newer["url"]}"><span class="meta">Newer</span>{e(newer["title"])}</a>'
+    main = f'''<article class="row post">
+<div class="label">{'<br>'.join(meta)}</div>
+<div class="body">
+<h1>{e(p["title"])}</h1>
+<p class="lede">{e(p["description"])}</p>
+<div class="prose">
+{p["body"]}</div>
+<nav class="pager">{pager}</nav>
+</div>
+</article>
+'''
+    og = p['url'] + 'index.png' if os.path.exists(os.path.join(ROOT, p['url'].strip('/'), 'index.png')) else '/avatar.png'
+    write(p['url'].strip('/') + '/index.html', page(p['title'], p['description'], p['url'], main, og_image=og, og_type='article'))
+
+
+def build_about():
+    with open(os.path.join(CONTENT, 'about.html')) as f:
+        body = f.read()
+    main = f'''<article class="row post">
+<div class="label"><img class="portrait" src="/assets/me.jpg" alt="Portrait of {NAME}" width="136" height="136"></div>
+<div class="body">
+<h1>About</h1>
+<div class="prose">
+{body}</div>
+</div>
+</article>
+'''
+    write('about/index.html', page('About', DESCRIPTION, '/about/', main))
+
+
+def build_404():
+    main = '''<header class="row hero small">
+<div class="label"></div>
+<div class="body"><h1>Page not found</h1><p class="lede">This page does not exist. Try <a href="/posts/">all writing</a> or go <a href="/">home</a>.</p></div>
+</header>
+'''
+    write('404.html', page('Not found', 'Page not found.', '/404.html', main))
+
+
+REDIRECT = '''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Moved</title>
+<link rel="canonical" href="{to}"><meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url={to}"></head>
+<body><p>This page moved to <a href="{to}">{to}</a>.</p></body></html>
+'''
+
+
+def build_redirects():
+    """Old URLs (archives, search, tag pages) now point at the writing index."""
+    targets = ['archives/index.html', 'search/index.html', 'tags/index.html']
+    tags_dir = os.path.join(ROOT, 'tags')
+    if os.path.isdir(tags_dir):
+        targets += [f'tags/{t}/index.html' for t in os.listdir(tags_dir) if os.path.isdir(os.path.join(tags_dir, t))]
+    for t in targets:
+        write(t, REDIRECT.format(to='/posts/'))
+
+
+def build_feeds(posts):
+    now = datetime.now(timezone.utc)
+    items = ''.join(f'''<item><title>{e(p["title"])}</title><link>{SITE}{p["url"]}</link><guid>{SITE}{p["url"]}</guid><description>{e(p["description"])}</description><pubDate>{format_datetime(p["date"])}</pubDate></item>'''
+                    for p in posts)
+    write('rss.xml', f'''<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{NAME}</title><description>{e(DESCRIPTION)}</description><link>{SITE}/</link><lastBuildDate>{format_datetime(now)}</lastBuildDate>{items}</channel></rss>
+''')
+    urls = ['/', '/about/', '/posts/'] + [p['url'] for p in posts]
+    write('sitemap-0.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+          + ''.join(f'<url><loc>{SITE}{u}</loc></url>' for u in urls) + '</urlset>\n')
+    md = '# All Posts\n\n' + ''.join(f'- {nice_date(p["date"])}: [{p["title"]}]({p["url"]})\n' for p in posts) + '\n---\n\n[Back to Home](/index.md)\n'
+    write('posts.md', md)
+
+
+def main():
+    posts = load_posts()
+    build_home(posts)
+    build_posts_index(posts)
+    for p in posts:
+        build_post(p, posts)
+    build_about()
+    build_404()
+    build_redirects()
+    build_feeds(posts)
+    print(f'built home, about, writing index, {len(posts)} posts, 404, redirects, rss, sitemap')
+
+
+if __name__ == '__main__':
+    main()

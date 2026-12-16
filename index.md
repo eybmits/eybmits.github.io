@@ -17,8 +17,7 @@ Size-independent bounds on input memory under local depolarizing noise, with fre
 ## Navigation
 
 - [About](/about.md)
-- [Recent Posts](/posts.md)
-- [Archives](/archives.md)
+- [All writing](/posts.md)
 - [RSS Feed](/rss.xml)
 
 ## Links
@@ -32,4 +31,4 @@ Size-independent bounds on input memory under local depolarizing noise, with fre
 
 ---
 
-*This is the markdown-only view. Visit the full website for interactive features like search and theme switching.*
+*This is the markdown-only view. The full website is at https://eybmits.github.io/.*
