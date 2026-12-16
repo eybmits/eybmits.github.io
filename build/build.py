@@ -91,7 +91,10 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
 <meta name="description" content="{e(description)}">
 <meta name="author" content="{NAME}">
 <link rel="canonical" href="{url}">
-<link rel="icon" href="/favicon.ico">
+<link rel="icon" href="/favicon.ico?v=746273c6" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png?v=746273c6">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=746273c6">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="{NAME}" href="/rss.xml">
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={css_version()}">
