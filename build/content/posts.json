@@ -52,19 +52,6 @@
     ]
   },
   {
-    "slug": "current-stack-and-workflow",
-    "title": "Current Stack and Workflow",
-    "description": "The tools and habits I rely on to keep development fast and reliable.",
-    "published": "2026-02-16T18:00:00.000Z",
-    "updated": null,
-    "minutes": 1,
-    "tags": [
-      "ai",
-      "architecture",
-      "tools"
-    ]
-  },
-  {
     "slug": "how-i-build-products",
     "title": "How I Build Products",
     "description": "My lightweight approach to moving from idea to production without losing quality.",

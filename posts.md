@@ -4,7 +4,6 @@
 - 6 Mar 2026: [I Can Understand Anything](/posts/2026/i-can-understand-anything/)
 - 6 Mar 2026: [Every Solution Starts With a Guess](/posts/2026/every-solution-starts-with-a-guess/)
 - 20 Feb 2026: [Principles](/posts/2026/things-i-believe-in/)
-- 16 Feb 2026: [Current Stack and Workflow](/posts/2026/current-stack-and-workflow/)
 - 13 Feb 2026: [How I Build Products](/posts/2026/how-i-build-products/)
 - 10 Feb 2026: [Welcome to My New Site](/posts/2026/welcome-to-my-new-site/)
 
