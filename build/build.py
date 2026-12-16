@@ -34,7 +34,7 @@ LINKS = [  # order as shown on the site
 ]
 
 # Posts taken off the site; their old URLs forward to the writing index.
-REMOVED_POSTS = ['2026/what-2073-reddit-brain-fog-threads-reveal']
+REMOVED_POSTS = ['2026/what-2073-reddit-brain-fog-threads-reveal', '2026/longevity-logbook', '2026/brainfog-decision-tree-mvp']
 
 e = html.escape
 
@@ -185,8 +185,6 @@ def build_home(posts):
 <div class="meta">manuscript and code</div>
 </div>
 <div class="more">All papers on <a href="https://scholar.google.com/citations?hl=en&amp;user=gjjgrw0AAAAJ">Google Scholar</a> · all code on <a href="https://github.com/eybmits">GitHub</a></div>''') + row('Writing', writing + '\n<a class="more" href="/posts/">All writing</a>') + row('Projects', '''<div><a href="https://eybmits.github.io/pomodoro-100x100/#/">100x100 Pomodoro</a> <span class="muted">— 100 focused sessions in each of up to 100 skills</span></div>
-<div><a href="/posts/2026/longevity-logbook/">Longevity Logbook</a> <span class="muted">— a terminal-first training tracker</span></div>
-<div><a href="/posts/2026/brainfog-decision-tree-mvp/">Brainfog Decision Tree</a> <span class="muted">— a checklist as an animated decision tree</span></div>
 <a class="more" href="/about/#projects">All projects</a>''', 'last')
     head = f'<script type="application/ld+json">{json.dumps(person)}</script>\n'
     write('index.html', page(NAME, DESCRIPTION, '/', main, extra_head=head, bar=False))

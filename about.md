@@ -21,8 +21,6 @@ I publish every result with its code and data, and where I can with machine-chec
 
 - [100x100 Pomodoro](https://eybmits.github.io/pomodoro-100x100/#/)
 - [QRC learning platform](https://eybmits.github.io/qrc-learning-platform/)
-- [Longevity Logbook](https://eybmits.github.io/posts/2026/longevity-logbook/)
-- [Cognitive decision tree](https://eybmits.github.io/cognitive-decision-tree/)
 - [Spaced-repetition tutor](https://github.com/eybmits/spaced-repetition-tutor)
 - [Vibe Shuffle](https://github.com/eybmits/vibe-shuffle)
 - [Writing assistant for macOS](https://github.com/eybmits/writing-assistant-macos)

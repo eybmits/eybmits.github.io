@@ -39,34 +39,6 @@
     ]
   },
   {
-    "slug": "longevity-logbook",
-    "title": "Longevity Logbook",
-    "description": "A minimal terminal-first training tracker for bodyweight, Zone 2, Zone 5 / HIIT, and strength work.",
-    "published": "2026-03-06T00:40:00.000Z",
-    "updated": null,
-    "minutes": 2,
-    "tags": [
-      "fitness",
-      "product",
-      "terminal",
-      "typescript"
-    ]
-  },
-  {
-    "slug": "brainfog-decision-tree-mvp",
-    "title": "Building a Brainfog Decision Tree MVP",
-    "description": "A small UI prototype that turns a brainfog checklist into an animated decision tree with practical interventions.",
-    "published": "2026-03-05T23:50:00.000Z",
-    "updated": null,
-    "minutes": 2,
-    "tags": [
-      "interface",
-      "product",
-      "prototyping",
-      "react"
-    ]
-  },
-  {
     "slug": "things-i-believe-in",
     "title": "Principles",
     "description": "A few principles I have learned from experience and try to keep in mind.",
