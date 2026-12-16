@@ -183,7 +183,7 @@ def build_home(posts):
 </section>
 '''
     main = f'''<header class="row hero">
-<div class="label"><img class="portrait" src="/assets/me.jpg" alt="Portrait of {NAME}" width="136" height="136"></div>
+<div class="label"><a class="portrait-link" href="https://github.com/eybmits" title="GitHub: eybmits"><img class="portrait" src="/assets/me.jpg" alt="Markus Baumann on GitHub" width="136" height="136"></a></div>
 <div class="body">
 <h1>{NAME}</h1>
 <p class="lede">{TAGLINE}</p>
@@ -267,7 +267,7 @@ def build_about():
     if lp:
         body = body.replace('<!--LATEST-->', latest_html(lp))
     main = f'''<header class="row hero small">
-<div class="label"><img class="portrait" src="/assets/me.jpg" alt="Portrait of {NAME}" width="136" height="136"></div>
+<div class="label"><a class="portrait-link" href="https://github.com/eybmits" title="GitHub: eybmits"><img class="portrait" src="/assets/me.jpg" alt="Markus Baumann on GitHub" width="136" height="136"></a></div>
 <div class="body"><h1>About</h1></div>
 </header>
 ''' + body
