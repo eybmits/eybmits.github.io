@@ -34,7 +34,7 @@ LINKS = [  # order as shown on the site
 ]
 
 # Posts taken off the site; their old URLs forward to the writing index.
-REMOVED_POSTS = ['2026/what-2073-reddit-brain-fog-threads-reveal', '2026/longevity-logbook', '2026/brainfog-decision-tree-mvp', '2026/current-stack-and-workflow']
+REMOVED_POSTS = ['2026/what-2073-reddit-brain-fog-threads-reveal', '2026/longevity-logbook', '2026/brainfog-decision-tree-mvp', '2026/current-stack-and-workflow', '2026/how-i-build-products']
 
 ROLE = 'PhD student in quantum computing at LMU Munich'
 PREVIOUSLY = []  # e.g. ['Role A', 'Role B']; shown under the Now entry when not empty

@@ -52,19 +52,6 @@
     ]
   },
   {
-    "slug": "how-i-build-products",
-    "title": "How I Build Products",
-    "description": "My lightweight approach to moving from idea to production without losing quality.",
-    "published": "2026-02-13T14:30:00.000Z",
-    "updated": null,
-    "minutes": 1,
-    "tags": [
-      "engineering",
-      "product",
-      "workflow"
-    ]
-  },
-  {
     "slug": "welcome-to-my-new-site",
     "title": "Welcome to My New Site",
     "description": "Why I rebuilt this site, what I'll publish here, and what to expect next.",
