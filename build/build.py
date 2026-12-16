@@ -65,6 +65,13 @@ def write(path, text):
         f.write(text)
 
 
+def css_version():
+    """Short hash of the stylesheet, so browsers fetch it again whenever it changes."""
+    import hashlib
+    with open(os.path.join(ROOT, 'assets', 'site.css'), 'rb') as f:
+        return hashlib.sha256(f.read()).hexdigest()[:10]
+
+
 def page(title, description, path, main, og_image='/avatar.png', og_type='website', extra_head='', bar=True):
     url = SITE + path
     full_title = NAME if title == NAME else f'{title} · {NAME}'
@@ -87,7 +94,7 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
 <link rel="icon" href="/favicon.ico">
 <link rel="alternate" type="application/rss+xml" title="{NAME}" href="/rss.xml">
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v={css_version()}">
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{e(full_title)}">
 <meta property="og:description" content="{e(description)}">
