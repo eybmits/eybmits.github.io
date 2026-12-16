@@ -1,6 +1,6 @@
 # Markus Baumann
 
-Markus Baumann is a researcher at LMU Munich / QAR-Lab working on Quantum Reservoir Computing, Quantum Machine Learning, and time-series forecasting, with public artifacts for reproducible and inspectable computational research.
+Markus Baumann is a researcher at LMU Munich / QAR-Lab working on how AI can accelerate science, above all in the search for breakthroughs in quantum computation and quantum information.
 
 [Principles I believe in.](/posts/2026/things-i-believe-in)
 

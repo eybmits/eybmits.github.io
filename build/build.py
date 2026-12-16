@@ -22,8 +22,8 @@ SITE = 'https://eybmits.github.io'
 NAME = 'Markus Baumann'
 TAGLINE = ('Researcher at LMU Munich and QAR-Lab. I work on how AI can accelerate science, '
            'above all in the search for breakthroughs in quantum computation and quantum information.')
-DESCRIPTION = ('Markus Baumann is a researcher at LMU Munich / QAR-Lab working on Quantum Reservoir '
-               'Computing, Quantum Machine Learning, and time-series forecasting.')
+DESCRIPTION = ('Markus Baumann is a researcher at LMU Munich / QAR-Lab working on how AI can accelerate '
+               'science, above all in the search for breakthroughs in quantum computation and quantum information.')
 
 LINKS = [  # order as shown on the site
     ('Google Scholar', 'https://scholar.google.com/citations?hl=en&user=gjjgrw0AAAAJ'),
