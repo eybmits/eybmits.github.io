@@ -36,6 +36,7 @@ h1{margin:0;font-size:44px;line-height:1.1;font-weight:500;letter-spacing:-.01em
 .strong{font-weight:500}
 .meta{font-family:var(--sans);font-size:14px;color:var(--muted)}
 .meta a{color:var(--muted)}
+.award{color:#8a5a00;font-weight:500}
 .muted{color:#555550}
 .more{font-family:var(--sans);font-size:14px;color:var(--muted);margin-top:4px}
 .line{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
@@ -67,10 +68,8 @@ h1{margin:0;font-size:44px;line-height:1.1;font-weight:500;letter-spacing:-.01em
 .prose hr{border:0;border-top:1px solid var(--rule);margin:2em 0}
 .prose table{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:15px;display:block;overflow-x:auto}
 .prose th,.prose td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--rule)}
-.pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;margin-top:56px;padding-top:24px;border-top:1px solid var(--rule)}
-.pager a{display:flex;flex-direction:column;max-width:48%;text-decoration:none}
-.pager a:hover{text-decoration:underline}
-.pager .next{margin-left:auto;text-align:right}
+.pager{margin-top:56px;padding-top:24px;border-top:1px solid var(--rule);font-family:var(--sans);font-size:15px}
+.pager a{color:var(--muted)}
 
 @media (max-width:640px){
   body{font-size:18px}
@@ -81,5 +80,4 @@ h1{margin:0;font-size:44px;line-height:1.1;font-weight:500;letter-spacing:-.01em
   .label{max-width:none;flex-basis:100%;padding-top:0}
   .post .label{line-height:1.6}
   .portrait{width:112px;height:112px}
-  .pager a{max-width:100%}
 }

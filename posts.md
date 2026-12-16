@@ -1,6 +1,5 @@
 # All Posts
 
-- 7 Mar 2026: [Five Years of Brain Fog on Reddit: What 2,073 Threads and 151,767 Comments Reveal](/posts/2026/what-2073-reddit-brain-fog-threads-reveal/)
 - 6 Mar 2026: [The Way to Become Good at Solving Problems Is to Solve Problems](/posts/2026/how-to-solve-problems-is-to-solve-problems/)
 - 6 Mar 2026: [I Can Understand Anything](/posts/2026/i-can-understand-anything/)
 - 6 Mar 2026: [Every Solution Starts With a Guess](/posts/2026/every-solution-starts-with-a-guess/)

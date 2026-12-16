@@ -33,6 +33,9 @@ LINKS = [  # order as shown on the site
     ('Email', 'mailto:markus.baumann@campus.lmu.de'),
 ]
 
+# Posts taken off the site; their old URLs forward to the writing index.
+REMOVED_POSTS = ['2026/what-2073-reddit-brain-fog-threads-reveal']
+
 e = html.escape
 
 
@@ -134,6 +137,19 @@ def build_home(posts):
 </div>
 </header>
 ''' + row('Now', '<p>Proving where the memory of noisy quantum reservoirs runs out, and why fresh qubits are the resource that decides it.</p>') + row('Research', '''<div class="item">
+<a class="strong" href="https://arxiv.org/abs/2607.01187">Exploiting Symmetry in Quantum Reservoir Computing</a>
+<div class="meta"><span class="award">Best Paper Award, IEEE QAI 2026, ranked #1 of all papers</span></div>
+<div class="meta">with M. Poppel, T. Gabor, M. Zorn, C. Linnhoff-Popien and J. Stein · <a href="https://arxiv.org/abs/2607.01187">arXiv</a> · <a href="https://github.com/eybmits/qrc-symmetry">code</a></div>
+</div>
+<div class="item">
+<a class="strong" href="https://github.com/eybmits/can-one-hear-the-size-of-a-clock-code">Can One Hear the Size of a Clock?</a>
+<div class="meta">with C. Linnhoff-Popien · submitted to PRL, 2026 · <a href="https://github.com/eybmits/can-one-hear-the-size-of-a-clock-code">code</a></div>
+</div>
+<div class="item">
+<a class="strong" href="https://github.com/eybmits/pess-quantum/blob/main/build/PESS_arXiv.pdf">Sampling the Excess: Faster Quantum Algorithms for Pigeonhole Equal Subset Sum</a>
+<div class="meta">with C. Linnhoff-Popien · preprint, 2026 · <a href="https://github.com/eybmits/pess-quantum/blob/main/build/PESS_arXiv.pdf">pdf</a> · <a href="https://github.com/eybmits/pess-quantum">code</a></div>
+</div>
+<div class="item">
 <a class="strong" href="https://arxiv.org/abs/2610.26228">The Fundamental Memory Ceiling of Noisy Quantum Reservoirs</a>
 <div class="meta">with J. Stein and C. Linnhoff-Popien · submitted to PRL, 2026 · <a href="https://github.com/eybmits/fresh-qubits-memory/blob/main/paper/memory_limits_prl_2026-10-19-concise.pdf">pdf</a> · <a href="https://github.com/eybmits/fresh-qubits-memory">code</a></div>
 </div>
@@ -168,20 +184,12 @@ def build_posts_index(posts):
 
 
 def build_post(p, posts):
-    i = posts.index(p)
-    newer = posts[i - 1] if i > 0 else None
-    older = posts[i + 1] if i + 1 < len(posts) else None
     meta = [f'<time datetime="{p["published"]}">{nice_date(p["date"])}</time>']
     if p.get('minutes'):
         meta.append(f'{p["minutes"]} min read')
     if p.get('updated'):
         u = datetime.fromisoformat(p['updated'].replace('Z', '+00:00'))
         meta.append(f'Updated {nice_date(u)}')
-    pager = ''
-    if older:
-        pager += f'<a href="{older["url"]}"><span class="meta">Older</span>{e(older["title"])}</a>'
-    if newer:
-        pager += f'<a class="next" href="{newer["url"]}"><span class="meta">Newer</span>{e(newer["title"])}</a>'
     main = f'''<article class="row post">
 <div class="label">{'<br>'.join(meta)}</div>
 <div class="body">
@@ -189,7 +197,7 @@ def build_post(p, posts):
 <p class="lede">{e(p["description"])}</p>
 <div class="prose">
 {p["body"]}</div>
-<nav class="pager">{pager}</nav>
+<nav class="pager"><a href="/posts/">← All writing</a></nav>
 </div>
 </article>
 '''
@@ -235,6 +243,7 @@ def build_redirects():
     tags_dir = os.path.join(ROOT, 'tags')
     if os.path.isdir(tags_dir):
         targets += [f'tags/{t}/index.html' for t in os.listdir(tags_dir) if os.path.isdir(os.path.join(tags_dir, t))]
+    targets += [f'posts/{slug}/index.html' for slug in REMOVED_POSTS]
     for t in targets:
         write(t, REDIRECT.format(to='/posts/'))
 
