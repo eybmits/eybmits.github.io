@@ -26,8 +26,8 @@ DESCRIPTION = ('Markus Baumann is a researcher at LMU Munich / QAR-Lab working o
                'science, above all in the search for breakthroughs in quantum computation and quantum information.')
 
 LINKS = [  # order as shown on the site
-    ('Google Scholar', 'https://scholar.google.com/citations?hl=en&user=gjjgrw0AAAAJ'),
     ('GitHub', 'https://github.com/eybmits'),
+    ('Google Scholar', 'https://scholar.google.com/citations?hl=en&user=gjjgrw0AAAAJ'),
     ('LMU', 'https://www.ifi.lmu.de/mvs/de/team/kontaktseite/markus-baumann-eb504667.html'),
     ('QAR-Lab', 'https://qarlab.de/en/'),
     ('Email', 'mailto:markus.baumann@campus.lmu.de'),
@@ -119,6 +119,28 @@ def links_html():
     return '\n'.join(out)
 
 
+def load_latest():
+    """The newest paper, saved by update_latest.py; None if never fetched."""
+    path = os.path.join(CONTENT, 'latest.json')
+    if not os.path.exists(path):
+        return None
+    with open(path) as f:
+        return json.load(f)
+
+
+def latest_html(lp, summary=True):
+    d = datetime.fromisoformat(lp['date'])
+    who = ('with ' + ', '.join(lp['coauthors'][:-1]) + (' and ' if len(lp['coauthors']) > 1 else '') + lp['coauthors'][-1]) if lp['coauthors'] else ''
+    meta = ' · '.join(x for x in [f'New paper, {nice_date(d)}', who, lp.get('venue')] if x)
+    out = f'''<div class="item">
+<a class="strong" href="{e(lp["url"])}">{e(lp["title"])}</a>
+<div class="meta">{e(meta)}</div>
+</div>'''
+    if summary and lp.get('summary'):
+        out += f'\n<p>{lp["summary"]}</p>'  # already escaped by update_latest.py
+    return out
+
+
 def build_home(posts):
     writing = '\n'.join(
         f'<div class="line"><a href="{p["url"]}">{e(p["title"])}</a><span class="meta">{p["date"].year}</span></div>'
@@ -129,25 +151,30 @@ def build_home(posts):
         'affiliation': {'@type': 'Organization', 'name': 'LMU Munich / QAR-Lab'},
         'sameAs': [u for _, u in LINKS if not u.startswith('mailto')],
     }
+    lp = load_latest()
+    now_html = latest_html(lp) if lp else '<p>Proving where the memory of noisy quantum reservoirs runs out, and why fresh qubits are the resource that decides it.</p>'
     main = f'''<header class="row hero">
 <div class="label"><img class="portrait" src="/assets/me.jpg" alt="Portrait of {NAME}" width="136" height="136"></div>
 <div class="body">
 <h1>{NAME}</h1>
 <p class="lede">{TAGLINE}</p>
+<div class="links top">
+{links_html()}
+</div>
 </div>
 </header>
-''' + row('Now', '<p>Proving where the memory of noisy quantum reservoirs runs out, and why fresh qubits are the resource that decides it.</p>') + row('Research', '''<div class="item">
+''' + row('Now', now_html) + row('Research', '''<div class="item">
 <a class="strong" href="https://arxiv.org/abs/2607.01187">Exploiting Symmetry in Quantum Reservoir Computing</a>
 <div class="meta"><span class="award">Best Paper Award, IEEE QAI 2026, ranked #1 of all papers</span></div>
 <div class="meta">with M. Poppel, T. Gabor, M. Zorn, C. Linnhoff-Popien and J. Stein · <a href="https://arxiv.org/abs/2607.01187">arXiv</a> · <a href="https://github.com/eybmits/qrc-symmetry">code</a></div>
 </div>
 <div class="item">
-<a class="strong" href="https://github.com/eybmits/can-one-hear-the-size-of-a-clock-code">Can One Hear the Size of a Clock?</a>
-<div class="meta">with C. Linnhoff-Popien · submitted to PRL, 2026 · <a href="https://github.com/eybmits/can-one-hear-the-size-of-a-clock-code">code</a></div>
+<a class="strong" href="https://arxiv.org/abs/2611.10252">Can One Hear the Size of a Clock?</a>
+<div class="meta">with C. Linnhoff-Popien · submitted to PRL, 2026 · <a href="https://arxiv.org/abs/2611.10252">arXiv</a> · <a href="https://github.com/eybmits/can-one-hear-the-size-of-a-clock-code">code</a></div>
 </div>
 <div class="item">
-<a class="strong" href="https://github.com/eybmits/pess-quantum/blob/main/build/PESS_arXiv.pdf">Sampling the Excess: Faster Quantum Algorithms for Pigeonhole Equal Subset Sum</a>
-<div class="meta">with C. Linnhoff-Popien · preprint, 2026 · <a href="https://github.com/eybmits/pess-quantum/blob/main/build/PESS_arXiv.pdf">pdf</a> · <a href="https://github.com/eybmits/pess-quantum">code</a></div>
+<a class="strong" href="https://arxiv.org/abs/2612.10800">Sampling the Excess: Faster Quantum Algorithms for Pigeonhole Equal Subset Sum</a>
+<div class="meta">with C. Linnhoff-Popien · preprint, 2026 · <a href="https://arxiv.org/abs/2612.10800">arXiv</a> · <a href="https://github.com/eybmits/pess-quantum">code</a></div>
 </div>
 <div class="item">
 <a class="strong" href="https://arxiv.org/abs/2610.26228">The Fundamental Memory Ceiling of Noisy Quantum Reservoirs</a>
@@ -160,7 +187,7 @@ def build_home(posts):
 <div class="more">All papers on <a href="https://scholar.google.com/citations?hl=en&amp;user=gjjgrw0AAAAJ">Google Scholar</a> · all code on <a href="https://github.com/eybmits">GitHub</a></div>''') + row('Writing', writing + '\n<a class="more" href="/posts/">All writing</a>') + row('Projects', '''<div><a href="https://eybmits.github.io/pomodoro-100x100/#/">100x100 Pomodoro</a> <span class="muted">— 100 focused sessions in each of up to 100 skills</span></div>
 <div><a href="/posts/2026/longevity-logbook/">Longevity Logbook</a> <span class="muted">— a terminal-first training tracker</span></div>
 <div><a href="/posts/2026/brainfog-decision-tree-mvp/">Brainfog Decision Tree</a> <span class="muted">— a checklist as an animated decision tree</span></div>
-<a class="more" href="/about/#projects">All projects</a>''') + row('Elsewhere', f'<div class="links">\n{links_html()}\n</div>', 'last')
+<a class="more" href="/about/#projects">All projects</a>''', 'last')
     head = f'<script type="application/ld+json">{json.dumps(person)}</script>\n'
     write('index.html', page(NAME, DESCRIPTION, '/', main, extra_head=head, bar=False))
 
@@ -209,6 +236,9 @@ def build_post(p, posts):
 def build_about():
     with open(os.path.join(CONTENT, 'about.html')) as f:
         body = f.read()
+    lp = load_latest()
+    if lp:
+        body = body.replace('<!--LATEST-->', latest_html(lp))
     main = f'''<header class="row hero small">
 <div class="label"><img class="portrait" src="/assets/me.jpg" alt="Portrait of {NAME}" width="136" height="136"></div>
 <div class="body"><h1>About</h1></div>
@@ -246,7 +276,7 @@ def build_redirects():
 
 
 def build_feeds(posts):
-    now = datetime.now(timezone.utc)
+    now = max(p['date'] for p in posts)  # stable: rebuilds without new posts change nothing
     items = ''.join(f'''<item><title>{e(p["title"])}</title><link>{SITE}{p["url"]}</link><guid>{SITE}{p["url"]}</guid><description>{e(p["description"])}</description><pubDate>{format_datetime(p["date"])}</pubDate></item>'''
                     for p in posts)
     write('rss.xml', f'''<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{NAME}</title><description>{e(DESCRIPTION)}</description><link>{SITE}/</link><lastBuildDate>{format_datetime(now)}</lastBuildDate>{items}</channel></rss>

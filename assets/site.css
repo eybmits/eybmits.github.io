@@ -42,6 +42,7 @@ h1{margin:0;font-size:44px;line-height:1.1;font-weight:500;letter-spacing:-.01em
 .line{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
 .line .meta{flex:none}
 .links{display:flex;flex-wrap:wrap;gap:8px 24px}
+.links.top{font-family:var(--sans);font-size:15px;gap:8px 20px;margin-top:4px}
 .entry{display:flex;flex-direction:column;gap:2px;margin-bottom:14px}
 .entry p{margin:0}
 
