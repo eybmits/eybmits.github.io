@@ -46,6 +46,22 @@ h1{margin:0;font-size:44px;line-height:1.1;font-weight:500;letter-spacing:-.01em
 .entry{display:flex;flex-direction:column;gap:2px;margin-bottom:14px}
 .entry p{margin:0}
 
+/* now timeline */
+.timeline{list-style:none;margin:0 0 0 6px;padding:0 0 0 30px;border-left:2px solid #ebebe7;display:flex;flex-direction:column;gap:22px}
+.tl-item{position:relative;display:flex;flex-direction:column;gap:4px}
+.tl-dot{position:absolute;left:-39px;top:5px;width:14px;height:14px;border-radius:50%}
+.tl-dot.live{background:#3f9a5c}
+.tl-dot.live::after{content:"";position:absolute;inset:0;border-radius:50%;background:#3f9a5c;animation:tl-pulse 2s ease-out infinite}
+.tl-dot.past{left:-38px;width:12px;height:12px;background:#d4d4cf}
+@keyframes tl-pulse{0%{transform:scale(1);opacity:.55}80%,100%{transform:scale(2.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tl-dot.live::after{animation:none;opacity:0}}
+.tl-label{margin:0;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#77776f}
+.tl-label.now{color:#2b7a46}
+.tl-role{font-size:22px;line-height:1.35}
+.tl-meta{font-family:var(--sans);font-size:14px;color:var(--muted)}
+.tl-meta a{color:var(--ink)}
+.tl-past{font-size:20px;color:var(--soft)}
+
 /* articles */
 .post{border-top:0;padding-top:0}
 .post .label{line-height:1.9}
@@ -80,5 +96,6 @@ h1{margin:0;font-size:44px;line-height:1.1;font-weight:500;letter-spacing:-.01em
   .lede{font-size:20px}
   .label{max-width:none;flex-basis:100%;padding-top:0}
   .post .label{line-height:1.6}
+  .label:empty{display:none}
   .portrait{width:112px;height:112px}
 }

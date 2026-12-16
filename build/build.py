@@ -36,6 +36,9 @@ LINKS = [  # order as shown on the site
 # Posts taken off the site; their old URLs forward to the writing index.
 REMOVED_POSTS = ['2026/what-2073-reddit-brain-fog-threads-reveal', '2026/longevity-logbook', '2026/brainfog-decision-tree-mvp']
 
+ROLE = 'PhD student, quantum computation · LMU Munich'
+PREVIOUSLY = []  # e.g. ['Role A', 'Role B']; shown under the Now entry when not empty
+
 e = html.escape
 
 
@@ -152,7 +155,33 @@ def build_home(posts):
         'sameAs': [u for _, u in LINKS if not u.startswith('mailto')],
     }
     lp = load_latest()
-    now_html = latest_html(lp) if lp else '<p>Proving where the memory of noisy quantum reservoirs runs out, and why fresh qubits are the resource that decides it.</p>'
+    working = ''
+    if lp:
+        d = datetime.fromisoformat(lp['date'])
+        working = (f'<div class="tl-meta">Working on <a href="{e(lp["url"])}">{e(lp["title"])}</a>'
+                   f' · {d.strftime("%b")} {d.year}</div>')
+    prev = ''
+    if PREVIOUSLY:
+        prev = f'''<li class="tl-item">
+<span class="tl-dot past" aria-hidden="true"></span>
+<h2 class="tl-label">Previously</h2>
+<div class="tl-past">{" · ".join(e(x) for x in PREVIOUSLY)}</div>
+</li>'''
+    now_html = f'''<section class="row timeline-row">
+<div class="label"></div>
+<div class="body">
+<ol class="timeline">
+<li class="tl-item">
+<span class="tl-dot live" aria-hidden="true"></span>
+<h2 class="tl-label now">Now</h2>
+<div class="tl-role">{e(ROLE)}</div>
+{working}
+</li>
+{prev}
+</ol>
+</div>
+</section>
+'''
     main = f'''<header class="row hero">
 <div class="label"><img class="portrait" src="/assets/me.jpg" alt="Portrait of {NAME}" width="136" height="136"></div>
 <div class="body">
@@ -163,7 +192,7 @@ def build_home(posts):
 </div>
 </div>
 </header>
-''' + row('Now', now_html) + row('Research', '''<div class="item">
+''' + now_html + row('Research', '''<div class="item">
 <a class="strong" href="https://arxiv.org/abs/2607.01187">Exploiting Symmetry in Quantum Reservoir Computing</a>
 <div class="meta"><span class="award">Best Paper Award, IEEE QAI 2026, ranked #1 of all papers</span></div>
 <div class="meta">with M. Poppel, T. Gabor, M. Zorn, C. Linnhoff-Popien and J. Stein · <a href="https://arxiv.org/abs/2607.01187">arXiv</a> · <a href="https://github.com/eybmits/qrc-symmetry">code</a></div>
