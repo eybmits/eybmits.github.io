@@ -58,7 +58,7 @@ SELECTED_WORK = f'''<section id="work" class="selected">
 <p>An analysis of symmetry in quantum reservoir computing. When the encoding, the circuit and the readout all respect the symmetry of the data, the reservoir forecasts better: in noisy simulation, on IBM hardware and on real weather data.</p>
 <div class="meta">with M. Poppel, T. Gabor, M. Zorn, C. Linnhoff-Popien and J. Stein · <a href="https://arxiv.org/abs/2607.01187">arXiv</a> · <a href="https://github.com/eybmits/qrc-symmetry">code</a></div>
 </div>
-<div class="feature-fig"><img src="/assets/figures/qrc-symmetry-ring.webp" alt="Figure from the paper: one sensor's readings over time on a ring of sensors" width="504" height="391" loading="lazy"></div>
+<div class="feature-fig"><img src="/assets/figures/qrc-symmetry-ring.webp" alt="Figure from the paper: one sensor's readings over time on a ring of sensors" width="1320" height="1022" loading="lazy"></div>
 </article>
 </section>
 '''
