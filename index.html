@@ -13,7 +13,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="Markus Baumann" href="/rss.xml">
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=4ec0e0b1d3">
+<link rel="stylesheet" href="/assets/site.css?v=0704d0b6b1">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Markus Baumann">
 <meta property="og:description" content="Markus Baumann is a researcher at LMU Munich / QAR-Lab working on how AI can accelerate science, above all in the search for breakthroughs in quantum computation and quantum information.">
@@ -23,10 +23,13 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "@id": "https://markus-baumann.github.io/#person", "name": "Markus Baumann", "url": "https://markus-baumann.github.io/", "image": "https://markus-baumann.github.io/avatar.png", "jobTitle": "Researcher", "affiliation": {"@type": "Organization", "name": "LMU Munich / QAR-Lab"}, "sameAs": ["https://github.com/eybmits", "https://scholar.google.com/citations?hl=en&user=gjjgrw0AAAAJ", "https://www.ifi.lmu.de/mvs/de/team/kontaktseite/markus-baumann-eb504667.html", "https://qarlab.de/en/"]}</script>
 </head>
 <body>
-<div class="wrap">
-<header class="row hero">
-<div class="label"><a class="portrait-link" href="https://github.com/eybmits" title="GitHub: eybmits"><img class="portrait" src="/assets/me.jpg" alt="Markus Baumann on GitHub" width="136" height="136"></a></div>
-<div class="body">
+<div class="wrap home">
+<header class="topnav">
+<nav aria-label="Main"><a href="#projects">Projects</a><a href="#research">Research</a><a href="#writing">Writing</a></nav>
+</header>
+<section class="intro">
+<div class="intro-text">
+<a class="portrait-link" href="https://github.com/eybmits" title="GitHub: eybmits"><img class="portrait" src="/assets/me.jpg" alt="Markus Baumann on GitHub" width="136" height="136"></a>
 <h1>Markus Baumann</h1>
 <p class="lede">Researcher at LMU Munich and QAR-Lab. I work on how AI can accelerate science, above all in the search for breakthroughs in quantum computation and quantum information.</p>
 <div class="links top">
@@ -37,10 +40,6 @@
 <a href="mailto:markus.baumann@campus.lmu.de">Email</a>
 </div>
 </div>
-</header>
-<section class="row timeline-row">
-<div class="label"></div>
-<div class="body">
 <ol class="timeline">
 <li class="tl-item">
 <span class="tl-dot live" aria-hidden="true"></span>
@@ -50,9 +49,24 @@
 </li>
 
 </ol>
-</div>
 </section>
-<section class="row">
+<section id="work" class="selected">
+<div class="selected-head">
+<h2>Selected work</h2>
+<div class="meta">All papers on <a href="https://scholar.google.com/citations?hl=en&amp;user=gjjgrw0AAAAJ">Google Scholar</a> · all code on <a href="https://github.com/eybmits">GitHub</a></div>
+</div>
+<article class="feature">
+<div class="feature-text">
+<div class="kicker">Paper · IEEE QAI 2026</div>
+<h3><a href="https://arxiv.org/abs/2607.01187">Exploiting Symmetry in Quantum Reservoir Computing</a></h3>
+<div class="award">Best Paper Award, ranked #1 of all papers</div>
+<p>On a ring of sensors, one shared rule for encoding, circuit and readout keeps the symmetry intact. The aligned design wins in noisy simulation, on IBM hardware and on real weather data.</p>
+<div class="meta">with M. Poppel, T. Gabor, M. Zorn, C. Linnhoff-Popien and J. Stein · <a href="https://arxiv.org/abs/2607.01187">arXiv</a> · <a href="https://github.com/eybmits/qrc-symmetry">code</a></div>
+</div>
+<div class="feature-fig"><img src="/assets/figures/qrc-symmetry-ring.webp" alt="Figure from the paper: one sensor's readings over time on a ring of sensors" width="504" height="391" loading="lazy"></div>
+</article>
+</section>
+<section id="research" class="row spaced">
 <h2 class="label">Research</h2>
 <div class="body">
 <div class="item">
@@ -71,7 +85,7 @@
 <div class="more">All papers on <a href="https://scholar.google.com/citations?hl=en&amp;user=gjjgrw0AAAAJ">Google Scholar</a> · all code on <a href="https://github.com/eybmits">GitHub</a></div>
 </div>
 </section>
-<section class="row">
+<section id="writing" class="row">
 <h2 class="label">Writing</h2>
 <div class="body">
 <div class="line"><a href="/posts/2026/how-to-solve-problems-is-to-solve-problems/">The Way to Become Good at Solving Problems Is to Solve Problems</a><span class="meta">2026</span></div>
@@ -82,13 +96,26 @@
 <a class="more" href="/posts/">All writing</a>
 </div>
 </section>
-<section class="row last">
+<section id="projects" class="row">
 <h2 class="label">Projects</h2>
 <div class="body">
 <div><a href="https://eybmits.github.io/pomodoro-100x100/#/">100x100 Pomodoro</a> <span class="muted">— 100 focused sessions in each of 100 skills</span></div>
 <a class="more" href="/about/#projects">All projects</a>
 </div>
 </section>
+<section id="contact" class="contact">
+<div class="contact-text">
+<h2>Get in touch</h2>
+<p>If you work on quantum computation, quantum information or AI for science, I'd like to hear from you.</p>
+<div class="links top">
+<a href="mailto:markus.baumann@campus.lmu.de">Email</a>
+<a href="https://github.com/eybmits">GitHub</a>
+<a href="https://scholar.google.com/citations?hl=en&amp;user=gjjgrw0AAAAJ">Google Scholar</a>
+<a href="https://www.ifi.lmu.de/mvs/de/team/kontaktseite/markus-baumann-eb504667.html">LMU</a>
+</div>
+</div>
+</section>
+<footer class="foot">© 2026 Markus Baumann · LMU Munich and QAR-Lab</footer>
 
 </div>
 </body>

@@ -43,6 +43,61 @@ PREVIOUSLY = []  # e.g. ['Role A', 'Role B']; shown under the Now entry when not
 
 e = html.escape
 
+# ---- Homepage blocks ------------------------------------------------------
+SCHOLAR = 'https://scholar.google.com/citations?hl=en&amp;user=gjjgrw0AAAAJ'
+
+SELECTED_WORK = f'''<section id="work" class="selected">
+<div class="selected-head">
+<h2>Selected work</h2>
+<div class="meta">All papers on <a href="{SCHOLAR}">Google Scholar</a> · all code on <a href="https://github.com/eybmits">GitHub</a></div>
+</div>
+<article class="feature">
+<div class="feature-text">
+<div class="kicker">Paper · IEEE QAI 2026</div>
+<h3><a href="https://arxiv.org/abs/2607.01187">Exploiting Symmetry in Quantum Reservoir Computing</a></h3>
+<div class="award">Best Paper Award, ranked #1 of all papers</div>
+<p>On a ring of sensors, one shared rule for encoding, circuit and readout keeps the symmetry intact. The aligned design wins in noisy simulation, on IBM hardware and on real weather data.</p>
+<div class="meta">with M. Poppel, T. Gabor, M. Zorn, C. Linnhoff-Popien and J. Stein · <a href="https://arxiv.org/abs/2607.01187">arXiv</a> · <a href="https://github.com/eybmits/qrc-symmetry">code</a></div>
+</div>
+<div class="feature-fig"><img src="/assets/figures/qrc-symmetry-ring.webp" alt="Figure from the paper: one sensor's readings over time on a ring of sensors" width="504" height="391" loading="lazy"></div>
+</article>
+</section>
+'''
+
+RESEARCH = f'''<div class="item">
+<a class="strong" href="https://arxiv.org/abs/2607.01187">Exploiting Symmetry in Quantum Reservoir Computing</a>
+<div class="meta"><span class="award">Best Paper Award, IEEE QAI 2026, ranked #1 of all papers</span></div>
+<div class="meta">with M. Poppel, T. Gabor, M. Zorn, C. Linnhoff-Popien and J. Stein · <a href="https://arxiv.org/abs/2607.01187">arXiv</a> · <a href="https://github.com/eybmits/qrc-symmetry">code</a></div>
+</div>
+<div class="item">
+<a class="strong" href="https://arxiv.org/abs/2611.10252">Can One Hear the Size of a Clock?</a>
+<div class="meta">with C. Linnhoff-Popien · submitted to PRL, 2026 · <a href="https://arxiv.org/abs/2611.10252">arXiv</a> · <a href="https://github.com/eybmits/can-one-hear-the-size-of-a-clock-code">code</a></div>
+</div>
+<div class="item">
+<a class="strong" href="https://arxiv.org/abs/2612.10800">Sampling the Excess: Faster Quantum Algorithms for Pigeonhole Equal Subset Sum</a>
+<div class="meta">with C. Linnhoff-Popien · preprint, 2026 · <a href="https://arxiv.org/abs/2612.10800">arXiv</a> · <a href="https://github.com/eybmits/pess-quantum">code</a></div>
+</div>
+<div class="more">All papers on <a href="{SCHOLAR}">Google Scholar</a> · all code on <a href="https://github.com/eybmits">GitHub</a></div>'''
+
+PROJECTS = '''<div><a href="https://eybmits.github.io/pomodoro-100x100/#/">100x100 Pomodoro</a> <span class="muted">— 100 focused sessions in each of 100 skills</span></div>
+<a class="more" href="/about/#projects">All projects</a>'''
+
+CONTACT = f'''<section id="contact" class="contact">
+<div class="contact-text">
+<h2>Get in touch</h2>
+<p>If you work on quantum computation, quantum information or AI for science, I'd like to hear from you.</p>
+<div class="links top">
+<a href="mailto:markus.baumann@campus.lmu.de">Email</a>
+<a href="https://github.com/eybmits">GitHub</a>
+<a href="{SCHOLAR}">Google Scholar</a>
+<a href="https://www.ifi.lmu.de/mvs/de/team/kontaktseite/markus-baumann-eb504667.html">LMU</a>
+</div>
+</div>
+</section>
+<footer class="foot">© 2026 {NAME} · LMU Munich and QAR-Lab</footer>
+'''
+
+
 
 def load_posts():
     with open(os.path.join(CONTENT, 'posts.json')) as f:
@@ -74,7 +129,7 @@ def css_version():
         return hashlib.sha256(f.read()).hexdigest()[:10]
 
 
-def page(title, description, path, main, og_image='/avatar.png', og_type='website', extra_head='', bar=True):
+def page(title, description, path, main, og_image='/avatar.png', og_type='website', extra_head='', bar=True, wrap_cls=''):
     url = SITE + path
     full_title = NAME if title == NAME else f'{title} · {NAME}'
     nav = ''
@@ -108,7 +163,7 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
 <meta name="twitter:card" content="summary">
 {extra_head}</head>
 <body>
-<div class="wrap">
+<div class="wrap{(' ' + wrap_cls) if wrap_cls else ''}">
 {nav}{main}
 </div>
 </body>
@@ -116,8 +171,8 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
 '''
 
 
-def row(label, body, cls=''):
-    return f'''<section class="row{(' ' + cls) if cls else ''}">
+def row(label, body, cls='', id=''):
+    return f'''<section{f' id="{id}"' if id else ''} class="row{(' ' + cls) if cls else ''}">
 <h2 class="label">{label}</h2>
 <div class="body">
 {body}
@@ -179,10 +234,7 @@ def build_home(posts):
 <h2 class="tl-label">Previously</h2>
 <div class="tl-past">{" · ".join(e(x) for x in PREVIOUSLY)}</div>
 </li>'''
-    now_html = f'''<section class="row timeline-row">
-<div class="label"></div>
-<div class="body">
-<ol class="timeline">
+    now_html = f'''<ol class="timeline">
 <li class="tl-item">
 <span class="tl-dot live" aria-hidden="true"></span>
 <h2 class="tl-label now">Now</h2>
@@ -190,37 +242,26 @@ def build_home(posts):
 {working}
 </li>
 {prev}
-</ol>
-</div>
-</section>
-'''
-    main = f'''<header class="row hero">
-<div class="label"><a class="portrait-link" href="https://github.com/eybmits" title="GitHub: eybmits"><img class="portrait" src="/assets/me.jpg" alt="Markus Baumann on GitHub" width="136" height="136"></a></div>
-<div class="body">
+</ol>'''
+    main = f'''<header class="topnav">
+<nav aria-label="Main"><a href="#projects">Projects</a><a href="#research">Research</a><a href="#writing">Writing</a></nav>
+</header>
+<section class="intro">
+<div class="intro-text">
+<a class="portrait-link" href="https://github.com/eybmits" title="GitHub: eybmits"><img class="portrait" src="/assets/me.jpg" alt="Markus Baumann on GitHub" width="136" height="136"></a>
 <h1>{NAME}</h1>
 <p class="lede">{TAGLINE}</p>
 <div class="links top">
 {links_html()}
 </div>
 </div>
-</header>
-''' + now_html + row('Research', '''<div class="item">
-<a class="strong" href="https://arxiv.org/abs/2607.01187">Exploiting Symmetry in Quantum Reservoir Computing</a>
-<div class="meta"><span class="award">Best Paper Award, IEEE QAI 2026, ranked #1 of all papers</span></div>
-<div class="meta">with M. Poppel, T. Gabor, M. Zorn, C. Linnhoff-Popien and J. Stein · <a href="https://arxiv.org/abs/2607.01187">arXiv</a> · <a href="https://github.com/eybmits/qrc-symmetry">code</a></div>
-</div>
-<div class="item">
-<a class="strong" href="https://arxiv.org/abs/2611.10252">Can One Hear the Size of a Clock?</a>
-<div class="meta">with C. Linnhoff-Popien · submitted to PRL, 2026 · <a href="https://arxiv.org/abs/2611.10252">arXiv</a> · <a href="https://github.com/eybmits/can-one-hear-the-size-of-a-clock-code">code</a></div>
-</div>
-<div class="item">
-<a class="strong" href="https://arxiv.org/abs/2612.10800">Sampling the Excess: Faster Quantum Algorithms for Pigeonhole Equal Subset Sum</a>
-<div class="meta">with C. Linnhoff-Popien · preprint, 2026 · <a href="https://arxiv.org/abs/2612.10800">arXiv</a> · <a href="https://github.com/eybmits/pess-quantum">code</a></div>
-</div>
-<div class="more">All papers on <a href="https://scholar.google.com/citations?hl=en&amp;user=gjjgrw0AAAAJ">Google Scholar</a> · all code on <a href="https://github.com/eybmits">GitHub</a></div>''') + row('Writing', writing + '\n<a class="more" href="/posts/">All writing</a>') + row('Projects', '''<div><a href="https://eybmits.github.io/pomodoro-100x100/#/">100x100 Pomodoro</a> <span class="muted">— 100 focused sessions in each of 100 skills</span></div>
-<a class="more" href="/about/#projects">All projects</a>''', 'last')
+{now_html}
+</section>
+''' + SELECTED_WORK + row('Research', RESEARCH, 'spaced', 'research') \
+      + row('Writing', writing + '\n<a class="more" href="/posts/">All writing</a>', id='writing') \
+      + row('Projects', PROJECTS, id='projects') + CONTACT
     head = f'<script type="application/ld+json">{json.dumps(person)}</script>\n'
-    write('index.html', page(NAME, DESCRIPTION, '/', main, extra_head=head, bar=False))
+    write('index.html', page(NAME, DESCRIPTION, '/', main, extra_head=head, bar=False, wrap_cls='home'))
 
 
 def build_posts_index(posts):
