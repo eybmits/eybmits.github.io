@@ -56,7 +56,7 @@ SELECTED_WORK = f'''<section id="work" class="selected">
 <div class="kicker">Paper · IEEE QAI 2026</div>
 <h3><a href="https://arxiv.org/abs/2607.01187">Exploiting Symmetry in Quantum Reservoir Computing</a></h3>
 <div class="award">Best Paper Award, ranked #1 of all papers</div>
-<p>On a ring of sensors, one shared rule for encoding, circuit and readout keeps the symmetry intact. The aligned design wins in noisy simulation, on IBM hardware and on real weather data.</p>
+<p>An analysis of symmetry in quantum reservoir computing. When the encoding, the circuit and the readout all respect the symmetry of the data, the reservoir forecasts better: in noisy simulation, on IBM hardware and on real weather data.</p>
 <div class="meta">with M. Poppel, T. Gabor, M. Zorn, C. Linnhoff-Popien and J. Stein · <a href="https://arxiv.org/abs/2607.01187">arXiv</a> · <a href="https://github.com/eybmits/qrc-symmetry">code</a></div>
 </div>
 <div class="feature-fig"><img src="/assets/figures/qrc-symmetry-ring.webp" alt="Figure from the paper: one sensor's readings over time on a ring of sensors" width="504" height="391" loading="lazy"></div>
@@ -94,7 +94,6 @@ CONTACT = f'''<section id="contact" class="contact">
 </div>
 </div>
 </section>
-<footer class="foot">© 2026 {NAME} · LMU Munich and QAR-Lab</footer>
 '''
 
 
@@ -248,7 +247,7 @@ def build_home(posts):
 </header>
 <section class="intro">
 <div class="intro-text">
-<a class="portrait-link" href="https://github.com/eybmits" title="GitHub: eybmits"><img class="portrait" src="/assets/me.jpg" alt="Markus Baumann on GitHub" width="136" height="136"></a>
+<a class="portrait-link" href="https://github.com/eybmits" title="GitHub: eybmits"><img class="portrait" src="/assets/me-portrait.jpg" alt="Markus Baumann on GitHub" width="144" height="144"></a>
 <h1>{NAME}</h1>
 <p class="lede">{TAGLINE}</p>
 <div class="links top">
