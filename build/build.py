@@ -49,7 +49,6 @@ SCHOLAR = 'https://scholar.google.com/citations?hl=en&amp;user=gjjgrw0AAAAJ'
 SELECTED_WORK = f'''<section id="work" class="selected">
 <div class="selected-head">
 <h2>Selected work</h2>
-<div class="meta">All papers on <a href="{SCHOLAR}">Google Scholar</a> · all code on <a href="https://github.com/eybmits">GitHub</a></div>
 </div>
 <article class="feature">
 <div class="feature-text">
@@ -225,7 +224,7 @@ def build_home(posts):
     if lp:
         d = datetime.fromisoformat(lp['date'])
         working = (f'<div class="tl-meta">Working on <a href="{e(lp["url"])}">{e(lp["title"])}</a>'
-                   f' · {d.strftime("%b")} {d.year}</div>')
+                   f'<br>{nice_date(d)}</div>')
     prev = ''
     if PREVIOUSLY:
         prev = f'''<li class="tl-item">
