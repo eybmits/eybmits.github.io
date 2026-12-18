@@ -58,7 +58,7 @@ SELECTED_WORK = f'''<section id="work" class="selected">
 <p>An analysis of symmetry in quantum reservoir computing. When the encoding, the circuit and the readout all respect the symmetry of the data, the reservoir forecasts better: in noisy simulation, on IBM hardware and on real weather data.</p>
 <div class="meta">with M. Poppel, T. Gabor, M. Zorn, C. Linnhoff-Popien and J. Stein · <a href="https://arxiv.org/abs/2607.01187">arXiv</a> · <a href="https://github.com/eybmits/qrc-symmetry">code</a></div>
 </div>
-<div class="feature-fig"><img src="/assets/figures/qrc-symmetry-ring.webp" alt="Figure from the paper: one sensor's readings over time on a ring of sensors" width="1320" height="1022" loading="lazy"></div>
+<div class="feature-fig"><img src="/assets/figures/qrc-symmetry-ring.svg" alt="Figure from the paper: one sensor's readings over time on a ring of sensors" width="1272" height="930" loading="lazy"></div>
 </article>
 </section>
 '''
@@ -84,7 +84,7 @@ PROJECTS = '''<div><a href="https://eybmits.github.io/pomodoro-100x100/#/">100x1
 CONTACT = f'''<section id="contact" class="contact">
 <div class="contact-text">
 <h2>Get in touch</h2>
-<p>If you work on quantum computation, quantum information or AI for science, I'd like to hear from you.</p>
+<p>I'm always open to a chat, whether it's about research, an idea or something you're curious about. Feel free to reach out.</p>
 <div class="links top">
 <a href="mailto:markus.baumann@campus.lmu.de">Email</a>
 <a href="https://github.com/eybmits">GitHub</a>
@@ -246,7 +246,7 @@ def build_home(posts):
 </header>
 <section class="intro">
 <div class="intro-text">
-<a class="portrait-link" href="https://github.com/eybmits" title="GitHub: eybmits"><img class="portrait" src="/assets/me-portrait.jpg" alt="Markus Baumann on GitHub" width="144" height="144"></a>
+<a class="portrait-link" href="https://github.com/eybmits" title="GitHub: eybmits"><img class="portrait" src="/assets/portrait.jpg" alt="Markus Baumann on GitHub" width="144" height="144"></a>
 <h1>{NAME}</h1>
 <p class="lede">{TAGLINE}</p>
 <div class="links top">
