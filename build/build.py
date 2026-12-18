@@ -42,7 +42,7 @@ REMOVED_POSTS = ['2026/what-2073-reddit-brain-fog-threads-reveal', '2026/longevi
 HOME_HIDDEN_POSTS = ['welcome-to-my-new-site']
 
 # Top bar, the same on every page.
-NAV = [('Projects', '/#projects'), ('Research', '/#research'), ('Writing', '/posts/'), ('About', '/about/')]
+NAV = [('Projects', '/projects/'), ('Research', '/research/'), ('Writing', '/posts/'), ('About', '/about/')]
 
 ROLE = 'PhD student in quantum computing at LMU Munich'
 PREVIOUSLY = []  # e.g. ['Role A', 'Role B']; shown under the Now entry when not empty
@@ -82,10 +82,18 @@ RESEARCH = f'''<div class="item">
 <a class="strong" href="https://arxiv.org/abs/2612.10800">Sampling the Excess: Faster Quantum Algorithms for Pigeonhole Equal Subset Sum</a>
 <div class="meta">with C. Linnhoff-Popien · preprint, 2026 · <a href="https://arxiv.org/abs/2612.10800">arXiv</a> · <a href="https://github.com/eybmits/pess-quantum">code</a></div>
 </div>
-<div class="more">All papers on <a href="{SCHOLAR}">Google Scholar</a> · all code on <a href="https://github.com/eybmits">GitHub</a></div>'''
+<div class="more"><a href="/research/">All research</a> · all papers on <a href="{SCHOLAR}">Google Scholar</a> · all code on <a href="https://github.com/eybmits">GitHub</a></div>'''
+
+PROJECT_LIST = [
+    ('100x100 Pomodoro', 'https://eybmits.github.io/pomodoro-100x100/#/', '100 focused sessions in each of 100 skills'),
+    ('QRC learning platform', 'https://eybmits.github.io/qrc-learning-platform/', 'learn quantum reservoir computing with flashcards'),
+    ('Spaced-repetition tutor', 'https://github.com/eybmits/spaced-repetition-tutor', 'spaced repetition with LLM tutoring loops'),
+    ('Vibe Shuffle', 'https://github.com/eybmits/vibe-shuffle', 'choosing the next song from mood and listening context'),
+    ('Writing assistant', 'https://github.com/eybmits/writing-assistant-macos', 'a macOS menu-bar tool that corrects German and English sentences'),
+]
 
 PROJECTS = '''<div><a href="https://eybmits.github.io/pomodoro-100x100/#/">100x100 Pomodoro</a> <span class="muted">— 100 focused sessions in each of 100 skills</span></div>
-<a class="more" href="/about/#projects">All projects</a>'''
+<a class="more" href="/projects/">All projects</a>'''
 
 CONTACT = f'''<section id="contact" class="contact">
 <div class="contact-text">
@@ -138,7 +146,7 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
     full_title = NAME if title == NAME else f'{title} · {NAME}'
     links = []
     for label, href in NAV:
-        here = (href == '/posts/' and (path == '/posts/' or path.startswith('/posts/'))) or (href == '/about/' and path == '/about/')
+        here = path == href or (href == '/posts/' and path.startswith('/posts/'))
         links.append(f'<a href="{href}"' + (' aria-current="page"' if here else '') + f'>{label}</a>')
     nav = f'''<header class="topnav">
 <nav aria-label="Main">{"".join(links)}</nav>
@@ -321,6 +329,35 @@ def build_about():
     write('about/index.html', page('About', DESCRIPTION, '/about/', main))
 
 
+def build_research():
+    papers = RESEARCH.rsplit('<div class="more">', 1)[0].rstrip()
+    lp = load_latest()
+    rows = ''
+    if lp:
+        rows += row('Working on', latest_html(lp))
+    rows += row('Papers', papers)
+    rows += row('Everything', f'''<p>Every result comes with its code and data. The full and current list of papers is on <a href="{SCHOLAR}" rel="me">Google Scholar</a>, and all code and reproduction packages are on <a href="https://github.com/eybmits" rel="me">GitHub</a>.</p>''', 'last')
+    main = f'''<header class="row hero small">
+<div class="label"></div>
+<div class="body"><h1>Research</h1><p class="lede">Quantum computation and quantum information: reservoir computing, quantum algorithms and stochastic clocks.</p></div>
+</header>
+''' + rows
+    write('research/index.html', page('Research', 'Research by Markus Baumann: papers with code and data.', '/research/', main))
+
+
+def build_projects():
+    items = '\n'.join(f'''<div class="entry">
+<div class="line"><a class="strong" href="{e(url)}">{e(name)}</a></div>
+<p class="meta">{e(desc[0].upper() + desc[1:])}.</p>
+</div>''' for name, url, desc in PROJECT_LIST)
+    main = f'''<header class="row hero small">
+<div class="label"></div>
+<div class="body"><h1>Projects</h1><p class="lede">Small tools I build for focus, training and learning. The code for each is on <a href="https://github.com/eybmits">GitHub</a>.</p></div>
+</header>
+''' + row('Tools', items, 'last')
+    write('projects/index.html', page('Projects', 'Small tools by Markus Baumann for focus, training and learning.', '/projects/', main))
+
+
 def build_404():
     main = '''<header class="row hero small">
 <div class="label"></div>
@@ -355,7 +392,7 @@ def build_feeds(posts):
                     for p in posts)
     write('rss.xml', f'''<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{NAME}</title><description>{e(DESCRIPTION)}</description><link>{SITE}/</link><lastBuildDate>{format_datetime(now)}</lastBuildDate>{items}</channel></rss>
 ''')
-    urls = ['/', '/about/', '/posts/'] + [p['url'] for p in posts]
+    urls = ['/', '/research/', '/projects/', '/about/', '/posts/'] + [p['url'] for p in posts]
     write('sitemap-0.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
           + ''.join(f'<url><loc>{SITE}{u}</loc></url>' for u in urls) + '</urlset>\n')
     md = '# All Posts\n\n' + ''.join(f'- {nice_date(p["date"])}: [{p["title"]}]({p["url"]})\n' for p in posts) + '\n---\n\n[Back to Home](/index.md)\n'
@@ -369,10 +406,12 @@ def main():
     for p in posts:
         build_post(p, posts)
     build_about()
+    build_research()
+    build_projects()
     build_404()
     build_redirects()
     build_feeds(posts)
-    print(f'built home, about, writing index, {len(posts)} posts, 404, redirects, rss, sitemap')
+    print(f'built home, research, projects, about, writing index, {len(posts)} posts, 404, redirects, rss, sitemap')
 
 
 if __name__ == '__main__':
