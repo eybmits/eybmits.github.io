@@ -38,6 +38,12 @@ LINKS = [  # order as shown on the site
 # Posts taken off the site; their old URLs forward to the writing index.
 REMOVED_POSTS = ['2026/what-2073-reddit-brain-fog-threads-reveal', '2026/longevity-logbook', '2026/brainfog-decision-tree-mvp', '2026/current-stack-and-workflow', '2026/how-i-build-products']
 
+# Posts left off the homepage list (still on the writing page).
+HOME_HIDDEN_POSTS = ['welcome-to-my-new-site']
+
+# Top bar, the same on every page.
+NAV = [('Projects', '/#projects'), ('Research', '/#research'), ('Writing', '/posts/'), ('About', '/about/')]
+
 ROLE = 'PhD student in quantum computing at LMU Munich'
 PREVIOUSLY = []  # e.g. ['Role A', 'Role B']; shown under the Now entry when not empty
 
@@ -130,11 +136,12 @@ def css_version():
 def page(title, description, path, main, og_image='/avatar.png', og_type='website', extra_head='', bar=True, wrap_cls=''):
     url = SITE + path
     full_title = NAME if title == NAME else f'{title} · {NAME}'
-    nav = ''
-    if bar:
-        nav = f'''<header class="bar">
-<a class="me" href="/"><img src="/assets/me.jpg" alt="" width="28" height="28">{NAME}</a>
-<nav><a href="/posts/">Writing</a><a href="/about/">About</a></nav>
+    links = []
+    for label, href in NAV:
+        here = (href == '/posts/' and (path == '/posts/' or path.startswith('/posts/'))) or (href == '/about/' and path == '/about/')
+        links.append(f'<a href="{href}"' + (' aria-current="page"' if here else '') + f'>{label}</a>')
+    nav = f'''<header class="topnav">
+<nav aria-label="Main">{"".join(links)}</nav>
 </header>
 '''
     return f'''<!doctype html>
@@ -161,8 +168,8 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
 <meta name="twitter:card" content="summary">
 {extra_head}</head>
 <body>
-<div class="wrap{(' ' + wrap_cls) if wrap_cls else ''}">
-{nav}{main}
+{nav}<div class="wrap{(' ' + wrap_cls) if wrap_cls else ''}">
+{main}
 </div>
 </body>
 </html>
@@ -212,7 +219,7 @@ def latest_html(lp, summary=True):
 def build_home(posts):
     writing = '\n'.join(
         f'<div class="line"><a href="{p["url"]}">{e(p["title"])}</a><span class="meta">{p["date"].year}</span></div>'
-        for p in posts[:5])
+        for p in [p for p in posts if p['slug'] not in HOME_HIDDEN_POSTS][:5])
     person = {
         '@context': 'https://schema.org', '@type': 'Person', '@id': SITE + '/#person', 'name': NAME,
         'url': SITE + '/', 'image': SITE + '/avatar.png', 'jobTitle': 'Researcher',
@@ -241,10 +248,7 @@ def build_home(posts):
 </li>
 {prev}
 </ol>'''
-    main = f'''<header class="topnav">
-<nav aria-label="Main"><a href="#projects">Projects</a><a href="#research">Research</a><a href="#writing">Writing</a></nav>
-</header>
-<section class="intro">
+    main = f'''<section class="intro">
 <div class="intro-text">
 <a class="portrait-link" href="https://github.com/eybmits" title="GitHub: eybmits"><img class="portrait" src="/assets/portrait.jpg" alt="Markus Baumann on GitHub" width="144" height="144"></a>
 <h1>{NAME}</h1>
@@ -256,8 +260,8 @@ def build_home(posts):
 {now_html}
 </section>
 ''' + SELECTED_WORK + row('Research', RESEARCH, 'spaced', 'research') \
-      + row('Writing', writing + '\n<a class="more" href="/posts/">All writing</a>', id='writing') \
-      + row('Projects', PROJECTS, id='projects') + CONTACT
+      + row('Projects', PROJECTS, id='projects') \
+      + row('Writing', writing + '\n<a class="more" href="/posts/">All writing</a>', id='writing') + CONTACT
     head = f'<script type="application/ld+json">{json.dumps(person)}</script>\n'
     write('index.html', page(NAME, DESCRIPTION, '/', main, extra_head=head, bar=False, wrap_cls='home'))
 

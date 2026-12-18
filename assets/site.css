@@ -10,7 +10,12 @@ a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--under);
 a:hover{text-decoration-color:var(--ink)}
 img{max-width:100%;height:auto}
 
-.wrap{max-width:860px;margin:0 auto;padding:96px 32px 120px}
+.wrap{max-width:860px;margin:0 auto;padding:64px 32px 120px}
+/* top bar: same size and place on every page */
+.topnav{display:flex;justify-content:flex-end;max-width:1080px;margin:0 auto;padding:28px 40px 0;font-family:var(--sans);font-size:15px;line-height:1.55}
+.topnav nav{display:flex;flex-wrap:wrap;gap:8px 24px}
+.topnav a{color:var(--muted);text-decoration:none}
+.topnav a:hover,.topnav a[aria-current]{color:var(--ink)}
 .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:-56px 0 64px;font-family:var(--sans);font-size:15px}
 .bar a{text-decoration:none}
 .bar .me{display:flex;align-items:center;gap:10px;font-weight:500}
@@ -92,11 +97,7 @@ h1{margin:0;font-size:44px;line-height:1.1;font-weight:500;letter-spacing:-.01em
 .pager a{color:var(--muted)}
 
 /* homepage */
-.wrap.home{max-width:1080px;padding:28px 40px 120px}
-.topnav{display:flex;justify-content:flex-end;font-family:var(--sans);font-size:15px}
-.topnav nav{display:flex;flex-wrap:wrap;gap:8px 24px}
-.topnav a{color:var(--muted);text-decoration:none}
-.topnav a:hover{color:var(--ink)}
+.wrap.home{max-width:1080px;padding:0 40px 120px}
 .intro{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px 64px;align-items:center;padding:56px 0 64px}
 .intro .portrait{width:144px;height:144px}
 .intro-text{display:flex;flex-direction:column;gap:16px}
@@ -117,7 +118,8 @@ h1{margin:0;font-size:44px;line-height:1.1;font-weight:500;letter-spacing:-.01em
 .contact h2{margin:0;font-size:22px;line-height:1.15;font-weight:500;letter-spacing:-.01em}
 .contact p{margin:0;font-size:17px;color:var(--soft)}
 @media (max-width:760px){
-  .wrap.home{padding:20px 22px 88px}
+  .wrap.home{padding:0 22px 88px}
+  .topnav{padding:20px 22px 0}
   .intro{grid-template-columns:minmax(0,1fr);padding:48px 0}
   .feature{grid-template-columns:minmax(0,1fr)}
   .feature-text{padding:28px}
@@ -127,7 +129,8 @@ h1{margin:0;font-size:44px;line-height:1.1;font-weight:500;letter-spacing:-.01em
 
 @media (max-width:640px){
   body{font-size:18px}
-  .wrap{padding:64px 22px 88px}
+  .wrap{padding:40px 22px 88px}
+  .topnav{padding:20px 22px 0}
   .bar{margin:-32px 0 40px}
   h1{font-size:36px}
   .lede{font-size:20px}
