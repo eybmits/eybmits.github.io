@@ -4,7 +4,8 @@
 Usage:  python3 build/build.py
 
 Content lives in build/content/:
-  posts.json          one entry per post (slug, title, description, published, ...)
+  posts.json          one entry per post (slug, title, description, published, ...);
+                      "lede": false keeps the description off the post page itself
   posts/<slug>.html   the post body as HTML
   about.html          the About page body as HTML
 To add a post: write posts/<slug>.html, add its entry to posts.json, run this script.
@@ -42,7 +43,7 @@ REMOVED_POSTS = ['2026/what-2073-reddit-brain-fog-threads-reveal', '2026/longevi
 HOME_HIDDEN_POSTS = ['welcome-to-my-new-site']
 
 # Top bar, the same on every page.
-NAV = [('Projects', '/projects/'), ('Research', '/research/'), ('Writing', '/posts/'), ('About', '/about/')]
+NAV = [('Projects', '/projects/'), ('Research', '/research/'), ('Stats', '/stats/'), ('Writing', '/posts/'), ('About', '/about/')]
 
 ROLE = 'PhD student in quantum computing at LMU Munich'
 PREVIOUSLY = []  # e.g. ['Role A', 'Role B']; shown under the Now entry when not empty
@@ -84,12 +85,28 @@ RESEARCH = f'''<div class="item">
 </div>
 <div class="more"><a href="/research/">All research</a> · all papers on <a href="{SCHOLAR}">Google Scholar</a> · all code on <a href="https://github.com/eybmits">GitHub</a></div>'''
 
-PROJECT_LIST = [
-    ('100x100 Pomodoro', 'https://eybmits.github.io/pomodoro-100x100/#/', '100 focused sessions in each of 100 skills'),
-    ('QRC learning platform', 'https://eybmits.github.io/qrc-learning-platform/', 'learn quantum reservoir computing with flashcards'),
-    ('Spaced-repetition tutor', 'https://github.com/eybmits/spaced-repetition-tutor', 'spaced repetition with LLM tutoring loops'),
-    ('Vibe Shuffle', 'https://github.com/eybmits/vibe-shuffle', 'choosing the next song from mood and listening context'),
-    ('Writing assistant', 'https://github.com/eybmits/writing-assistant-macos', 'a macOS menu-bar tool that corrects German and English sentences'),
+PROJECT_DOCS = [  # shown as cards on /projects/
+    {
+        'name': '100x100 Pomodoro',
+        'url': 'https://eybmits.github.io/pomodoro-100x100/#/',
+        'code': 'https://github.com/eybmits/pomodoro-100x100',
+        'kicker': 'Web app · React and TypeScript',
+        'summary': ('Pick up to 100 skills and give each one 100 focused sessions, up to 10,000 in all. '
+                    'A built-in 25/5 timer counts every session by itself, and each skill keeps its own notes. '
+                    'Everything is saved in your browser, with no account.'),
+        'open': 'Open the app',
+        'shot': ('/assets/projects/pomodoro.webp', 1200, 800, 'The 100x100 Pomodoro app with its 25:00 timer'),
+    },
+    {
+        'name': 'QRC learning platform',
+        'url': 'https://eybmits.github.io/qrc-learning-platform/',
+        'code': 'https://github.com/eybmits/qrc-learning-platform',
+        'kicker': 'Learning platform · Next.js and TypeScript',
+        'summary': ('A five-part path through quantum reservoir computing, written as long-form essays. '
+                    'Review cards inside the essays feed a review hub that schedules them with spaced repetition, as in Anki.'),
+        'open': 'Open the platform',
+        'shot': ('/assets/projects/qrc-learning.webp', 1200, 760, 'The QRC learning platform: Introduction to quantum reservoir computing'),
+    },
 ]
 
 PROJECTS = '''<div><a href="https://eybmits.github.io/pomodoro-100x100/#/">100x100 Pomodoro</a> <span class="muted">— 100 focused sessions in each of 100 skills</span></div>
@@ -148,8 +165,9 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
     for label, href in NAV:
         here = path == href or (href == '/posts/' and path.startswith('/posts/'))
         links.append(f'<a href="{href}"' + (' aria-current="page"' if here else '') + f'>{label}</a>')
+    back = '' if path == '/' else '<a class="back" href="/">← Home</a>\n'
     nav = f'''<header class="topnav">
-<nav aria-label="Main">{"".join(links)}</nav>
+{back}<nav aria-label="Main">{"".join(links)}</nav>
 </header>
 '''
     return f'''<!doctype html>
@@ -304,8 +322,7 @@ def build_post(p, posts):
 <div class="label">{'<br>'.join(meta)}</div>
 <div class="body">
 <h1>{e(p["title"])}</h1>
-<p class="lede">{e(p["description"])}</p>
-<div class="prose">
+{f'<p class="lede">{e(p["description"])}</p>' + chr(10) if p.get('lede', True) else ''}<div class="prose">
 {p["body"]}</div>
 <nav class="pager"><a href="/posts/">← All writing</a></nav>
 </div>
@@ -329,33 +346,283 @@ def build_about():
     write('about/index.html', page('About', DESCRIPTION, '/about/', main))
 
 
-def build_research():
-    papers = RESEARCH.rsplit('<div class="more">', 1)[0].rstrip()
-    lp = load_latest()
-    rows = ''
-    if lp:
-        rows += row('Working on', latest_html(lp))
-    rows += row('Papers', papers)
-    rows += row('Everything', f'''<p>Every result comes with its code and data. The full and current list of papers is on <a href="{SCHOLAR}" rel="me">Google Scholar</a>, and all code and reproduction packages are on <a href="https://github.com/eybmits" rel="me">GitHub</a>.</p>''', 'last')
-    main = f'''<header class="row hero small">
+def hero(title, lede):
+    return f'''<header class="row hero small">
 <div class="label"></div>
-<div class="body"><h1>Research</h1><p class="lede">Quantum computation and quantum information: reservoir computing, quantum algorithms and stochastic clocks.</p></div>
+<div class="body"><h1>{title}</h1><p class="lede">{lede}</p></div>
 </header>
-''' + rows
-    write('research/index.html', page('Research', 'Research by Markus Baumann: papers with code and data.', '/research/', main))
+'''
+
+
+# ---- Research data (build/content/papers.json, copied from Google Scholar) ----
+ME = 'M. Baumann'
+
+
+def load_content_json(name):
+    with open(os.path.join(CONTENT, name)) as f:
+        return json.load(f)
+
+
+def authors_html(names):
+    out = [f'<span class="self">{e(n)}</span>' if n == ME else e(n) for n in names]
+    return out[0] if len(out) == 1 else ', '.join(out[:-1]) + ' and ' + out[-1]
+
+
+def paper_url(p):
+    links = p['links']
+    return links.get('arxiv') or links.get('paper') or links.get('code')
+
+
+def cites_text(p):
+    n = p['citations']
+    return f"{n}{'*' if p.get('cites_other_version') else ''}"
+
+
+def paper_meta(p):
+    links = p['links']
+    parts = [authors_html(p['authors'])]
+    parts += [f'<a href="{e(links[k])}">{label}</a>' for k, label in (('arxiv', 'arXiv'), ('paper', 'paper'), ('code', 'code')) if links.get(k)]
+    if p['citations']:
+        parts.append(f'cited by {cites_text(p)}')
+    return ' \u00b7 '.join(parts)
+
+
+def paper_kicker(p):
+    if p['status'] in ('preprint', 'submitted'):
+        d = datetime.fromisoformat(p['date'])
+        return f"{p['venue']} \u00b7 {d.strftime('%b')} {d.year}"
+    return p['venue']
+
+
+def paper_card(p):
+    fig = p.get('figure')
+    award = f'<div class="award">{e(p["award"])}</div>\n' if p['award'] else ''
+    figure = (f'<a class="feature-fig" href="{fig["src"]}" title="Open the figure"><img src="{fig["src"]}" alt="{e(fig["alt"])}" '
+              f'width="{fig["w"]}" height="{fig["h"]}" loading="lazy"></a>\n') if fig else ''
+    return f'''<article class="feature paper{'' if fig else ' nofig'}" id="{p['id']}">
+<div class="feature-text">
+<div class="kicker">{e(paper_kicker(p))}</div>
+<h3><a href="{e(paper_url(p))}">{e(p['title'])}</a></h3>
+{award}<p>{p['summary']}</p>
+<div class="meta">{paper_meta(p)}</div>
+</div>
+{figure}</article>'''
+
+
+def glance(items):
+    return '<div class="glance">' + ''.join(f'<div><b>{v}</b><span>{e(l)}</span></div>' for v, l in items) + '</div>'
+
+
+def build_research():
+    papers = load_content_json('papers.json')
+    sch = load_content_json('scholar.json')
+    first = [p for p in papers if p['authors'][0] == ME]
+    co = [p for p in papers if p['authors'][0] != ME]
+    as_of = nice_date(datetime.fromisoformat(sch['as_of']))
+    rows = row('At a glance', glance([(len(papers), 'papers'), (sch['citations'], 'citations'), (sch['h_index'], 'h-index'),
+                                      (len(first), 'as first author')])
+               + f'\n<div class="more"><a href="/stats/">All stats</a> \u00b7 citations from <a href="{SCHOLAR}" rel="me">Google Scholar</a>, {as_of}</div>')
+    # A paper newer than this list (update_latest.py finds it) still shows up.
+    lp = load_latest()
+    ids = {p['links'].get('arxiv', '').rsplit('/', 1)[-1] for p in papers} - {''}
+    titles = {p['title'].lower() for p in papers}
+    if lp and lp.get('url', '').rsplit('/', 1)[-1] not in ids and lp['title'].lower() not in titles:
+        rows += row('Newest', latest_html(lp))
+    rows += row('First author', '<div class="cards">\n' + '\n'.join(paper_card(p) for p in first) + '\n</div>')
+    note = '\n<p class="note">* Google Scholar may count citations of another version of the paper.</p>' if any(p.get('cites_other_version') for p in co) else ''
+    rows += row('Co-author', '<div class="cards">\n' + '\n'.join(paper_card(p) for p in co) + '\n</div>' + note)
+    rows += row('Everything', f'''<p>Every result comes with its code and data. The current list of papers is on <a href="{SCHOLAR}" rel="me">Google Scholar</a>, and all code and reproduction packages are on <a href="https://github.com/eybmits" rel="me">GitHub</a>.</p>''', 'last')
+    main = hero('Research', 'All my papers in quantum computation and quantum information, each with a short summary and links to the paper and its code.') + rows
+    write('research/index.html', page('Research', 'All papers by Markus Baumann in quantum computation and quantum information, with summaries, code and data.',
+                                      '/research/', main, wrap_cls='wide'))
+
+
+def project_card(pr):
+    src, w, h, alt = pr['shot']
+    return f'''<article class="feature project">
+<div class="feature-text">
+<div class="kicker">{e(pr['kicker'])}</div>
+<h3><a href="{e(pr['url'])}">{e(pr['name'])}</a></h3>
+<p>{e(pr['summary'])}</p>
+<div class="meta"><a href="{e(pr['url'])}">{e(pr['open'])}</a> \u00b7 <a href="{e(pr['code'])}">Code on GitHub</a></div>
+</div>
+<div class="feature-fig"><img src="{src}" alt="{e(alt)}" width="{w}" height="{h}" loading="lazy"></div>
+</article>'''
 
 
 def build_projects():
-    items = '\n'.join(f'''<div class="entry">
-<div class="line"><a class="strong" href="{e(url)}">{e(name)}</a></div>
-<p class="meta">{e(desc[0].upper() + desc[1:])}.</p>
-</div>''' for name, url, desc in PROJECT_LIST)
-    main = f'''<header class="row hero small">
-<div class="label"></div>
-<div class="body"><h1>Projects</h1><p class="lede">Small tools I build for focus, training and learning. The code for each is on <a href="https://github.com/eybmits">GitHub</a>.</p></div>
-</header>
-''' + row('Tools', items, 'last')
-    write('projects/index.html', page('Projects', 'Small tools by Markus Baumann for focus, training and learning.', '/projects/', main))
+    cards = '\n'.join(project_card(pr) for pr in PROJECT_DOCS)
+    main = hero('Projects', 'Real-world projects I\u2019ve built, documented here: what each one does, how it works and where to find the code.') \
+        + row('Apps', f'<div class="cards">\n{cards}\n</div>', 'last')
+    write('projects/index.html', page('Projects', 'Real-world projects by Markus Baumann, documented with screenshots and code.',
+                                      '/projects/', main, wrap_cls='wide'))
+
+
+# ---- Stats page: HTML/CSS charts, each with a hover/focus tooltip and a table view ----
+SERIES = [('First author', '#257de0'), ('Co-author', '#f47230')]  # categorical slots 1 and 2
+
+
+def hbars(rows, vmax, ticks):
+    """Ranked horizontal bars. rows: (name, value, href, tip value, tip label); only the top bar is labelled."""
+    out = []
+    for i, (name, v, href, tip_v, tip_l) in enumerate(rows):
+        nm = f'<a href="{e(href)}">{e(name)}</a>' if href else e(name)
+        end = f'<span class="v">{e(tip_v.split(" ")[0])}</span>' if i == 0 else ''
+        out.append(f'<div class="hbar" tabindex="0" data-v="{e(tip_v)}" data-l="{e(tip_l)}" aria-label="{e(tip_l)}: {e(tip_v)}">'
+                   f'<span class="name">{nm}</span><span class="track"><span class="fill" style="--f:{v / vmax:.4f}"></span>{end}</span></div>')
+    grid = ''.join(f'<span class="gl" style="--f:{t / vmax:.4f}"></span>' for t in ticks)
+    axis = ''.join(f'<span style="--f:{t / vmax:.4f}">{t}</span>' for t in ticks)
+    return f'<div class="hbars"><div class="plot">{grid}{"".join(out)}</div><div class="axis" aria-hidden="true">{axis}</div></div>'
+
+
+def stacked_cols(cols, vmax, ticks):
+    """Stacked columns. cols: (label, [value per SERIES]); only the last column's total is labelled."""
+    out, xs = [], []
+    for i, (label, vals) in enumerate(cols):
+        total = sum(vals)
+        segs = ''.join(f'<span class="seg" style="--f:{v / vmax:.4f};background:{c}"></span>'
+                       for (n, c), v in reversed(list(zip(SERIES, vals))) if v)
+        top = f'<b class="v">{total}</b>' if i == len(cols) - 1 else ''
+        rows_attr = ';'.join(f'{c}|{n}|{v}' for (n, c), v in zip(SERIES, vals))
+        words = ', '.join(f'{v} {n.lower()}' for (n, c), v in zip(SERIES, vals))
+        papers = f'{total} paper' + ('' if total == 1 else 's')
+        out.append(f'<div class="col" tabindex="0" data-v="{papers}" data-l="{e(label)}" data-rows="{e(rows_attr)}" '
+                   f'aria-label="{e(label)}: {papers} ({words})"><span class="stack">{top}{segs}</span></div>')
+        xs.append(f'<span>{e(label)}</span>')
+    grid = ''.join(f'<span class="gl" style="--f:{t / vmax:.4f}"><i>{t}</i></span>' for t in ticks)
+    legend = ''.join(f'<span><i style="background:{c}"></i>{e(n)}</span>' for n, c in SERIES)
+    return (f'<div class="legend">{legend}</div><div class="cols"><div class="cplot">{grid}{"".join(out)}</div>'
+            f'<div class="xaxis" aria-hidden="true">{"".join(xs)}</div></div>')
+
+
+def table_view(head, rows):
+    num = ' class="n"'
+    th = ''.join(f'<th scope="col"{num if i else ""}>{e(h)}</th>' for i, h in enumerate(head))
+    trs = ''.join('<tr>' + ''.join(f'<td{num if i else ""}>{c}</td>' for i, c in enumerate(r)) + '</tr>' for r in rows)
+    return f'<details class="tv"><summary>Show as table</summary><table><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></details>'
+
+
+def chart(title, sub, body, note, table):
+    note = f'<p class="note">{note}</p>\n' if note else ''
+    return f'''<figure class="chart">
+<figcaption><h3>{title}</h3><p class="sub">{sub}</p></figcaption>
+{body}
+{note}{table}
+</figure>'''
+
+
+TOOLTIP_JS = '''<div class="tip" role="tooltip" hidden></div>
+<script>
+(() => {
+  const tip = document.querySelector('.tip');
+  const show = (el, x, y) => {
+    tip.replaceChildren();
+    const v = document.createElement('strong');
+    v.textContent = el.dataset.v;
+    tip.append(v);
+    if (el.dataset.l) { const l = document.createElement('span'); l.textContent = el.dataset.l; tip.append(l); }
+    for (const r of (el.dataset.rows || '').split(';').filter(Boolean)) {
+      const [color, name, val] = r.split('|');
+      const row = document.createElement('span'); row.className = 'tr';
+      const key = document.createElement('i'); key.style.background = color;
+      const num = document.createElement('b'); num.textContent = val;
+      row.append(key, document.createTextNode(name + ' '), num);
+      tip.append(row);
+    }
+    tip.hidden = false;
+    const r = tip.getBoundingClientRect();
+    let left = x + 14, top = y + 14;
+    if (left + r.width > innerWidth - 8) left = x - r.width - 14;
+    if (top + r.height > innerHeight - 8) top = y - r.height - 14;
+    tip.style.left = Math.max(8, left) + 'px';
+    tip.style.top = Math.max(8, top) + 'px';
+  };
+  const hide = () => { tip.hidden = true; };
+  for (const el of document.querySelectorAll('[data-v]')) {
+    el.addEventListener('pointermove', ev => show(el, ev.clientX, ev.clientY));
+    el.addEventListener('pointerleave', hide);
+    el.addEventListener('focus', () => { const b = el.getBoundingClientRect(); show(el, b.left + Math.min(b.width, 240) / 2, b.top + b.height / 2); });
+    el.addEventListener('blur', hide);
+  }
+})();
+</script>'''
+
+
+def build_stats():
+    papers = load_content_json('papers.json')
+    sch = load_content_json('scholar.json')
+    as_of = nice_date(datetime.fromisoformat(sch['as_of']))
+    first = [p for p in papers if p['authors'][0] == ME]
+    peer = [p for p in papers if p['status'] in ('accepted', 'published')]
+    coauthors = {}
+    for p in papers:
+        for a in p['authors']:
+            if a != ME:
+                coauthors[a] = coauthors.get(a, 0) + 1
+
+    def ceil_to(v, step):
+        return -(-v // step) * step
+
+    # Citations per paper (only cited papers; ranked)
+    cited = sorted([p for p in papers if p['citations']], key=lambda p: p['date'], reverse=True)
+    cited.sort(key=lambda p: -p['citations'])  # most cited first, newest first among equals
+    cmax = max(p['citations'] for p in cited)
+    c_rows = [(p['short'], p['citations'], f"/research/#{p['id']}",
+               f"{cites_text(p)} citation{'' if p['citations'] == 1 else 's'}", p['title']) for p in cited]
+    uncited = len(papers) - len(cited)
+    c_chart = chart('Citations per paper', f'{len(cited)} papers with at least one citation',
+                    hbars(c_rows, cmax, list(range(0, cmax + 1))),
+                    f'{uncited} more papers have no citations yet. * Google Scholar may count citations of another version.',
+                    table_view(['Paper', 'Citations'], [[e(p['title']), cites_text(p)] for p in cited]))
+
+    # arXiv preprints per quarter, first author vs co-author
+    on_arxiv = [p for p in papers if p['links'].get('arxiv')]
+    q_of = lambda p: (int(p['date'][:4]), (int(p['date'][5:7]) - 1) // 3 + 1)
+    qs = sorted({q_of(p) for p in on_arxiv})
+    quarters, (y, q) = [], qs[0]
+    while (y, q) <= qs[-1]:
+        quarters.append((y, q))
+        y, q = (y, q + 1) if q < 4 else (y + 1, 1)
+    cols = []
+    for yq in quarters:
+        ps = [p for p in on_arxiv if q_of(p) == yq]
+        cols.append((f'Q{yq[1]} {yq[0]}', [sum(p['authors'][0] == ME for p in ps), sum(p['authors'][0] != ME for p in ps)]))
+    qmax = ceil_to(max(sum(v) for _, v in cols), 2)
+    q_chart = chart('New papers per quarter', 'By the date each paper first appeared on arXiv',
+                    stacked_cols(cols, qmax, list(range(0, qmax + 1, 2))),
+                    f'{len(papers) - len(on_arxiv)} papers are not on arXiv and are left out.',
+                    table_view(['Quarter', 'First author', 'Co-author', 'Total'], [[e(l), v[0], v[1], sum(v)] for l, v in cols]))
+
+    # Where the papers appeared
+    groups = {}
+    for p in papers:
+        groups[p['group']] = groups.get(p['group'], 0) + 1
+    g_sorted = sorted(groups.items(), key=lambda kv: (-kv[1], kv[0]))
+    gmax = ceil_to(g_sorted[0][1], 2)
+    g_rows = [(g, n, None, f"{n} paper{'' if n == 1 else 's'}", g) for g, n in g_sorted]
+    g_chart = chart('Where the papers appeared', f'{len(peer)} of {len(papers)} accepted or published, the rest on arXiv',
+                    hbars(g_rows, gmax, list(range(0, gmax + 1, 2))), '',
+                    table_view(['Venue', 'Papers'], [[e(g), n] for g, n in g_sorted]))
+
+    # Most frequent co-authors
+    top = sorted(coauthors.items(), key=lambda kv: (-kv[1], kv[0].split(' ')[-1]))[:10]
+    amax = ceil_to(top[0][1], 5)
+    a_rows = [(a, n, None, f"{n} joint paper{'' if n == 1 else 's'}", a) for a, n in top]
+    a_chart = chart('Most frequent co-authors', f'{len(coauthors)} co-authors in all; the top 10 by joint papers',
+                    hbars(a_rows, amax, list(range(0, amax + 1, 5))),
+                    f'{len(coauthors) - len(top)} more co-authors share one or two papers.',
+                    table_view(['Co-author', 'Joint papers'], [[e(a), n] for a, n in sorted(coauthors.items(), key=lambda kv: (-kv[1], kv[0].split(' ')[-1]))]))
+
+    rows = row('Google Scholar', glance([(sch['citations'], 'citations'), (sch['h_index'], 'h-index'), (sch['i10_index'], 'i10-index')])
+               + f'\n<div class="more">From <a href="{SCHOLAR}" rel="me">Google Scholar</a>, {as_of}</div>')
+    rows += row('Papers', glance([(len(papers), 'papers'), (len(first), 'as first author'), (len(peer), 'accepted or published'),
+                                  (len(coauthors), 'co-authors')]) + '\n<div class="more"><a href="/research/">All papers</a></div>')
+    rows += row('Citations', c_chart)
+    rows += row('Over time', q_chart)
+    rows += row('Venues', g_chart)
+    rows += row('Co-authors', a_chart, 'last')
+    main = hero('Stats', 'My papers and citations at a glance. Citation counts come from Google Scholar.') + rows + TOOLTIP_JS
+    write('stats/index.html', page('Stats', 'Papers and citations of Markus Baumann at a glance.', '/stats/', main, wrap_cls='wide'))
 
 
 def build_404():
@@ -392,7 +659,7 @@ def build_feeds(posts):
                     for p in posts)
     write('rss.xml', f'''<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{NAME}</title><description>{e(DESCRIPTION)}</description><link>{SITE}/</link><lastBuildDate>{format_datetime(now)}</lastBuildDate>{items}</channel></rss>
 ''')
-    urls = ['/', '/research/', '/projects/', '/about/', '/posts/'] + [p['url'] for p in posts]
+    urls = ['/', '/research/', '/projects/', '/stats/', '/about/', '/posts/'] + [p['url'] for p in posts]
     write('sitemap-0.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
           + ''.join(f'<url><loc>{SITE}{u}</loc></url>' for u in urls) + '</urlset>\n')
     md = '# All Posts\n\n' + ''.join(f'- {nice_date(p["date"])}: [{p["title"]}]({p["url"]})\n' for p in posts) + '\n---\n\n[Back to Home](/index.md)\n'
@@ -408,10 +675,11 @@ def main():
     build_about()
     build_research()
     build_projects()
+    build_stats()
     build_404()
     build_redirects()
     build_feeds(posts)
-    print(f'built home, research, projects, about, writing index, {len(posts)} posts, 404, redirects, rss, sitemap')
+    print(f'built home, research, projects, stats, about, writing index, {len(posts)} posts, 404, redirects, rss, sitemap')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,549 @@
+[
+ {
+  "id": "hidden-matching",
+  "short": "Hidden Matching",
+  "date": "2026-12-10",
+  "status": "preprint",
+  "venue": "Preprint",
+  "group": "arXiv only",
+  "title": "The Limits of Quantum Information Reuse: Tight Direct Sums for Hidden Matching",
+  "authors": [
+   "M. Baumann"
+  ],
+  "summary": "If Bob must answer <i>k</i> Hidden Matching questions from one quantum message, the message needs order <i>k</i>&nbsp;log&nbsp;<i>N</i> qubits, even with shared entanglement. One quantum message cannot do the work of many.",
+  "links": {
+   "arxiv": "https://arxiv.org/abs/2612.17560",
+   "code": "https://github.com/eybmits/hidden-matching"
+  },
+  "figure": {
+   "src": "/assets/figures/papers/hidden-matching-scaling.svg",
+   "alt": "Sketch: the message length grows like k log N, while the earlier lower bound grows like the square root of k",
+   "w": 360,
+   "h": 288
+  },
+  "award": "",
+  "citations": 0
+ },
+ {
+  "id": "pess",
+  "short": "Equal Subset Sum",
+  "date": "2026-12-07",
+  "status": "preprint",
+  "venue": "Preprint",
+  "group": "arXiv only",
+  "title": "Sampling the Excess: Faster Quantum Algorithms for Pigeonhole Equal Subset Sum",
+  "authors": [
+   "M. Baumann",
+   "C. Linnhoff-Popien"
+  ],
+  "summary": "A quantum computer can learn the shared sum of two equal subsets before it finds either subset. This solves Pigeonhole Equal Subset Sum in time 2<sup>0.281<i>n</i></sup> with ordinary memory and 2<sup>0.22<i>n</i></sup> with quantum random-access memory, below the best classical 2<sup><i>n</i>/3</sup>.",
+  "links": {
+   "arxiv": "https://arxiv.org/abs/2612.10800",
+   "code": "https://github.com/eybmits/pess-quantum"
+  },
+  "figure": {
+   "src": "/assets/figures/papers/pess-exponents.svg",
+   "alt": "Bar chart of running-time exponents: best classical 1/3, this paper 0.281, and 0.22 with quantum random-access memory",
+   "w": 360,
+   "h": 288
+  },
+  "award": "",
+  "citations": 0
+ },
+ {
+  "id": "clock",
+  "short": "Size of a clock",
+  "date": "2026-11-06",
+  "status": "submitted",
+  "venue": "Submitted to PRL",
+  "group": "arXiv only",
+  "title": "Can One Hear the Size of a Clock?",
+  "authors": [
+   "M. Baumann",
+   "C. Linnhoff-Popien"
+  ],
+  "summary": "A Weyl law for systems that jump at random between states: with <i>d</i> states, fewer than 2(<i>d</i>&minus;1)/(&pi;<i>Q</i>) oscillations can have a quality above <i>Q</i>. Measured oscillations therefore reveal how large a hidden system must be.",
+  "links": {
+   "arxiv": "https://arxiv.org/abs/2611.10252",
+   "code": "https://github.com/eybmits/can-one-hear-the-size-of-a-clock-code"
+  },
+  "figure": {
+   "src": "/assets/figures/papers/clock-weyl.webp",
+   "alt": "Figure from the paper: the Weyl law for clocks, where nested cycles approach the capacity bound",
+   "w": 939,
+   "h": 1100
+  },
+  "award": "",
+  "citations": 0
+ },
+ {
+  "id": "memory-ceiling",
+  "short": "Memory ceiling",
+  "date": "2026-10-19",
+  "status": "preprint",
+  "venue": "Preprint",
+  "group": "arXiv only",
+  "citations": 2,
+  "title": "The Fundamental Memory Ceiling of Noisy Quantum Reservoirs",
+  "authors": [
+   "M. Baumann",
+   "J. Stein",
+   "C. Linnhoff-Popien"
+  ],
+  "summary": "Fresh qubits, not size, set how long a noisy quantum system can remember. With <i>k</i> fresh input qubits per time step, no reservoir remembers longer than exp[&Theta;(<i>k</i>)] steps, and an explicit reservoir reaches this limit.",
+  "links": {
+   "arxiv": "https://arxiv.org/abs/2610.26228",
+   "code": "https://github.com/eybmits/fresh-qubits-memory"
+  },
+  "figure": {
+   "src": "/assets/figures/papers/memory-ceiling.webp",
+   "alt": "Figure from the paper: memory depth grows exponentially with the input qubits per time step, between an upper and a lower bound",
+   "w": 1100,
+   "h": 1076
+  },
+  "award": ""
+ },
+ {
+  "id": "same-spectrum",
+  "short": "Same spectrum",
+  "date": "2026-10-15",
+  "status": "preprint",
+  "venue": "Preprint",
+  "group": "arXiv only",
+  "citations": 1,
+  "cites_other_version": true,
+  "title": "Same Spectrum, Different Fate: Trainability of Single-Qubit Re-Uploading Circuits through the Lens of Quantum Signal Processing",
+  "authors": [
+   "M. Poppel",
+   "D. Bucher",
+   "M. Zorn",
+   "M. Baumann",
+   "S. Wölckert",
+   "C. Linnhoff-Popien",
+   "P. Altmann",
+   "J. Stein"
+  ],
+  "summary": "A single qubit and a two-qubit circuit can represent the same functions, yet gradient descent rarely trains the single qubit. Quantum signal processing explains the gap, and starting near an extreme branch removes the stall.",
+  "links": {
+   "arxiv": "https://arxiv.org/abs/2610.21778"
+  },
+  "figure": {
+   "src": "/assets/figures/papers/same-spectrum.webp",
+   "alt": "Figure from the paper: share of runs that converge against the encoding budget, for the single-qubit and the two-qubit circuit",
+   "w": 1100,
+   "h": 870
+  },
+  "award": ""
+ },
+ {
+  "id": "qelm",
+  "short": "QELM or reservoir",
+  "date": "2026-09-25",
+  "status": "accepted",
+  "venue": "ICAART 2027 · accepted",
+  "group": "ICAART",
+  "title": "When Can Quantum Extreme Learning Machines Replace Quantum Reservoirs?",
+  "authors": [
+   "M. Baumann",
+   "G. Stenzel",
+   "J. Stein",
+   "C. Linnhoff-Popien"
+  ],
+  "summary": "A reset-window quantum extreme learning machine sees only recent inputs. It can replace a quantum reservoir exactly when the omitted past stops mattering: better features cannot recover a past the model never receives.",
+  "links": {
+   "arxiv": "https://arxiv.org/abs/2609.31027",
+   "code": "https://github.com/eybmits/qrc_vs_qelm"
+  },
+  "figure": {
+   "src": "/assets/figures/papers/qelm-window.webp",
+   "alt": "Figure from the paper: reservoir and window-model forecasts agree when memory fades and differ when it persists",
+   "w": 584,
+   "h": 1100
+  },
+  "award": "",
+  "citations": 0
+ },
+ {
+  "id": "dissipation",
+  "short": "Form of dissipation",
+  "date": "2026-08-14",
+  "status": "preprint",
+  "venue": "Preprint",
+  "group": "arXiv only",
+  "title": "The form of dissipation shapes what a quantum reservoir remembers",
+  "authors": [
+   "M. Baumann",
+   "I. Fink",
+   "J. Wittmann",
+   "C. Linnhoff-Popien",
+   "J. Stein"
+  ],
+  "summary": "How qubits lose energy matters as much as how fast. Independent decay shortens a quantum reservoir&rsquo;s memory, while collective decay holds it in dark states, so stronger loss prolongs the memory.",
+  "links": {
+   "arxiv": "https://arxiv.org/abs/2608.14181",
+   "code": "https://github.com/eybmits/what-a-dissipative-quantum-system-remembers"
+  },
+  "figure": {
+   "src": "/assets/figures/papers/dissipation-maps.webp",
+   "alt": "Figure from the paper: memory over loss rate and delay, for independent decay and for equal phases",
+   "w": 1100,
+   "h": 992
+  },
+  "award": "",
+  "citations": 0
+ },
+ {
+  "id": "implicit-differentiation",
+  "short": "Implicit differentiation",
+  "date": "2026-08-07",
+  "status": "published",
+  "venue": "Frontiers in Quantum Science and Technology, 2026",
+  "group": "Frontiers in QST",
+  "title": "Implicit Differentiation for Measurement-Efficient Bilevel Quantum-Classical Optimization",
+  "authors": [
+   "T. Rohe",
+   "M. Baumann",
+   "F. Harjes Ruiloba",
+   "M. Zorn",
+   "J. Stein",
+   "C. Linnhoff-Popien"
+  ],
+  "summary": "An outer parameter reshapes the cost landscape that a variational quantum algorithm minimizes. Correlator-reuse implicit differentiation gets the outer gradient from measurements already taken, with almost no extra circuit runs.",
+  "links": {
+   "arxiv": "https://arxiv.org/abs/2608.07717",
+   "paper": "https://doi.org/10.3389/frqst.2026.1892943",
+   "code": "https://github.com/eybmits/hamiltonian-implicit-differentiation"
+  },
+  "figure": {
+   "src": "/assets/figures/papers/implicit-differentiation.webp",
+   "alt": "Figure from the paper: results with implicit differentiation against finite differences; implicit differentiation is better in 87.3% of cases",
+   "w": 1100,
+   "h": 830
+  },
+  "award": "",
+  "citations": 0
+ },
+ {
+  "id": "problem-graph-alignment",
+  "short": "RL-found QAOA layouts",
+  "date": "2026-08-07",
+  "status": "published",
+  "venue": "Frontiers in Quantum Science and Technology, 2026",
+  "group": "Frontiers in QST",
+  "title": "Emergent Problem-Graph Alignment in RL-Discovered Entanglement Topologies for QAOA",
+  "authors": [
+   "T. Rohe",
+   "F. Harjes Ruiloba",
+   "M. Baumann",
+   "G. Stenzel",
+   "L. Sünkel",
+   "T. Gabor",
+   "C. Linnhoff-Popien"
+  ],
+  "summary": "A reinforcement learning agent places the two-qubit gates of QAOA circuits for MaxCut without seeing the problem graph. It learns sparse layouts that match the graph and beat the full graph when the training budget is small.",
+  "links": {
+   "arxiv": "https://arxiv.org/abs/2608.07686",
+   "paper": "https://doi.org/10.3389/frqst.2026.1912763"
+  },
+  "figure": {
+   "src": "/assets/figures/papers/rl-qaoa-alignment.webp",
+   "alt": "Figure from the paper: during training, the circuit the agent builds overlaps more and more with the problem graph",
+   "w": 1100,
+   "h": 643
+  },
+  "award": "",
+  "citations": 0
+ },
+ {
+  "id": "symmetry",
+  "short": "Symmetry in QRC",
+  "date": "2026-07-01",
+  "status": "accepted",
+  "venue": "IEEE QAI 2026",
+  "group": "IEEE QAI",
+  "award": "Best Paper Award, ranked #1 of all papers",
+  "title": "Exploiting Symmetry in Quantum Reservoir Computing",
+  "authors": [
+   "M. Baumann",
+   "M. Poppel",
+   "T. Gabor",
+   "M. Zorn",
+   "C. Linnhoff-Popien",
+   "J. Stein"
+  ],
+  "summary": "An analysis of symmetry in quantum reservoir computing. When the encoding, the circuit and the readout all respect the symmetry of the data, the reservoir forecasts better: in noisy simulation, on IBM hardware and on real weather data.",
+  "links": {
+   "arxiv": "https://arxiv.org/abs/2607.01187",
+   "code": "https://github.com/eybmits/qrc-symmetry"
+  },
+  "figure": {
+   "src": "/assets/figures/qrc-symmetry-ring.svg",
+   "alt": "Figure from the paper: one sensor’s readings over time on a ring of sensors",
+   "w": 1272,
+   "h": 930
+  },
+  "citations": 0
+ },
+ {
+  "id": "symmetry-ansatz",
+  "short": "Symmetry is not an ansatz",
+  "date": "2026-06-11",
+  "status": "accepted",
+  "venue": "IEEE QCE 2026 · QML workshop",
+  "group": "IEEE QCE",
+  "title": "Symmetry Alone Is Not an Ansatz: Task-Aligned Interactions in Equivariant Quantum Circuits",
+  "authors": [
+   "M. Baumann",
+   "C. Linnhoff-Popien",
+   "J. Stein"
+  ],
+  "summary": "Building a symmetry into a variational quantum circuit is not enough. On Tic-Tac-Toe, the largest gains come from trainable gates that act directly on the winning lines.",
+  "links": {
+   "code": "https://github.com/eybmits/vqml-symmetry"
+  },
+  "figure": {
+   "src": "/assets/figures/papers/winning-line-gates.webp",
+   "alt": "Figure from the paper: trainable gates placed on the winning lines of the Tic-Tac-Toe board",
+   "w": 720,
+   "h": 1100
+  },
+  "award": "",
+  "citations": 0
+ },
+ {
+  "id": "operating-band",
+  "short": "Operating band",
+  "date": "2026-06-11",
+  "status": "accepted",
+  "venue": "IEEE QCE 2026 · QML workshop",
+  "group": "IEEE QCE",
+  "citations": 1,
+  "title": "Where a Quantum Reservoir Works: A Transferable Operating Band",
+  "authors": [
+   "M. Baumann",
+   "I. Fink",
+   "J. Wittmann",
+   "C. Linnhoff-Popien",
+   "J. Stein"
+  ],
+  "summary": "Good settings for a dissipative quantum reservoir lie in one operating band that carries over across tasks. A simple memory test finds the band before any task is run.",
+  "links": {
+   "arxiv": "https://arxiv.org/abs/2606.13284",
+   "code": "https://github.com/eybmits/qrc-operating-band"
+  },
+  "figure": {
+   "src": "/assets/figures/papers/operating-band.webp",
+   "alt": "Figure from the paper: performance over drive and coupling, with the best settings in one band",
+   "w": 1021,
+   "h": 1090
+  },
+  "award": ""
+ },
+ {
+  "id": "agnostic-entanglement",
+  "short": "Agnostic entanglement",
+  "date": "2026-05-19",
+  "status": "published",
+  "venue": "IEEE QSW 2026",
+  "group": "IEEE QSW",
+  "citations": 1,
+  "title": "Detrimental Agnostic Entanglement: The Case Against Hardware-Efficient Ansätze for Combinatorial Optimization",
+  "authors": [
+   "T. Rohe",
+   "M. Baumann",
+   "F. Harjes Ruiloba",
+   "P. Altmann",
+   "G. Stenzel",
+   "C. Linnhoff-Popien"
+  ],
+  "summary": "For MaxCut, entanglement that ignores the problem hurts. Optimizers drive it down and a fully separable circuit beats every entangled hardware-efficient one, while QAOA, whose entanglement follows the problem, stays competitive.",
+  "links": {
+   "arxiv": "https://arxiv.org/abs/2605.19827",
+   "paper": "https://doi.org/10.1109/QSW72780.2026.00014"
+  },
+  "figure": {
+   "src": "/assets/figures/papers/agnostic-entanglement.webp",
+   "alt": "Figure from the paper: removing more entangling gates raises the approximation ratio",
+   "w": 1100,
+   "h": 789
+  },
+  "award": ""
+ },
+ {
+  "id": "parity",
+  "short": "Parity supervision",
+  "date": "2026-05-11",
+  "status": "accepted",
+  "venue": "IEEE QCE 2026",
+  "group": "IEEE QCE",
+  "citations": 2,
+  "title": "Parity Supervision as a Driver of Generalization in Quantum Generative Modeling",
+  "authors": [
+   "M. Baumann",
+   "D. Hein",
+   "S. Udluft",
+   "T. Rohe",
+   "C. Linnhoff-Popien",
+   "J. Stein"
+  ],
+  "summary": "Training a quantum generative model on parity moments helps it put probability on valid states it never saw, more than training the same circuit on mean-squared error.",
+  "links": {
+   "arxiv": "https://arxiv.org/abs/2605.10258",
+   "code": "https://github.com/eybmits/iqp-generative-modeling"
+  },
+  "figure": {
+   "src": "/assets/figures/papers/parity-output.webp",
+   "alt": "Figure from the paper: parity-aware fitting puts probability back on an unseen state",
+   "w": 1100,
+   "h": 1033
+  },
+  "award": ""
+ },
+ {
+  "id": "architecture-shape",
+  "short": "Architecture shape",
+  "date": "2026-05-07",
+  "status": "preprint",
+  "venue": "Preprint",
+  "group": "arXiv only",
+  "title": "Architecture Shape Governs QNN Trainability: Jacobian Null Space Growth and Parameter Efficiency",
+  "authors": [
+   "M. Poppel",
+   "D. Bucher",
+   "M. Zorn",
+   "M. Baumann",
+   "S. Wölckert",
+   "C. Linnhoff-Popien",
+   "P. Altmann",
+   "J. Stein"
+  ],
+  "summary": "Circuits with the same encoding budget share one frequency spectrum, yet train very differently. In serial single-qubit circuits, added parameters become decoupled from the loss; parallel circuits avoid this.",
+  "links": {
+   "arxiv": "https://arxiv.org/abs/2605.05942"
+  },
+  "figure": {
+   "src": "/assets/figures/papers/architecture-shape.webp",
+   "alt": "Figure from the paper: test accuracy against target Fourier degree, where the serial single-qubit circuit drops first",
+   "w": 1100,
+   "h": 757
+  },
+  "award": "",
+  "citations": 0
+ },
+ {
+  "id": "shot-grouping",
+  "short": "Shot grouping",
+  "date": "2026-04-30",
+  "status": "accepted",
+  "venue": "IEEE QAI 2026",
+  "group": "IEEE QAI",
+  "title": "From Quantum Shots to Training Data: Reorganizing Measurement Records in Quantum Machine Learning",
+  "authors": [
+   "M. Baumann",
+   "M. Zorn",
+   "T. Gabor",
+   "C. Linnhoff-Popien",
+   "J. Stein"
+  ],
+  "summary": "Between keeping every measurement shot and averaging them all lies a whole range of choices. Shot grouping averages within groups, set by one parameter, and lowers forecasting error with no extra quantum runs.",
+  "links": {
+   "arxiv": "https://arxiv.org/abs/2604.28160",
+   "code": "https://github.com/eybmits/adaptive-shot-aggregation"
+  },
+  "figure": {
+   "src": "/assets/figures/papers/shot-grouping.webp",
+   "alt": "Figure from the paper: repeated measurements averaged, grouped or kept raw before a linear readout",
+   "w": 1100,
+   "h": 1029
+  },
+  "award": "",
+  "citations": 0
+ },
+ {
+  "id": "trainable-frequency",
+  "short": "Trainable frequencies",
+  "date": "2026-02-26",
+  "status": "preprint",
+  "venue": "Preprint",
+  "group": "arXiv only",
+  "citations": 3,
+  "cites_other_version": true,
+  "title": "How Far Can a Trainable Frequency Move? Resolution, Grids and Coupling in Trainable-Frequency Quantum Models",
+  "authors": [
+   "M. Poppel",
+   "M. Baumann",
+   "S. Wölckert",
+   "C. Linnhoff-Popien",
+   "J. Stein"
+  ],
+  "summary": "Trainable-frequency quantum models rarely move a frequency more than one resolution step. The gradient follows the slope of sin&nbsp;<i>u</i>/<i>u</i>, which gives each frequency a reach of half a step, and a ternary grid of prefactors covers every frequency.",
+  "links": {
+   "arxiv": "https://arxiv.org/abs/2602.23409"
+  },
+  "figure": {
+   "src": "/assets/figures/papers/trainable-frequency.webp",
+   "alt": "Figure from the paper: best-response loss of an isolated frequency against its distance to the target, in resolution steps",
+   "w": 1100,
+   "h": 649
+  },
+  "award": ""
+ },
+ {
+  "id": "topology-qugan",
+  "short": "Topology-guided QuGANs",
+  "date": "2025-12-11",
+  "status": "published",
+  "venue": "ICAART 2026",
+  "group": "ICAART",
+  "citations": 1,
+  "title": "Topology-Guided Quantum GANs for Constrained Graph Generation",
+  "authors": [
+   "T. Rohe",
+   "M. Baumann",
+   "M. Poppel",
+   "G. Stenzel",
+   "M. Zorn",
+   "C. Linnhoff-Popien"
+  ],
+  "summary": "Quantum GANs generate geometrically valid graphs better when the circuit layout follows the geometry. The triangle layout matches classical GANs in geometric validity.",
+  "links": {
+   "arxiv": "https://arxiv.org/abs/2512.10582",
+   "paper": "https://doi.org/10.5220/0014321300004052"
+  },
+  "figure": {
+   "src": "/assets/figures/papers/topology-qugan.webp",
+   "alt": "Figure from the paper: triangle validity over training for a classical GAN and the quantum GAN variants",
+   "w": 1100,
+   "h": 802
+  },
+  "award": ""
+ },
+ {
+  "id": "policy-evaluation",
+  "short": "Policy evaluation",
+  "date": "2025-08-30",
+  "status": "published",
+  "venue": "IEEE QCE 2025",
+  "group": "IEEE QCE",
+  "citations": 2,
+  "title": "From Classical Data to Quantum Advantage: Quantum Policy Evaluation on Quantum Hardware",
+  "authors": [
+   "D. Hein",
+   "S. Wiedemann",
+   "M. Baumann",
+   "P. Felbinger",
+   "J. Klein",
+   "M. Schieder",
+   "J. Stein",
+   "D. Schuman",
+   "T. Cope",
+   "S. Udluft"
+  ],
+  "summary": "Quantum policy evaluation estimates a policy&rsquo;s value quadratically faster than classical Monte Carlo. This paper shows how its quantum environment can be set up from classical data and runs it on quantum hardware.",
+  "links": {
+   "paper": "https://ieeexplore.ieee.org/abstract/document/11249945/"
+  },
+  "award": "",
+  "figure": null
+ }
+]

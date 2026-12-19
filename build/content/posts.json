@@ -1,5 +1,18 @@
 [
   {
+    "slug": "life-is-fucking-electric",
+    "title": "Life is fucking electric",
+    "description": "There has never been a better time to be alive. Not even close.",
+    "lede": false,
+    "published": "2026-12-19T01:00:00.000Z",
+    "updated": null,
+    "minutes": 1,
+    "tags": [
+      "personal",
+      "writing"
+    ]
+  },
+  {
     "slug": "how-to-solve-problems-is-to-solve-problems",
     "title": "The Way to Become Good at Solving Problems Is to Solve Problems",
     "description": "A short set of rules for staying with hard problems, thinking clearly, and practicing deliberately.",
@@ -43,7 +56,7 @@
     "title": "Principles",
     "description": "A few principles I have learned from experience and try to keep in mind.",
     "published": "2026-02-20T12:00:00.000Z",
-    "updated": "2026-07-28T12:00:00.000Z",
+    "updated": "2026-12-19T12:00:00.000Z",
     "minutes": 5,
     "tags": [
       "engineering",

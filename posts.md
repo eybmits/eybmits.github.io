@@ -1,5 +1,6 @@
 # All Posts
 
+- 19 Dec 2026: [Life is fucking electric](/posts/2026/life-is-fucking-electric/)
 - 6 Mar 2026: [The Way to Become Good at Solving Problems Is to Solve Problems](/posts/2026/how-to-solve-problems-is-to-solve-problems/)
 - 6 Mar 2026: [I Can Understand Anything](/posts/2026/i-can-understand-anything/)
 - 6 Mar 2026: [Every Solution Starts With a Guess](/posts/2026/every-solution-starts-with-a-guess/)
