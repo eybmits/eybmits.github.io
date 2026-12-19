@@ -7,7 +7,6 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--ink);font-family:var(--serif);font-size:19px;line-height:1.55;text-rendering:optimizeLegibility}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--under);text-decoration-thickness:1px;text-underline-offset:3px}
-a:hover{text-decoration-color:var(--ink)}
 img{max-width:100%;height:auto}
 
 .wrap{max-width:860px;margin:0 auto;padding:64px 32px 120px}
@@ -15,14 +14,13 @@ img{max-width:100%;height:auto}
 .topnav{display:flex;justify-content:flex-end;max-width:1080px;margin:0 auto;padding:28px 40px 0;font-family:var(--sans);font-size:15px;line-height:1.55}
 .topnav nav{display:flex;flex-wrap:wrap;gap:8px 24px}
 .topnav a{color:var(--muted);text-decoration:none}
-.topnav a:hover,.topnav a[aria-current]{color:var(--ink)}
+.topnav a[aria-current]{color:var(--ink)}
 .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:-56px 0 64px;font-family:var(--sans);font-size:15px}
 .bar a{text-decoration:none}
 .bar .me{display:flex;align-items:center;gap:10px;font-weight:500}
 .bar .me img{width:28px;height:28px;border-radius:50%;object-fit:cover}
 .bar nav{display:flex;gap:24px}
 .bar nav a{color:var(--muted)}
-.bar nav a:hover{color:var(--ink)}
 
 .row{display:flex;flex-wrap:wrap;gap:8px 48px;padding:28px 0;border-top:1px solid var(--rule)}
 .row.last{border-bottom:1px solid var(--rule)}
@@ -33,7 +31,6 @@ img{max-width:100%;height:auto}
 .hero{border-top:0;padding:0 0 56px;align-items:center;gap:24px 48px}
 .hero.small{padding-bottom:40px}
 .portrait-link{display:block;width:max-content;border-radius:50%}
-.portrait-link:hover .portrait{opacity:.9}
 .portrait-link:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .portrait{display:block;width:136px;height:136px;border-radius:50%;object-fit:cover;border:1px solid var(--rule)}
 h1{margin:0;font-size:44px;line-height:1.1;font-weight:500;letter-spacing:-.01em}
@@ -143,7 +140,6 @@ h1{margin:0;font-size:44px;line-height:1.1;font-weight:500;letter-spacing:-.01em
 /* Back link on every page but the homepage */
 .topnav{flex-wrap:wrap;gap:8px 24px}
 .topnav .back{margin-right:auto;color:var(--muted);text-decoration:none}
-.topnav .back:hover{color:var(--ink)}
 /* Wide pages: Projects, Research, Stats */
 .wrap.wide{max-width:1080px;padding:64px 40px 120px}
 .cards{display:flex;flex-direction:column;gap:20px}
@@ -180,3 +176,27 @@ h1{margin:0;font-size:44px;line-height:1.1;font-weight:500;letter-spacing:-.01em
 }
 a.feature-fig{cursor:zoom-in;text-decoration:none}
 .body>.note{margin:4px 0 0;font-family:var(--sans);font-size:13px;color:var(--muted)}
+/* Hover effects only with a mouse, so nothing stays highlighted after a tap on a phone */
+@media (hover:hover){
+  a:hover{text-decoration-color:var(--ink)}
+  .topnav a:hover{color:var(--ink)}
+  .portrait-link:hover .portrait{opacity:.9}
+}
+/* Touch screens: bigger tap areas, nothing moves */
+@media (pointer:coarse){
+  .topnav a{padding:11px 6px;margin:-11px -6px}
+  .topnav .back{padding-right:0}
+  .links a{padding:8px 0;margin:-8px 0}
+  a.more{padding:10px 0;margin:-6px 0 -10px}
+  .meta a,.tl-meta a,.more a,.pager a,.feature h3 a{padding:6px 0}
+}
+/* Small phones: a little more room for the text in cards */
+@media (max-width:480px){
+  .feature-text{padding:24px 22px}
+  .feature-fig{padding:20px}
+}
+/* Smallest iPhones (SE, mini): keep the top bar on one line */
+@media (max-width:400px){
+  .topnav{column-gap:16px}
+  .topnav nav{column-gap:12px}
+}

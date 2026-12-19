@@ -75,6 +75,20 @@ SELECTED_WORK = f'''<section id="work" class="selected">
 
 PROJECT_DOCS = [  # cards on /projects/, newest first; the newest three also on the homepage
     {
+        'name': 'Fernweh',
+        'date': '2026-12',
+        'tagline': 'a road-trip atlas of Germany\u2019s 10,000 best places',
+        'url': 'https://eybmits.github.io/fernweh-germany/',
+        'code': 'https://github.com/eybmits/fernweh-germany',
+        'kicker': 'Web app \u00b7 React, TypeScript and Leaflet',
+        'summary': ('A road-trip and date atlas of Germany\u2019s 10,000 best places, from castles and lakes to viewpoints, '
+                    'gorges and spas, across all 16 states. Live Google ratings put the places rated 4.5 stars and up first. '
+                    'Pick an area by radius or by drawing it, swipe through photos, and open the spots you save in Google Maps '
+                    'as one driving route.'),
+        'open': 'Open the atlas',
+        'shot': ('/assets/projects/fernweh.webp', 1200, 800, 'The Fernweh atlas, with a photo of Schloss Neuschwanstein'),
+    },
+    {
         'name': '100x100 Pomodoro',
         'date': '2026-03',  # when the project started; the homepage shows the newest three
         'tagline': '100 focused sessions in each of 100 skills',
@@ -161,13 +175,15 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(description)}">
 <meta name="author" content="{NAME}">
 <link rel="canonical" href="{url}">
 <link rel="icon" href="/favicon.ico?v=746273c6" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png?v=746273c6">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=746273c6">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=b8cd889c">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="{NAME}" href="/rss.xml">
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
@@ -256,9 +272,7 @@ def home_research():
     lp = latest_if_new(papers)
     if lp:
         items.insert(0, latest_html(lp, summary=False))
-    return '\n'.join(items[:HOME_COUNT]) + (
-        f'\n<div class="more"><a href="/research/">All research</a> \u00b7 all papers on <a href="{SCHOLAR}">Google Scholar</a>'
-        ' \u00b7 all code on <a href="https://github.com/eybmits">GitHub</a></div>')
+    return '\n'.join(items[:HOME_COUNT]) + '\n<a class="more" href="/research/">All research</a>'
 
 
 def home_projects():
@@ -330,7 +344,7 @@ def build_posts_index(posts):
         rows += row(str(y), items)
     main = f'''<header class="row hero small">
 <div class="label"></div>
-<div class="body"><h1>Writing</h1><p class="lede">Everything I have written here, newest first. <a href="/rss.xml">RSS</a></p></div>
+<div class="body"><h1>Writing</h1></div>
 </header>
 ''' + rows
     write('posts/index.html', page('Writing', 'All writing by Markus Baumann.', '/posts/', main))
@@ -455,7 +469,7 @@ def cites_by_year(by_year):
     years = sorted(by_year)
     top = max(by_year.values()) or 1
     said = '; '.join(f'{y}: {by_year[y]}' for y in years)
-    cols = ''.join(f'<div class="cy" style="--f:{by_year[y] / top:.3f}"><b>{by_year[y]}</b><i></i></div>' for y in years)
+    cols = ''.join(f'<div class="cy" style="--f:{by_year[y] / top:.3f}" title="{y}: {by_year[y]} citation{"" if by_year[y] == 1 else "s"}"><b>{by_year[y]}</b><i></i></div>' for y in years)
     labels = ''.join(f'<span>{y}</span>' for y in years)
     return (f'<figure class="cites" role="img" aria-label="Citations per year on Google Scholar: {said}">'
             f'<div class="cy-plot">{cols}</div><div class="cy-years">{labels}</div>'
