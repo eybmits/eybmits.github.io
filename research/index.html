@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Research · Markus Baumann</title>
-<meta name="description" content="All papers by Markus Baumann in quantum computation and quantum information, with summaries, code and data.">
+<meta name="description" content="All papers by Markus Baumann in quantum computation, information theory and physics, with summaries, code and data.">
 <meta name="author" content="Markus Baumann">
 <link rel="canonical" href="https://markus-baumann.github.io/research/">
 <link rel="icon" href="/favicon.ico?v=746273c6" sizes="48x48">
@@ -13,10 +13,10 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="Markus Baumann" href="/rss.xml">
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=b6314cb78c">
+<link rel="stylesheet" href="/assets/site.css?v=fc98263afe">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Research · Markus Baumann">
-<meta property="og:description" content="All papers by Markus Baumann in quantum computation and quantum information, with summaries, code and data.">
+<meta property="og:description" content="All papers by Markus Baumann in quantum computation, information theory and physics, with summaries, code and data.">
 <meta property="og:url" content="https://markus-baumann.github.io/research/">
 <meta property="og:image" content="https://markus-baumann.github.io/avatar.png">
 <meta name="twitter:card" content="summary">
@@ -24,18 +24,22 @@
 <body>
 <header class="topnav">
 <a class="back" href="/">← Home</a>
-<nav aria-label="Main"><a href="/projects/">Projects</a><a href="/research/" aria-current="page">Research</a><a href="/stats/">Stats</a><a href="/posts/">Writing</a><a href="/about/">About</a></nav>
+<nav aria-label="Main"><a href="/projects/">Projects</a><a href="/research/" aria-current="page">Research</a><a href="/posts/">Writing</a><a href="/about/">About</a></nav>
 </header>
 <div class="wrap wide">
 <header class="row hero small">
 <div class="label"></div>
-<div class="body"><h1>Research</h1><p class="lede">All my papers in quantum computation and quantum information, each with a short summary and links to the paper and its code.</p></div>
+<div class="body"><h1>Research</h1><p class="lede">All my papers in quantum computation, information theory and physics, each with a short summary and links to the paper and its code.</p></div>
 </header>
 <section class="row">
 <h2 class="label">At a glance</h2>
 <div class="body">
+<div class="glance-wrap">
+<div>
 <div class="glance"><div><b>19</b><span>papers</span></div><div><b>13</b><span>citations</span></div><div><b>2</b><span>h-index</span></div><div><b>11</b><span>as first author</span></div></div>
-<div class="more"><a href="/stats/">All stats</a> · citations from <a href="https://scholar.google.com/citations?hl=en&amp;user=gjjgrw0AAAAJ" rel="me">Google Scholar</a>, 19 Dec 2026</div>
+<div class="more">Citations from <a href="https://scholar.google.com/citations?hl=en&amp;user=gjjgrw0AAAAJ" rel="me">Google Scholar</a>, 19 Dec 2026</div>
+</div>
+</div>
 </div>
 </section>
 <section class="row">
@@ -49,7 +53,7 @@
 <p>If Bob must answer <i>k</i> Hidden Matching questions from one quantum message, the message needs order <i>k</i>&nbsp;log&nbsp;<i>N</i> qubits, even with shared entanglement. One quantum message cannot do the work of many.</p>
 <div class="meta"><span class="self">M. Baumann</span> · <a href="https://arxiv.org/abs/2612.17560">arXiv</a> · <a href="https://github.com/eybmits/hidden-matching">code</a></div>
 </div>
-<a class="feature-fig" href="/assets/figures/papers/hidden-matching-scaling.svg" title="Open the figure"><img src="/assets/figures/papers/hidden-matching-scaling.svg" alt="Sketch: the message length grows like k log N, while the earlier lower bound grows like the square root of k" width="360" height="288" loading="lazy"></a>
+<a class="feature-fig" href="/assets/figures/papers/hidden-matching-cost.svg" title="Open the figure"><img src="/assets/figures/papers/hidden-matching-cost.svg" alt="Sketch: the qubits in the message grow in proportion to k log N, as this paper proves, while the earlier bound grew only like the square root of k" width="442" height="354" loading="lazy"></a>
 </article>
 <article class="feature paper" id="pess">
 <div class="feature-text">
@@ -58,7 +62,7 @@
 <p>A quantum computer can learn the shared sum of two equal subsets before it finds either subset. This solves Pigeonhole Equal Subset Sum in time 2<sup>0.281<i>n</i></sup> with ordinary memory and 2<sup>0.22<i>n</i></sup> with quantum random-access memory, below the best classical 2<sup><i>n</i>/3</sup>.</p>
 <div class="meta"><span class="self">M. Baumann</span> and C. Linnhoff-Popien · <a href="https://arxiv.org/abs/2612.10800">arXiv</a> · <a href="https://github.com/eybmits/pess-quantum">code</a></div>
 </div>
-<a class="feature-fig" href="/assets/figures/papers/pess-exponents.svg" title="Open the figure"><img src="/assets/figures/papers/pess-exponents.svg" alt="Bar chart of running-time exponents: best classical 1/3, this paper 0.281, and 0.22 with quantum random-access memory" width="360" height="288" loading="lazy"></a>
+<a class="feature-fig" href="/assets/figures/papers/pess-runtime-exponents.svg" title="Open the figure"><img src="/assets/figures/papers/pess-runtime-exponents.svg" alt="Bar chart of the exponent c in the running time 2 to the cn, shorter is faster: classical best known 1/3, this paper 0.281, classical average case 1/4, this paper with quantum random-access memory 0.22" width="442" height="356" loading="lazy"></a>
 </article>
 <article class="feature paper" id="clock">
 <div class="feature-text">
@@ -145,7 +149,7 @@
 </div>
 </div>
 </section>
-<section class="row">
+<section class="row last">
 <h2 class="label">Co-author</h2>
 <div class="body">
 <div class="cards">
@@ -222,12 +226,6 @@
 </article>
 </div>
 <p class="note">* Google Scholar may count citations of another version of the paper.</p>
-</div>
-</section>
-<section class="row last">
-<h2 class="label">Everything</h2>
-<div class="body">
-<p>Every result comes with its code and data. The current list of papers is on <a href="https://scholar.google.com/citations?hl=en&amp;user=gjjgrw0AAAAJ" rel="me">Google Scholar</a>, and all code and reproduction packages are on <a href="https://github.com/eybmits" rel="me">GitHub</a>.</p>
 </div>
 </section>
 
