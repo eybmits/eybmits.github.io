@@ -1,8 +1,14 @@
 {
-  "title": "The Limits of Quantum Information Reuse: Tight Direct Sums for Hidden Matching",
-  "url": "https://arxiv.org/abs/2612.17560",
-  "date": "2026-12-10",
-  "venue": "arXiv",
-  "coauthors": [],
-  "summary": "Quantum messages can be exponentially shorter than classical ones, as in Hidden Matching."
+  "title": "Learning Rate, Ansatz Parameters or Feature Maps? Remedies for Stalled Training of Data Re-Uploading Circuits",
+  "url": "https://doi.org/10.5281/zenodo.25527633",
+  "date": "2026-12-22",
+  "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+  "coauthors": [
+    "M. Poppel",
+    "N. Kraus",
+    "T. Rohe",
+    "C. Linnhoff–Popien",
+    "J. Stein"
+  ],
+  "summary": "Notebooks, code and results for \"Learning Rate, Ansatz Parameters or Feature Maps?"
 }
