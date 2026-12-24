@@ -21,8 +21,7 @@
    "w": 442,
    "h": 354
   },
-  "award": "",
-  "citations": 0
+  "award": ""
  },
  {
   "id": "pess",
@@ -47,8 +46,7 @@
    "w": 442,
    "h": 356
   },
-  "award": "",
-  "citations": 0
+  "award": ""
  },
  {
   "id": "clock",
@@ -73,8 +71,7 @@
    "w": 939,
    "h": 1100
   },
-  "award": "",
-  "citations": 0
+  "award": ""
  },
  {
   "id": "memory-ceiling",
@@ -83,7 +80,6 @@
   "status": "preprint",
   "venue": "Preprint",
   "group": "arXiv only",
-  "citations": 2,
   "title": "The Fundamental Memory Ceiling of Noisy Quantum Reservoirs",
   "authors": [
    "M. Baumann",
@@ -110,8 +106,6 @@
   "status": "preprint",
   "venue": "Preprint",
   "group": "arXiv only",
-  "citations": 1,
-  "cites_other_version": true,
   "title": "Same Spectrum, Different Fate: Trainability of Single-Qubit Re-Uploading Circuits through the Lens of Quantum Signal Processing",
   "authors": [
    "M. Poppel",
@@ -160,8 +154,7 @@
    "w": 584,
    "h": 1100
   },
-  "award": "",
-  "citations": 0
+  "award": ""
  },
  {
   "id": "dissipation",
@@ -189,8 +182,7 @@
    "w": 1100,
    "h": 992
   },
-  "award": "",
-  "citations": 0
+  "award": ""
  },
  {
   "id": "implicit-differentiation",
@@ -220,8 +212,7 @@
    "w": 1100,
    "h": 830
   },
-  "award": "",
-  "citations": 0
+  "award": ""
  },
  {
   "id": "problem-graph-alignment",
@@ -251,8 +242,7 @@
    "w": 1100,
    "h": 643
   },
-  "award": "",
-  "citations": 0
+  "award": ""
  },
  {
   "id": "symmetry",
@@ -281,8 +271,7 @@
    "alt": "Figure from the paper: one sensor’s readings over time on a ring of sensors",
    "w": 1272,
    "h": 930
-  },
-  "citations": 0
+  }
  },
  {
   "id": "symmetry-ansatz",
@@ -299,6 +288,7 @@
   ],
   "summary": "Building a symmetry into a variational quantum circuit is not enough. On Tic-Tac-Toe, the largest gains come from trainable gates that act directly on the winning lines.",
   "links": {
+   "arxiv": "https://arxiv.org/abs/2606.20316",
    "code": "https://github.com/eybmits/vqml-symmetry"
   },
   "figure": {
@@ -307,8 +297,7 @@
    "w": 720,
    "h": 1100
   },
-  "award": "",
-  "citations": 0
+  "award": ""
  },
  {
   "id": "operating-band",
@@ -317,7 +306,6 @@
   "status": "accepted",
   "venue": "IEEE QCE 2026 · QML workshop",
   "group": "IEEE QCE",
-  "citations": 1,
   "title": "Where a Quantum Reservoir Works: A Transferable Operating Band",
   "authors": [
    "M. Baumann",
@@ -346,7 +334,6 @@
   "status": "published",
   "venue": "IEEE QSW 2026",
   "group": "IEEE QSW",
-  "citations": 1,
   "title": "Detrimental Agnostic Entanglement: The Case Against Hardware-Efficient Ansätze for Combinatorial Optimization",
   "authors": [
    "T. Rohe",
@@ -376,7 +363,6 @@
   "status": "accepted",
   "venue": "IEEE QCE 2026",
   "group": "IEEE QCE",
-  "citations": 2,
   "title": "Parity Supervision as a Driver of Generalization in Quantum Generative Modeling",
   "authors": [
    "M. Baumann",
@@ -427,8 +413,7 @@
    "w": 1100,
    "h": 757
   },
-  "award": "",
-  "citations": 0
+  "award": ""
  },
  {
   "id": "shot-grouping",
@@ -456,8 +441,7 @@
    "w": 1100,
    "h": 1029
   },
-  "award": "",
-  "citations": 0
+  "award": ""
  },
  {
   "id": "trainable-frequency",
@@ -466,8 +450,6 @@
   "status": "preprint",
   "venue": "Preprint",
   "group": "arXiv only",
-  "citations": 3,
-  "cites_other_version": true,
   "title": "How Far Can a Trainable Frequency Move? Resolution, Grids and Coupling in Trainable-Frequency Quantum Models",
   "authors": [
    "M. Poppel",
@@ -495,7 +477,6 @@
   "status": "published",
   "venue": "ICAART 2026",
   "group": "ICAART",
-  "citations": 1,
   "title": "Topology-Guided Quantum GANs for Constrained Graph Generation",
   "authors": [
    "T. Rohe",
@@ -525,7 +506,6 @@
   "status": "published",
   "venue": "IEEE QCE 2025",
   "group": "IEEE QCE",
-  "citations": 2,
   "title": "From Classical Data to Quantum Advantage: Quantum Policy Evaluation on Quantum Hardware",
   "authors": [
    "D. Hein",
@@ -541,6 +521,7 @@
   ],
   "summary": "Quantum policy evaluation estimates a policy&rsquo;s value quadratically faster than classical Monte Carlo. This paper shows how its quantum environment can be set up from classical data and runs it on quantum hardware.",
   "links": {
+   "arxiv": "https://arxiv.org/abs/2509.07614",
    "paper": "https://ieeexplore.ieee.org/abstract/document/11249945/"
   },
   "award": "",

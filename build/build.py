@@ -52,6 +52,7 @@ e = html.escape
 
 # ---- Homepage blocks ------------------------------------------------------
 SCHOLAR = 'https://scholar.google.com/citations?hl=en&amp;user=gjjgrw0AAAAJ'
+OPENALEX = 'https://openalex.org/authors/A5120324750'
 
 SELECTED_WORK = f'''<section id="work" class="selected">
 <div class="selected-head">
@@ -409,17 +410,12 @@ def paper_url(p):
     return links.get('arxiv') or links.get('paper') or links.get('code')
 
 
-def cites_text(p):
-    n = p['citations']
-    return f"{n}{'*' if p.get('cites_other_version') else ''}"
-
-
 def paper_meta(p):
     links = p['links']
     parts = [authors_html(p['authors'])]
     parts += [f'<a href="{e(links[k])}">{label}</a>' for k, label in (('arxiv', 'arXiv'), ('paper', 'paper'), ('code', 'code')) if links.get(k)]
-    if p['citations']:
-        parts.append(f'cited by {cites_text(p)}')
+    if p['cited']['count']:
+        parts.append(f"cited by {p['cited']['count']}")
     return ' \u00b7 '.join(parts)
 
 
@@ -468,27 +464,33 @@ def cites_by_year(by_year):
     said = '; '.join(f'{y}: {by_year[y]}' for y in years)
     cols = ''.join(f'<div class="cy" style="--f:{by_year[y] / top:.3f}" title="{y}: {by_year[y]} citation{"" if by_year[y] == 1 else "s"}"><b>{by_year[y]}</b><i></i></div>' for y in years)
     labels = ''.join(f'<span>{y}</span>' for y in years)
-    return (f'<figure class="cites" role="img" aria-label="Citations per year on Google Scholar: {said}">'
+    return (f'<figure class="cites" role="img" aria-label="Citations per year: {said}">'
             f'<div class="cy-plot">{cols}</div><div class="cy-years">{labels}</div>'
             f'<figcaption>Citations per year</figcaption></figure>\n')
 
 
 def build_research():
     papers = load_content_json('papers.json')
-    sch = load_content_json('scholar.json')
+    cites = load_content_json('citations.json')  # saved by update_citations.py
+    for p in papers:
+        p['cited'] = cites['papers'].get(p['id'], {'count': 0, 'by_year': {}})
     first = [p for p in papers if p['authors'][0] == ME]
     co = [p for p in papers if p['authors'][0] != ME]
-    as_of = nice_date(datetime.fromisoformat(sch['as_of']))
-    numbers = glance([(len(papers), 'papers'), (sch['citations'], 'citations'), (sch['h_index'], 'h-index'), (len(first), 'as first author')])
-    per_year = cites_by_year(sch['by_year']) if sch.get('by_year') else ''
-    note = f'<div class="more">Citations from <a href="{SCHOLAR}" rel="me">Google Scholar</a>, {as_of}</div>'
+    as_of = datetime.fromisoformat(cites['as_of'])
+    counts = sorted((p['cited']['count'] for p in papers), reverse=True)
+    h_index = sum(n > i for i, n in enumerate(counts))
+    since = min(datetime.fromisoformat(p['date']).year for p in papers)
+    by_year = {y: sum(p['cited']['by_year'].get(str(y), 0) for p in papers) for y in range(since, as_of.year + 1)}
+    numbers = glance([(len(papers), 'papers'), (sum(counts), 'citations'), (h_index, 'h-index'), (len(first), 'as first author')])
+    per_year = cites_by_year(by_year)
+    note = (f'<div class="more">Citations from <a href="{OPENALEX}">OpenAlex</a>, {nice_date(as_of)} \u00b7 '
+            f'<a href="{SCHOLAR}" rel="me">Google Scholar</a></div>')
     rows = row('At a glance', f'<div class="glance-wrap">\n<div>\n{numbers}\n{note}\n</div>\n{per_year}</div>')
     lp = latest_if_new(papers)
     if lp:
         rows += row('Newest', latest_html(lp))
     rows += row('First author', '<div class="cards">\n' + '\n'.join(paper_card(p) for p in first) + '\n</div>')
-    note = '\n<p class="note">* Google Scholar may count citations of another version of the paper.</p>' if any(p.get('cites_other_version') for p in co) else ''
-    rows += row('Co-author', '<div class="cards">\n' + '\n'.join(paper_card(p) for p in co) + '\n</div>' + note, 'last')
+    rows += row('Co-author', '<div class="cards">\n' + '\n'.join(paper_card(p) for p in co) + '\n</div>', 'last')
     main = hero('Research', 'All my papers in quantum computation, information theory and physics, each with a short summary and links to the paper and its code.') + rows
     write('research/index.html', page('Research', 'All papers by Markus Baumann in quantum computation, information theory and physics, with summaries, code and data.',
                                       '/research/', main, wrap_cls='wide'))

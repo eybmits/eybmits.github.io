@@ -1,6 +1,6 @@
-# Once a day, look up my newest paper on OpenAlex and, if it changed,
-# rebuild the site so the "Now" row and About page show it.
-name: Refresh latest paper
+# Once a day, look up my newest paper and the citation counts on OpenAlex and,
+# if anything changed, rebuild the site so the homepage and Research page show it.
+name: Refresh latest paper and citations
 
 on:
   schedule:
@@ -21,23 +21,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch newest paper and rebuild
-        run: |
-          python3 build/update_latest.py
-          python3 build/build.py
+      - name: Fetch newest paper
+        run: python3 build/update_latest.py
+
+      - name: Fetch citation counts
+        id: citations
+        continue-on-error: true   # the saved counts stay; the last step reports it
+        run: python3 build/update_citations.py
+
+      - name: Rebuild
+        run: python3 build/build.py
 
       - name: Commit and publish if anything changed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if git diff --quiet; then
-            echo "No new paper."
+            echo "No new paper or citation."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Show newest paper on homepage"
+          git commit -m "Update newest paper and citations"
           git push
           # ask GitHub Pages to rebuild from the new commit
           gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+
+      - name: Report a failed citation lookup
+        if: steps.citations.outcome == 'failure'
+        run: exit 1

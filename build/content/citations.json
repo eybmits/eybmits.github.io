@@ -1,0 +1,99 @@
+{
+  "as_of": "2026-12-24",
+  "papers": {
+    "hidden-matching": {
+      "count": 1,
+      "by_year": {
+        "2026": 1
+      }
+    },
+    "pess": {
+      "count": 0,
+      "by_year": {}
+    },
+    "clock": {
+      "count": 1,
+      "by_year": {
+        "2026": 1
+      }
+    },
+    "memory-ceiling": {
+      "count": 2,
+      "by_year": {
+        "2026": 2
+      }
+    },
+    "same-spectrum": {
+      "count": 1,
+      "by_year": {
+        "2026": 1
+      }
+    },
+    "qelm": {
+      "count": 0,
+      "by_year": {}
+    },
+    "dissipation": {
+      "count": 0,
+      "by_year": {}
+    },
+    "implicit-differentiation": {
+      "count": 0,
+      "by_year": {}
+    },
+    "problem-graph-alignment": {
+      "count": 0,
+      "by_year": {}
+    },
+    "symmetry": {
+      "count": 0,
+      "by_year": {}
+    },
+    "symmetry-ansatz": {
+      "count": 0,
+      "by_year": {}
+    },
+    "operating-band": {
+      "count": 1,
+      "by_year": {
+        "2026": 1
+      }
+    },
+    "agnostic-entanglement": {
+      "count": 2,
+      "by_year": {
+        "2026": 2
+      }
+    },
+    "parity": {
+      "count": 3,
+      "by_year": {
+        "2026": 3
+      }
+    },
+    "architecture-shape": {
+      "count": 0,
+      "by_year": {}
+    },
+    "shot-grouping": {
+      "count": 0,
+      "by_year": {}
+    },
+    "trainable-frequency": {
+      "count": 3,
+      "by_year": {
+        "2026": 3
+      }
+    },
+    "topology-qugan": {
+      "count": 0,
+      "by_year": {}
+    },
+    "policy-evaluation": {
+      "count": 2,
+      "by_year": {
+        "2026": 2
+      }
+    }
+  }
+}
