@@ -74,6 +74,29 @@
   "award": ""
  },
  {
+  "id": "measurement-allocation",
+  "short": "Measurement allocation",
+  "date": "2026-11-02",
+  "status": "published",
+  "venue": "IEEE ICTAI 2026",
+  "group": "IEEE ICTAI",
+  "title": "Budget-Aware Learned Measurement Allocation for Low-Shot Shadow Distillation",
+  "authors": [
+   "G. Stenzel",
+   "S. Wölckert",
+   "J. Hager",
+   "M. Baumann",
+   "T. Rohe",
+   "C. Linnhoff-Popien"
+  ],
+  "summary": "When only a few measurements are affordable, a learned policy takes a small first sample of the quantum state and uses it to decide where the remaining ones should go. In six-qubit tests this helps for certain targets and regimes, not everywhere.",
+  "links": {
+   "paper": "https://doi.org/10.1109/ICTAI70596.2026.00186"
+  },
+  "award": "",
+  "figure": null
+ },
+ {
   "id": "memory-ceiling",
   "short": "Memory ceiling",
   "date": "2026-10-19",

@@ -17,6 +17,10 @@
         "2026": 1
       }
     },
+    "measurement-allocation": {
+      "count": 0,
+      "by_year": {}
+    },
     "memory-ceiling": {
       "count": 2,
       "by_year": {
