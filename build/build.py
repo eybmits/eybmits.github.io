@@ -37,13 +37,10 @@ LINKS = [  # order as shown on the site
 ]
 
 # Posts taken off the site; their old URLs forward to the writing index.
-REMOVED_POSTS = ['2026/what-2073-reddit-brain-fog-threads-reveal', '2026/longevity-logbook', '2026/brainfog-decision-tree-mvp', '2026/current-stack-and-workflow', '2026/how-i-build-products']
+REMOVED_POSTS = ['2026/what-2073-reddit-brain-fog-threads-reveal', '2026/longevity-logbook', '2026/brainfog-decision-tree-mvp', '2026/current-stack-and-workflow', '2026/how-i-build-products', '2026/welcome-to-my-new-site']
 
 # How many of the newest papers, projects and posts the homepage lists.
 HOME_COUNT = 3
-
-# Posts left off the homepage list (still on the writing page).
-HOME_HIDDEN_POSTS = ['welcome-to-my-new-site']
 
 # Top bar, the same on every page.
 NAV = [('Projects', '/projects/'), ('Research', '/research/'), ('Writing', '/posts/'), ('About', '/about/')]
@@ -284,7 +281,7 @@ def home_projects():
 def build_home(posts):
     writing = '\n'.join(
         f'<div class="line"><a href="{p["url"]}">{e(p["title"])}</a><span class="meta">{p["date"].year}</span></div>'
-        for p in [p for p in posts if p['slug'] not in HOME_HIDDEN_POSTS][:HOME_COUNT])
+        for p in posts[:HOME_COUNT])
     person = {
         '@context': 'https://schema.org', '@type': 'Person', '@id': SITE + '/#person', 'name': NAME,
         'url': SITE + '/', 'image': SITE + '/avatar.png', 'jobTitle': 'Researcher',

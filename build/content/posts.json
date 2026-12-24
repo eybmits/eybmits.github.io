@@ -1,14 +1,14 @@
 [
   {
-    "slug": "life-is-fucking-electric",
-    "title": "Life is fucking electric",
-    "description": "There has never been a better time to be alive. Not even close.",
-    "lede": false,
-    "published": "2026-12-19T01:00:00.000Z",
+    "slug": "every-solution-starts-with-a-guess",
+    "title": "Every Solution Starts With a Guess",
+    "description": "Problem solving works by noticing a problem, making a risky guess, testing it, correcting errors, and repeating.",
+    "published": "2026-03-06T15:00:00.000Z",
     "updated": null,
-    "minutes": 1,
+    "minutes": 2,
     "tags": [
       "personal",
+      "research",
       "writing"
     ]
   },
@@ -39,19 +39,6 @@
     ]
   },
   {
-    "slug": "every-solution-starts-with-a-guess",
-    "title": "Every Solution Starts With a Guess",
-    "description": "Problem solving works by noticing a problem, making a risky guess, testing it, correcting errors, and repeating.",
-    "published": "2026-03-06T12:00:00.000Z",
-    "updated": null,
-    "minutes": 2,
-    "tags": [
-      "personal",
-      "research",
-      "writing"
-    ]
-  },
-  {
     "slug": "things-i-believe-in",
     "title": "Principles",
     "description": "A few principles I have learned from experience and try to keep in mind.",
@@ -65,14 +52,14 @@
     ]
   },
   {
-    "slug": "welcome-to-my-new-site",
-    "title": "Welcome to My New Site",
-    "description": "Why I rebuilt this site, what I'll publish here, and what to expect next.",
+    "slug": "life-is-fucking-electric",
+    "title": "Life is fucking electric",
+    "description": "There has never been a better time to be alive. Not even close.",
+    "lede": false,
     "published": "2026-02-10T09:00:00.000Z",
     "updated": null,
     "minutes": 1,
     "tags": [
-      "launch",
       "personal",
       "writing"
     ]
