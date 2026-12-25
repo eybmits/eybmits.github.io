@@ -1,0 +1,70 @@
+/* The homepage uses the same three prints in the navigation and section headings. */
+.topnav a[href="/research/"], #research .label {
+  --print: url("prints/research.svg");
+  --accent: #2f52b5;
+}
+.topnav a[href="/projects/"], #projects .label {
+  --print: url("prints/projects.svg");
+  --accent: #bd521e;
+}
+.topnav a[href="/posts/"], #writing .label {
+  --print: url("prints/writing.svg");
+  --accent: #127261;
+}
+
+.topnav nav { align-items: center }
+.topnav a { display: inline-flex; align-items: center; gap: 7px }
+@media (min-width: 501px) {
+  .topnav a:is([href="/research/"], [href="/projects/"], [href="/posts/"])::before {
+    content: "";
+    width: 22px;
+    height: 14px;
+    background: var(--print) center / cover no-repeat;
+    border-radius: 2px;
+  }
+}
+
+.home { container: homepage / inline-size }
+.home > .row {
+  display: grid;
+  grid-template-columns: clamp(140px, 15cqi, 160px) minmax(0, 1fr);
+  gap: clamp(22px, 4.8cqi, 48px);
+}
+.home .label {
+  align-self: start;
+  padding-top: 0;
+}
+.home .label a {
+  font: 500 20px/1.2 var(--serif);
+  color: var(--ink);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  text-decoration: none;
+}
+.home .label a::before {
+  content: "";
+  width: 116px;
+  height: 52px;
+  flex: none;
+  background: var(--print) center / cover no-repeat;
+  border-radius: 4px;
+}
+@media (hover: hover) {
+  .home .label a:hover { color: var(--accent) }
+}
+@container homepage (max-width: 640px) {
+  .home > .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 22px 0;
+  }
+  .home .label { max-width: none }
+  .home .label a { flex-direction: row; align-items: center; gap: 12px }
+  .home .label a::before { width: 75px; height: 34px }
+  .home .row .body { font-size: 18px; line-height: 1.5 }
+  .home .row .meta, .home .row .more { line-height: 1.55 }
+  .home .item { gap: 5px; margin-bottom: 8px }
+  .home .line { gap: 10px }
+}

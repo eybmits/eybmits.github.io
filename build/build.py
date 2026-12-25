@@ -149,10 +149,10 @@ def write(path, text):
         f.write(text)
 
 
-def css_version():
+def css_version(filename='site.css'):
     """Short hash of the stylesheet, so browsers fetch it again whenever it changes."""
     import hashlib
-    with open(os.path.join(ROOT, 'assets', 'site.css'), 'rb') as f:
+    with open(os.path.join(ROOT, 'assets', filename), 'rb') as f:
         return hashlib.sha256(f.read()).hexdigest()[:10]
 
 
@@ -322,10 +322,11 @@ def build_home(posts):
 </div>
 {now_html}
 </section>
-''' + SELECTED_WORK + row('Research', home_research(), 'spaced', 'research') \
-      + row('Projects', home_projects(), id='projects') \
-      + row('Writing', writing + '\n<a class="more" href="/posts/">All writing</a>', id='writing') + CONTACT
-    head = f'<script type="application/ld+json">{json.dumps(person)}</script>\n'
+''' + SELECTED_WORK + row('<a href="/research/">Research</a>', home_research(), 'spaced', 'research') \
+      + row('<a href="/projects/">Projects</a>', home_projects(), id='projects') \
+      + row('<a href="/posts/">Writing</a>', writing + '\n<a class="more" href="/posts/">All writing</a>', id='writing') + CONTACT
+    head = f'<link rel="stylesheet" href="/assets/home-prints.css?v={css_version("home-prints.css")}">\n'
+    head += f'<script type="application/ld+json">{json.dumps(person)}</script>\n'
     write('index.html', page(NAME, DESCRIPTION, '/', main, extra_head=head, bar=False, wrap_cls='home'))
 
 
