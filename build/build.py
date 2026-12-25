@@ -229,10 +229,14 @@ def load_latest():
         return json.load(f)
 
 
+def latest_byline(lp):
+    who = ('with ' + ', '.join(lp['coauthors'][:-1]) + (' and ' if len(lp['coauthors']) > 1 else '') + lp['coauthors'][-1]) if lp['coauthors'] else ''
+    return ' · '.join(x for x in (who, lp.get('venue')) if x)
+
+
 def latest_html(lp, summary=True):
     d = datetime.fromisoformat(lp['date'])
-    who = ('with ' + ', '.join(lp['coauthors'][:-1]) + (' and ' if len(lp['coauthors']) > 1 else '') + lp['coauthors'][-1]) if lp['coauthors'] else ''
-    meta = ' · '.join(x for x in [f'New paper, {nice_date(d)}', who, lp.get('venue')] if x)
+    meta = ' · '.join(filter(None, (f'New paper, {nice_date(d)}', latest_byline(lp))))
     out = f'''<div class="item">
 <a class="strong" href="{e(lp["url"])}">{e(lp["title"])}</a>
 <div class="meta">{e(meta)}</div>
@@ -442,6 +446,24 @@ def paper_card(p):
 {figure}</article>'''
 
 
+def latest_card(lp):
+    date = nice_date(datetime.fromisoformat(lp['date']))
+    summary = lp.get('summary') or ''  # already escaped by update_latest.py
+    # The abstract excerpt can stop at a question mark in the quoted paper title.
+    lead, _, quote = summary.rpartition(' for "')
+    if lead and quote and lp['title'].startswith(quote):
+        summary = lead + ' for this paper.'
+    byline = latest_byline(lp)
+    description = f'<p>{summary}</p>\n' if summary else ''
+    meta = f'<div class="meta">{e(byline)}</div>\n' if byline else ''
+    return f'''<article class="feature paper nofig">
+<div class="feature-text">
+<div class="kicker">New paper · {date}</div>
+<h3><a href="{e(lp['url'])}">{e(lp['title'])}</a></h3>
+{description}{meta}</div>
+</article>'''
+
+
 def glance(items):
     return '<div class="glance">' + ''.join(f'<div><b>{v}</b><span>{e(l)}</span></div>' for v, l in items) + '</div>'
 
@@ -489,7 +511,7 @@ def build_research():
     rows = row('At a glance', f'<div class="glance-wrap">\n<div>\n{numbers}\n{note}\n</div>\n{per_year}</div>')
     lp = latest_if_new(papers)
     if lp:
-        rows += row('Newest', latest_html(lp))
+        rows += row('Newest', latest_card(lp))
     rows += row('First author', '<div class="cards">\n' + '\n'.join(paper_card(p) for p in first) + '\n</div>')
     rows += row('Co-author', '<div class="cards">\n' + '\n'.join(paper_card(p) for p in co) + '\n</div>', 'last')
     main = hero('Research', 'All my papers in quantum computation, information theory and physics, each with a short summary and links to the paper and its code.') + rows
