@@ -39,8 +39,9 @@ LINKS = [  # order as shown on the site
 # Posts taken off the site; their old URLs forward to the writing index.
 REMOVED_POSTS = ['2026/what-2073-reddit-brain-fog-threads-reveal', '2026/longevity-logbook', '2026/brainfog-decision-tree-mvp', '2026/current-stack-and-workflow', '2026/how-i-build-products', '2026/welcome-to-my-new-site']
 
-# How many of the newest papers, projects and posts the homepage lists.
+# Entries per homepage section. Research pins one paper before the other recent papers.
 HOME_COUNT = 3
+HOME_PINNED_PAPER = 'clock'
 
 # Top bar, the same on every page.
 NAV = [('Projects', '/projects/'), ('Research', '/research/'), ('Writing', '/posts/'), ('About', '/about/')]
@@ -234,14 +235,14 @@ def latest_byline(lp):
     return ' · '.join(x for x in (who, lp.get('venue')) if x)
 
 
-def latest_html(lp, summary=True):
+def latest_html(lp):
     d = datetime.fromisoformat(lp['date'])
     meta = ' · '.join(filter(None, (f'New paper, {nice_date(d)}', latest_byline(lp))))
     out = f'''<div class="item">
 <a class="strong" href="{e(lp["url"])}">{e(lp["title"])}</a>
 <div class="meta">{e(meta)}</div>
 </div>'''
-    if summary and lp.get('summary'):
+    if lp.get('summary'):
         out += f'\n<p>{lp["summary"]}</p>'  # already escaped by update_latest.py
     return out
 
@@ -269,12 +270,10 @@ def home_paper(p):
 
 
 def home_research():
-    papers = sorted(load_content_json('papers.json'), key=lambda p: p['date'], reverse=True)
-    items = [home_paper(p) for p in papers]
-    lp = latest_if_new(papers)
-    if lp:
-        items.insert(0, latest_html(lp, summary=False))
-    return '\n'.join(items[:HOME_COUNT]) + '\n<a class="more" href="/research/">All research</a>'
+    papers = sorted(load_content_json('papers.json'),
+                    key=lambda p: (p['id'] == HOME_PINNED_PAPER, p['date']), reverse=True)
+    items = [home_paper(p) for p in papers[:HOME_COUNT]]
+    return '\n'.join(items) + '\n<a class="more" href="/research/">All research</a>'
 
 
 def home_projects():
