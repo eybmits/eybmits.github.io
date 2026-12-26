@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>Elo Without a Board · Markus Baumann</title>
+<meta name="description" content="How accurately can you estimate a chess player&#x27;s rating if you hide the board completely and only watch the clock?">
+<meta name="author" content="Markus Baumann">
+<link rel="canonical" href="https://markus-baumann.github.io/posts/2026/elo-without-a-board/">
+<link rel="icon" href="/favicon.ico?v=746273c6" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png?v=746273c6">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=b8cd889c">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="Markus Baumann" href="/rss.xml">
+<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=97df156b5a">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Elo Without a Board · Markus Baumann">
+<meta property="og:description" content="How accurately can you estimate a chess player&#x27;s rating if you hide the board completely and only watch the clock?">
+<meta property="og:url" content="https://markus-baumann.github.io/posts/2026/elo-without-a-board/">
+<meta property="og:image" content="https://markus-baumann.github.io/avatar.png">
+<meta name="twitter:card" content="summary">
+</head>
+<body>
+<header class="topnav">
+<a class="back" href="/">← Home</a>
+<nav aria-label="Main"><a href="/projects/">Projects</a><a href="/research/">Research</a><a href="/posts/" aria-current="page">Writing</a><a href="/about/">About</a></nav>
+</header>
+<div class="wrap">
+<article class="row post">
+<div class="label"><time datetime="2026-12-26T22:00:00.000Z">26 Dec 2026</time><br>6 min read</div>
+<div class="body">
+<h1>Elo Without a Board</h1>
+<p class="lede">How accurately can you estimate a chess player&#x27;s rating if you hide the board completely and only watch the clock?</p>
+<div class="prose">
+<style>
+.ed-fig{margin:1.8em 0 1.9em;padding:16px 0 14px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.ed-bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:12px;font-family:var(--sans);font-size:13px}
+.ed-title{font-weight:600;color:var(--ink)}
+.ed-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.ed-btn{background:none;border:0;padding:2px 0;cursor:pointer;font-family:var(--sans);font-size:13px;color:var(--muted);border-bottom:1.5px solid transparent}
+.ed-btn:hover{color:var(--ink)}
+.ed-btn[aria-pressed="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.ed-svg-wrap{width:100%;overflow-x:auto}
+.ed-fig svg{display:block;width:100%;min-width:480px}
+.ed-fig svg text{user-select:none}
+.ed-readout{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--muted)}
+.ed-cap{margin:10px 0 0;font-family:var(--sans);font-size:13px;line-height:1.5;color:var(--muted)}
+.prose .glance{padding:20px 0;margin:1.4em 0 1.6em;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.prose tr.hi td{font-weight:600;color:var(--ink)}
+</style>
+<p>Andrew Healey recently <a href="https://healeycodes.com/fingerprinting-chess-players-by-their-move-timings">showed</a> that you can identify titled chess players solely from the rhythm of their move timings—no board, no pieces, not a single move on screen.</p>
+
+<p>That raises an even simpler question: does the clock only tell you <em>who</em> is playing, or does it also tell you <em>how good</em> they are?</p>
+
+<p>To find out without fooling myself, I analyzed <strong>160,000+ rated Lichess games</strong> across five time controls (<code>1+0</code> to <code>10+0</code>), upgraded 21,000 <code>3+0</code> blitz games to exact hundredth-of-a-second timestamps, streamed 18,000 Stockfish-evaluated games, and held out <strong>288 completely unseen players</strong> from a later month. Then I trained three distinct model families to predict rating from move timings alone.</p>
+
+<div class="glance" aria-label="Key results">
+  <div><b>71%</b><span>Elo variance from own clock (20 games)</span></div>
+  <div><b>87%</b><span>from both clock displays (zero board)</span></div>
+  <div><b>~180 Elo</b><span>typical error on Lichess, own clock</span></div>
+  <div><b>+532 Elo</b><span>clock gap at identical Stockfish accuracy</span></div>
+</div>
+
+<p>The short answer is surprising: <strong>the clock knows far more than you would expect—and for the exact opposite reason than fingerprinting.</strong></p>
+
+<h2>What one game’s clock looks like</h2>
+
+<p>In a single 3-minute blitz game, a player’s clock is just a sequence of ~40 numbers: how long they thought on each move, and how much time remained. One game is noisy—even a strong model is off by ~253 Elo on average. Yet the shape of a player’s thinking already begins separating amateurs from masters move by move.</p>
+
+<figure class="ed-fig" id="fig-game">
+  <div class="ed-bar">
+    <span class="ed-title">One game, clock only: live Elo estimate move by move</span>
+    <div class="ed-ctrl">
+      <button class="ed-btn" data-g="0" aria-pressed="false">Amateur (1055)</button>
+      <button class="ed-btn" data-g="1" aria-pressed="false">Club (1757)</button>
+      <button class="ed-btn" data-g="2" aria-pressed="true">Master (2439)</button>
+      <button class="ed-btn" id="g-play" aria-pressed="false">Pause</button>
+    </div>
+  </div>
+  <div class="ed-svg-wrap"><svg id="svg-game" viewBox="0 0 640 205" height="205"></svg></div>
+  <div class="ed-readout"><span id="g-move">Move 2</span><span id="g-est">Clock estimate: —</span></div>
+  <figcaption class="ed-cap">Real unseen Lichess 3+0 games at 0.01 s resolution. Bars show think time per move; the curve on the right updates our clock-only model’s Elo estimate after each move.</figcaption>
+</figure>
+
+<h2>Twenty games lock in—then hit a human ceiling</h2>
+
+<p>A single game reflects one opening, one mood, one tactical accident. Across twenty games against twenty different opponents, that noise melts away. Watching <strong>only the player’s own clock</strong>, our models explain <strong>71.2% of rating variance</strong> (<code>r = 0.84</code>, typical error <strong>180 Elo</strong> on the natural Lichess distribution).</p>
+
+<p>Allow <strong>both displays of the physical chess clock</strong>—still with zero board information—and accuracy jumps to <strong>87.2%</strong> (<code>r = 0.93</code>, <strong>139 Elo</strong> error). There is an important honesty caveat here: Lichess pairs opponents within a median gap of 27 Elo, so seeing the opponent’s clock gives a second independent sample of the same rating band (the opponent’s clock alone already explains 17.6% on a single game!). Even with that caveat disclosed, both clocks alone outperform a neural network that sees every piece and every move on the board.</p>
+
+<figure class="ed-fig" id="fig-conv">
+  <div class="ed-bar">
+    <span class="ed-title">Five unseen players locking in from 1 to 20 games</span>
+    <div class="ed-ctrl">
+      <button class="ed-btn" id="c-self" aria-pressed="true">Own clock</button>
+      <button class="ed-btn" id="c-both" aria-pressed="false">Both clocks</button>
+      <button class="ed-btn" id="c-play" aria-pressed="false">Pause</button>
+    </div>
+  </div>
+  <div class="ed-svg-wrap"><svg id="svg-conv" viewBox="0 0 640 218" height="218"></svg></div>
+  <div class="ed-readout"><span id="c-k">Observed games: 1 / 20</span><span id="c-err">Mean error (5 players): —</span></div>
+  <figcaption class="ed-cap">Faint dots are single-game estimates; solid circles show the running average across K unique-opponent games; shaded bars show the shrinking 80% confidence range; dashed ticks mark true Lichess Elo.</figcaption>
+</figure>
+
+<p>How much better would 100 or 1,000 games be? Split-half reliability across the 288-player cohort gives a clean answer: after 20 games, over 95% of game-to-game noise is already gone. Even with infinite games, one player’s clock hits a hard ceiling around <strong>~74% variance explained</strong>. The missing ~26% is not noise—it is personality. Some 1200-rated blitz players fire off instant opening moves and premoves like candidate masters while blundering pieces; some 2400s play deliberately from move two like classical thinkers.</p>
+
+<h2>What 20 games actually buys you, in plain English</h2>
+
+<p>Variance explained is abstract. In practical terms, after watching <strong>20 games of someone you have never seen before</strong>, here is what the clock can—and cannot—do:</p>
+
+<ul>
+  <li><strong>It puts you in the right league.</strong> Divide chess into four broad buckets—Beginner (<code>&lt;1300</code>), Intermediate (<code>1300–1700</code>), Strong Club (<code>1700–2100</code>), and Expert/Master (<code>2100+</code>). Watching only your own clock lands in the <strong>exact bucket 60% of the time</strong> and is <strong>exact or at worst one bucket off 96% of the time</strong>. With both clock displays, that rises to <strong>76% exact</strong> and <strong>99.6% within one bucket</strong>—essentially zero gross misses.</li>
+  <li><strong>It reliably picks the stronger player.</strong> Given two strangers <code>200 Elo</code> apart, own clock alone picks the stronger one <strong>9 times out of 10 (89%)</strong>—and <strong>94%</strong> when they are <code>400 Elo</code> apart. With both clock displays: <strong>96%</strong> at 200 Elo and <strong>99%</strong> at 400 Elo.</li>
+  <li><strong>It knows its own uncertainty and outputs an honest range.</strong> Rather than pretending to pinpoint an exact number, our calibrated models output an adaptive <strong>80% confidence interval</strong> that narrows for consistent players and widens for erratic ones: about <strong>±340 Elo</strong> from your own clock alone (e.g., <em>“1450 to 2130”</em>), shrinking to <strong>±220 Elo</strong> with both clocks and <strong>±175 Elo</strong> once you include the moves. Out of sample, 80–81% of unseen players land right inside their predicted range.</li>
+  <li><strong>What it cannot do:</strong> It cannot tell a 1650 from a 1780. Two players at identical strength can simply have different clock temperaments—fast and impulsive versus slow and methodical.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr><th>What the model sees (20 unseen games)</th><th>R²</th><th>Typical error</th><th>80% Elo range</th><th>4-tier (±1)</th><th>≥200 Elo pair</th></tr>
+  </thead>
+  <tbody>
+    <tr class="hi"><td>Own clock only (0.01 s, zero board)</td><td>71.2%</td><td>180 Elo</td><td>±342 Elo</td><td>60% (96%)</td><td>89.0%</td></tr>
+    <tr class="hi"><td>Both clocks (zero board)</td><td>87.2%</td><td>139 Elo</td><td>±221 Elo</td><td>76% (99.6%)</td><td>95.6%</td></tr>
+    <tr><td>Board &amp; moves only (zero clock)</td><td>81.6%</td><td>165 Elo</td><td>—</td><td>68% (99%)</td><td>93.0%</td></tr>
+    <tr class="hi"><td>Moves + both clocks combined</td><td>92.0%</td><td>115 Elo</td><td>±177 Elo</td><td>79% (100%)</td><td>97.5%</td></tr>
+  </tbody>
+</table>
+
+<h2>The clock beats Lichess accuracy—because it measures efficiency</h2>
+
+<p>The biggest surprise came when I compared the clock against Stockfish itself. Across 18,000 games annotated on every move with server Stockfish evaluations, watching <strong>only the 1-second clock</strong> (<code>21.7% R²</code> on a single game) outperformed knowing a player’s official <strong>Lichess Accuracy % and Average Centipawn Loss</strong> (<code>13.0% R²</code>).</p>
+
+<p>A full 32-feature Stockfish profile does beat the clock alone (<code>37.3%</code>), as it should. Yet even when you hold <em>all 32 Stockfish quality metrics constant</em>, the clock still adds strong independent signal (pushing single-game accuracy to <code>44.2%</code> with own clock and <code>48.8%</code> with both). Look at players who finish a game with the <strong>exact same 84–90% Stockfish accuracy</strong>: those whose clock looks sharpest average <strong>2131 Elo</strong>, while those with the weakest clock profile average <strong>1599 Elo</strong>—a <strong>+532 Elo gap at identical move quality</strong>.</p>
+
+<p>Why? Because rating is not just how accurately you play; it is <em>how cheaply</em> you play accurately. Across 170,000+ balanced middlegame positions, when an opponent suddenly blunders (≥150 centipawns), <code>&lt;1100</code> players barely change pace (<code>1.06×</code>), while <code>1900–2300+</code> players immediately hit the brakes (<code>1.29×</code>). And when they do invest more than five seconds, <code>2300+</code> players still blunder only <strong>5.3%</strong> of the time versus <strong>20.2%</strong> for beginners—nearly four times the return on thought.</p>
+
+<h2>Selectivity, not speed (the inversion of Healey)</h2>
+
+<p>Healey found that for <em>identifying</em> a player, fast autopilot moves under one second are gold, and slow thinking adds noise. For <em>skill</em>, the exact opposite is true: <strong>slow moves (≥5 seconds) carry 83% of the single-game clock signal</strong>, while fast <code>&lt;1 s</code> moves carry less than half.</p>
+
+<p>Strong players are not simply faster everywhere. In <code>1+0</code> bullet they are, because motor speed dominates. In <code>10+0</code> rapid, the curve flips: <code>2100+</code> players actually think <strong>longer</strong> in the middlegame than <code>&lt;1100</code> beginners (12.2 s vs. 11.1 s per move), while beginners resign with nearly five minutes still sitting on the clock. What rises monotonically across <em>every</em> time control—and even transfers zero-shot from <code>3+0</code> blitz to <code>10+0</code> rapid without retraining—is <strong>selectivity</strong>: knowing which moves deserve half a second and which deserve twenty.</p>
+
+<p>A simple perturbation proves it. Healey showed that adding <code>0–0.3 s</code> of random lag to every move completely broke player fingerprinting (from 45% down to 3%). On Elo estimation, that same jitter barely leaves a dent. Flatten a master’s move times to their own constant average—same number of moves, exact same total time spent, zero selectivity—and their predicted rating collapses by <strong>585 Elo</strong>.</p>
+
+<figure class="ed-fig" id="fig-cf">
+  <div class="ed-bar">
+    <span class="ed-title">Faking or hiding your rating on the clock</span>
+    <div class="ed-ctrl">
+      <button class="ed-btn" data-cf="0" aria-pressed="false">Original</button>
+      <button class="ed-btn" data-cf="1" aria-pressed="false">+0–0.3 s lag</button>
+      <button class="ed-btn" data-cf="2" aria-pressed="false">Blitz opening</button>
+      <button class="ed-btn" data-cf="3" aria-pressed="true">Flat pace (Gini = 0)</button>
+    </div>
+  </div>
+  <div class="ed-svg-wrap"><svg id="svg-cf" viewBox="0 0 640 182" height="182"></svg></div>
+  <figcaption class="ed-cap" id="cf-cap"></figcaption>
+</figure>
+
+<h2>Two traps along the way</h2>
+
+<p>Chess timing data makes it remarkably easy to fool yourself. Two early tests taught me to be paranoid:</p>
+
+<ul>
+  <li><strong>The 98% player-leakage trap.</strong> On a naive random train/test split of a monthly Lichess dump, <strong>98.1%</strong> of test games included at least one player the model had already seen in training—inflating apparent accuracy by ~7 Elo for free. Splitting strictly across calendar months (October train → November single-game test → December 20-game cohort) with <em>zero</em> overlap on either side of the board eliminated the mirage.</li>
+  <li><strong>The monotonic-clock trap.</strong> To test whether move order matters, I first shuffled each game’s moves—forgetting that in <code>3+0</code> blitz, remaining clock time only ever ticks down. Self-attention quietly sorted the moves right back into chronological order! Only after stripping remaining clock completely did the true order effect emerge: ordered think times jumped from <code>14.0%</code> to <code>18.9% R²</code> on a single game (<code>p = 1.7×10⁻¹⁹</code>).</li>
+</ul>
+
+<h2>The bottom line</h2>
+
+<p>Move timings reveal a simple truth about expertise. Beginners spend roughly equal effort everywhere, hesitate in familiar openings, miss sudden turning points, and leave minutes unused when the game ends. Strong players compress routine decisions into reflexes so they can spend real thought on the three or four moves that decide the game.</p>
+
+<blockquote>
+<p>You can hide who you are behind 300 milliseconds of random lag. You cannot hide how strong you are—as long as your brain still decides which positions deserve half a second and which deserve twenty.</p>
+</blockquote>
+
+<p>Watch the clock, and you are watching attention allocation in real time.</p>
+
+<h2>How this was made</h2>
+
+<p>All data comes from public Lichess monthly dumps (October–November 2026, including 18,000 games with server Stockfish <code>[%eval]</code> annotations) and the public Lichess API for <code>0.01 s</code> centisecond clocks and the December 2026 cohort of 288 unseen players (240 with full 20 unique-opponent games across multiple days). Tournaments, berserking, bots, provisional ratings, and games under 20 moves were excluded. Three distinct model families—a Conformer with 4-head attentive pooling, a dilated TCN–BiGRU, and LightGBM on 145 domain features—all converged within ~2 Elo of each other and were combined via validation-fit stacking with split-conformal range calibration. Every figure above runs live on real unseen Lichess games from the test split.</p>
+
+<script>
+(() => {
+  const ease = t => t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2;
+  const lerp = (a, b, t) => a + (b - a)*t;
+  const ACCENT = '#2b5b84', WARN = '#b33a3a';
+
+  function onVisibleLoop(el, stepFn) {
+    let vis = false, last = 0;
+    const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) last = performance.now(); }, { threshold: 0.1 });
+    io.observe(el);
+    function tick(now) {
+      if (vis) { const dt = Math.min(0.05, (now - last) / 1000); last = now; stepFn(dt); }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  const GAMES = [
+    { name: 'Amateur (1055)', elo: 1055,
+      t: [7.2,3.68,0.96,1.6,3.12,10.72,8.56,2.96,11.44,15.52,4.32,5.12,8.08,21.44,3.6,4.96,8.4,7.76,20.08,1.68,1.68,6.8,3.76,3.44,2.16,1.51,0.4,1.82,1.71,1.12,2.5,1.34],
+      pred: [1774,1500,1609,1580,1524,1449,1376,1353,1313,1289,1271,1254,1235,1226,1220,1211,1203,1196,1193,1211,1219,1212,1206,1201,1201,1202,1269,1272,1272,1275,1269,1268] },
+    { name: 'Club (1757)', elo: 1757,
+      t: [2.24,0.64,1.68,1.6,1.12,2.4,1.92,3.92,3.68,5.68,1.92,8.16,11.36,1.44,11.6,2.4,2.64,13.12,1.52,2.96,6.64,9.2,4.96,23.28,1.84,5.84,1.28,1.2,3.68,3.68,1.76,4.64,4.88,2.48,1.28,1.04,2.32,0.64,1.68,0.0],
+      pred: [1936,2024,1874,1793,1807,1744,1720,1667,1632,1590,1579,1570,1595,1589,1606,1594,1583,1592,1591,1582,1579,1584,1577,1603,1615,1608,1630,1657,1650,1644,1640,1635,1631,1625,1646,1659,1654,1666,1663,1683] },
+    { name: 'Master (2439)', elo: 2439,
+      t: [0.72,0.32,0.96,0.4,0.4,0.88,0.32,0.88,0.0,1.68,1.12,1.84,1.04,1.68,4.8,11.84,25.44,16.4,22.08,23.12,4.64,0.0,0.72,0.64,0.96,1.76,1.2,0.88,2.8,0.8,0.56,1.52,1.36,1.84,1.36,1.44,2.96,11.12,1.92,3.84,4.16,1.53],
+      pred: [2107,2113,2084,2089,2092,2082,2088,2078,2096,2078,2064,2038,2027,2005,1967,1986,2020,2005,2001,1993,1968,2064,2201,2204,2203,2203,2202,2201,2205,2205,2206,2207,2206,2208,2207,2208,2212,2217,2218,2221,2222,2223] }
+  ];
+
+  const FIVE = [
+    { lbl: 'Player A', elo: 896,
+      self: [758,1425,1231,514,1264,1589,1564,942,892,795,937,632,182,1000,788,805,820,797,1319,508],
+      both: [123,789,1707,984,1152,1766,1004,165,796,452,350,606,104,1235,1453,1110,255,986,1337,649] },
+    { lbl: 'Player B', elo: 1337,
+      self: [1726,1606,2390,1249,1552,1206,742,1151,226,610,1017,934,1357,1106,531,1475,2300,1053,787,1478],
+      both: [1386,1553,2203,1183,1494,886,491,1717,265,344,786,624,955,1198,1406,1397,1176,1052,471,1772] },
+    { lbl: 'Player C', elo: 1764,
+      self: [434,2270,1141,1830,1705,1505,2089,1019,1448,2118,1990,1876,1867,1632,1856,1339,1581,1610,2005,1202],
+      both: [1583,2477,1096,2262,2108,1521,2109,914,1850,2169,1568,2045,1867,1572,1814,1595,1404,1583,2036,1390] },
+    { lbl: 'Player D', elo: 2183,
+      self: [2264,2771,1994,1976,2372,1378,2489,2393,1759,1917,2694,1991,2376,2355,2178,2287,2189,2275,2121,2153],
+      both: [2085,2815,2040,2096,2453,1754,2467,2475,2180,2364,2544,2184,2969,2324,1637,2268,2033,2519,2507,1674] },
+    { lbl: 'Player E', elo: 2519,
+      self: [2451,2623,1819,2016,2456,1957,2251,3097,2809,2806,2364,2538,1832,2929,1996,2577,2464,1698,2550,2201],
+      both: [2893,2705,2297,2425,2331,1923,1882,3027,2954,2543,2105,3035,2195,3077,2387,2791,2516,2228,2510,2914] }
+  ];
+
+  let gIdx = 2, gPlay = true, gStep = 0;
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
+    gIdx = +b.dataset.g; gStep = 0;
+    document.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    drawGame();
+  });
+  document.getElementById('g-play').onclick = () => { gPlay = !gPlay; document.getElementById('g-play').textContent = gPlay ? 'Pause' : 'Play'; };
+  function drawGame() {
+    const g = GAMES[gIdx], M = g.t.length, cur = Math.min(M - 1, Math.floor(gStep));
+    const W = 640, H = 205, lx = 34, lw = 316, cw = lw / M, baseY = 172, maxH = 136;
+    const hFn = t => Math.max(2, Math.min(maxH, (Math.sqrt(t) / Math.sqrt(26)) * maxH));
+    let s = '';
+    s += `<text x="${lx}" y="16" font-size="12" font-family="var(--sans)" fill="var(--muted)">Think time per move (√ scale)</text>`;
+    [1, 10, 25].forEach(tv => {
+      const y = baseY - hFn(tv);
+      s += `<line x1="${lx}" x2="${lx+lw}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
+      s += `<text x="${lx-6}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">${tv}s</text>`;
+    });
+    for (let j = 0; j < M; j++) {
+      const h = hFn(g.t[j]), x = lx + j*cw + 1, seen = j <= cur;
+      const fill = seen ? (j === cur ? 'var(--ink)' : ACCENT) : 'var(--rule)';
+      s += `<rect x="${x.toFixed(1)}" y="${(baseY-h).toFixed(1)}" width="${Math.max(2, cw-2.2).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${fill}" opacity="${seen ? 0.85 : 0.6}"/>`;
+    }
+    s += `<line x1="${lx}" x2="${lx+lw}" y1="${baseY}" y2="${baseY}" stroke="var(--rule)"/>`;
+    const curX = lx + (cur + 0.5)*cw;
+    s += `<line x1="${curX.toFixed(1)}" x2="${curX.toFixed(1)}" y1="26" y2="${baseY+4}" stroke="var(--ink)" stroke-width="1.3"/>`;
+    s += `<text x="${lx}" y="${H-10}" font-size="12" font-family="var(--sans)" fill="var(--muted)">Move 2</text>`;
+    s += `<text x="${lx+lw}" y="${H-10}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">Move ${M+1}</text>`;
+
+    const rx = 404, rw = 226, ry = 32, rh = 140, lo = 900, hi = 2600;
+    const sx = i => rx + (i / (M - 1)) * rw;
+    const sy = v => ry + rh - ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * rh;
+    s += `<text x="${rx}" y="16" font-size="12" font-family="var(--sans)" fill="var(--muted)">Clock-only Elo estimate</text>`;
+    [1000, 1500, 2000, 2500].forEach(v => {
+      s += `<line x1="${rx}" x2="${rx+rw}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
+      s += `<text x="${rx-6}" y="${(sy(v)+4).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">${v}</text>`;
+    });
+    s += `<line x1="${rx}" x2="${rx+rw}" y1="${sy(g.elo).toFixed(1)}" y2="${sy(g.elo).toFixed(1)}" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4,3"/>`;
+    s += `<text x="${rx+rw}" y="${(sy(g.elo)-5).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">True: ${g.elo}</text>`;
+    const pts = g.pred.slice(0, cur + 1).map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+    s += `<polyline fill="none" stroke="var(--ink)" stroke-width="2.1" points="${pts}"/>`;
+    const pCur = g.pred[cur];
+    s += `<circle cx="${sx(cur).toFixed(1)}" cy="${sy(pCur).toFixed(1)}" r="4.2" fill="var(--ink)"/>`;
+    s += `<text x="${rx+rw}" y="${H-10}" text-anchor="end" font-size="12" font-family="ui-monospace,monospace" font-weight="600" fill="var(--ink)">Est. ${pCur}</text>`;
+
+    document.getElementById('svg-game').innerHTML = s;
+    document.getElementById('g-move').textContent = `Move ${cur+2} of ${M+1} · thought ${g.t[cur].toFixed(2)} s`;
+    document.getElementById('g-est').textContent = `Clock estimate: ${pCur} Elo (true: ${g.elo})`;
+  }
+  drawGame();
+  onVisibleLoop(document.getElementById('fig-game'), dt => {
+    if (!gPlay) return;
+    gStep += dt * 4.5;
+    if (gStep >= GAMES[gIdx].t.length + 10) gStep = 0;
+    drawGame();
+  });
+
+  let cMode = 'self', cPlay = true, cK = 1, cAcc = 0;
+  document.getElementById('c-self').onclick = () => { cMode = 'self'; document.getElementById('c-self').setAttribute('aria-pressed','true'); document.getElementById('c-both').setAttribute('aria-pressed','false'); drawConv(); };
+  document.getElementById('c-both').onclick = () => { cMode = 'both'; document.getElementById('c-both').setAttribute('aria-pressed','true'); document.getElementById('c-self').setAttribute('aria-pressed','false'); drawConv(); };
+  document.getElementById('c-play').onclick = () => { cPlay = !cPlay; document.getElementById('c-play').textContent = cPlay ? 'Pause' : 'Play'; };
+  function drawConv() {
+    const k = Math.max(1, Math.min(20, cK));
+    const W = 640, H = 218, pL = 112, pR = 24, pT = 16, pB = 30, lo = 600, hi = 2900;
+    const sx = v => pL + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (W - pL - pR);
+    let s = '';
+    [800, 1200, 1600, 2000, 2400, 2800].forEach(v => {
+      s += `<line x1="${sx(v).toFixed(1)}" x2="${sx(v).toFixed(1)}" y1="${pT}" y2="${H-pB}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
+      s += `<text x="${sx(v).toFixed(1)}" y="${H-9}" text-anchor="middle" font-size="12" font-family="var(--sans)" fill="var(--muted)">${v}</text>`;
+    });
+    let errSum = 0;
+    FIVE.forEach((p, idx) => {
+      const y = pT + 18 + idx * 35, vals = p[cMode].slice(0, k);
+      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+      errSum += Math.abs(avg - p.elo);
+      const tx = sx(p.elo), ax = sx(avg);
+      const hwBase = cMode === 'self' ? 340 : 220;
+      const hwK = hwBase * Math.sqrt(1 + 0.7 * (20 - k) / 19);
+      const rLo = sx(avg - hwK), rHi = sx(avg + hwK);
+      s += `<line x1="${pL}" x2="${W-pR}" y1="${y}" y2="${y}" stroke="var(--rule)"/>`;
+      s += `<rect x="${rLo.toFixed(1)}" y="${y-7}" width="${Math.max(4, rHi - rLo).toFixed(1)}" height="14" rx="7" fill="${ACCENT}" opacity="0.14"/>`;
+      s += `<text x="${pL-10}" y="${y+4}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--ink)">${p.lbl} (${p.elo})</text>`;
+      s += `<line x1="${tx.toFixed(1)}" x2="${tx.toFixed(1)}" y1="${y-11}" y2="${y+11}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3,2"/>`;
+      vals.forEach((v, gi) => {
+        const jy = y + ((gi % 3) - 1) * 4.5;
+        s += `<circle cx="${sx(v).toFixed(1)}" cy="${jy.toFixed(1)}" r="${gi===k-1?3.8:2.6}" fill="${ACCENT}" opacity="${gi===k-1?0.85:0.28}"/>`;
+      });
+      s += `<line x1="${tx.toFixed(1)}" x2="${ax.toFixed(1)}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="2" opacity="0.55"/>`;
+      s += `<circle cx="${ax.toFixed(1)}" cy="${y}" r="5.5" fill="var(--ink)"/>`;
+      s += `<text x="${ax.toFixed(1)}" y="${y-9}" text-anchor="middle" font-size="12" font-family="ui-monospace,monospace" font-weight="600" fill="var(--ink)">${Math.round(avg)}</text>`;
+    });
+    document.getElementById('svg-conv').innerHTML = s;
+    document.getElementById('c-k').textContent = `Observed games: ${k} / 20`;
+    document.getElementById('c-err').textContent = `Mean error (5 players): ${Math.round(errSum / 5)} Elo`;
+  }
+  drawConv();
+  onVisibleLoop(document.getElementById('fig-conv'), dt => {
+    if (!cPlay) return;
+    cAcc += dt;
+    if (cAcc >= 0.45) { cAcc = 0; cK = cK >= 25 ? 1 : cK + 1; drawConv(); }
+  });
+
+  const baseT = GAMES[2].t;
+  const meanT = baseT.reduce((a, b) => a + b, 0) / baseT.length;
+  const prng = seed => { let x = seed; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; };
+  const r1 = prng(2026);
+  const lag03 = baseT.map(() => +(r1() * 0.3).toFixed(2));
+  const CFS = [
+    { lbl: 'Original', hi: 0, r2: '18.8%', mod: baseT, cap: null,
+      desc: 'Unmodified unseen test games (N = 7,934 sides, 0.01 s). Baseline single-game R² = 18.8% (20.5% with SOTA ensemble).' },
+    { lbl: '+0–0.3 s Healey lag', hi: -35, r2: '16.9%', mod: baseT, cap: lag03,
+      desc: 'Adding 0–0.3 s random lag destroyed Healey’s player fingerprinting (45% → 3%), yet Elo estimation barely budges (−35 Elo on ≥2100 players; R² = 16.9%).' },
+    { lbl: 'Blitz opening (×0.45)', hi: 95, r2: '5.8%', mod: baseT.map((v,i) => i < 9 ? v*0.45 : v), cap: null,
+      desc: 'The cheapest fake boost: playing moves 2–10 twice as fast makes <1300 players look +163 Elo stronger—because it creates the steep opening-to-middlegame contrast.' },
+    { lbl: 'Flat pace (Gini = 0)', hi: -585, r2: '−188%', mod: baseT.map(() => meanT), cap: null,
+      desc: 'Same move count, exact same total clock used, but every move replaced with the game’s average think time: ≥2100 players collapse by −585 Elo. Without selectivity, skill vanishes.' }
+  ];
+  let cfIdx = 3, cfFrom = [...baseT], cfCur = [...baseT], cfFCap = baseT.map(() => 0), cfCCap = baseT.map(() => 0), cfT = 0;
+  document.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => {
+    cfFrom = [...cfCur]; cfFCap = [...cfCCap];
+    cfIdx = +b.dataset.cf; cfT = 0;
+    document.querySelectorAll('[data-cf]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    document.getElementById('cf-cap').textContent = CFS[cfIdx].desc;
+  });
+  document.getElementById('cf-cap').textContent = CFS[cfIdx].desc;
+
+  function drawCF() {
+    const c = CFS[cfIdx], tMod = c.mod, tCap = c.cap || baseT.map(() => 0);
+    const u = ease(Math.min(1, cfT));
+    for (let i = 0; i < baseT.length; i++) {
+      cfCur[i] = lerp(cfFrom[i], tMod[i], u);
+      cfCCap[i] = lerp(cfFCap[i], tCap[i], u);
+    }
+    const W = 640, H = 182, pL = 8, pR = 148, n = baseT.length, cw = (W - pL - pR) / n;
+    const hFn = t => Math.min(54, 2 + 52 * Math.min(1, Math.sqrt(Math.max(0, t)) / Math.sqrt(18)));
+    const y1 = 76, y2 = 166;
+    let s = '';
+    s += `<text x="${pL}" y="14" font-size="12" font-family="var(--sans)" fill="var(--muted)">Original (2439 Master, 42 moves)</text>`;
+    s += `<text x="${pL}" y="104" font-size="12" font-family="var(--sans)" font-weight="600" fill="var(--ink)">Modified: ${c.lbl}</text>`;
+    s += `<line x1="${pL}" x2="${W-pR}" y1="${y1}" y2="${y1}" stroke="var(--rule)"/>`;
+    s += `<line x1="${pL}" x2="${W-pR}" y1="${y2}" y2="${y2}" stroke="var(--rule)"/>`;
+    for (let i = 0; i < n; i++) {
+      const x = pL + i*cw + 1, bw = Math.max(2, cw - 2.2);
+      const h0 = hFn(baseT[i]), h1 = hFn(cfCur[i]);
+      const hc = cfCCap[i] > 0.01 ? Math.max(3, hFn(cfCur[i] + cfCCap[i]) - h1 + 5) : 0;
+      s += `<rect x="${x.toFixed(1)}" y="${(y1-h0).toFixed(1)}" width="${bw.toFixed(1)}" height="${h0.toFixed(1)}" rx="1.2" fill="${ACCENT}" opacity="0.72"/>`;
+      s += `<rect x="${x.toFixed(1)}" y="${(y2-h1).toFixed(1)}" width="${bw.toFixed(1)}" height="${h1.toFixed(1)}" rx="1.2" fill="${c.hi < -200 ? WARN : 'var(--ink)'}" opacity="${hc>0?0.45:0.85}"/>`;
+      if (hc > 0) s += `<rect x="${x.toFixed(1)}" y="${(y2-h1-hc).toFixed(1)}" width="${bw.toFixed(1)}" height="${hc.toFixed(1)}" rx="1" fill="var(--ink)"/>`;
+    }
+    const rx = W - pR + 20, cx = rx + (pR - 26)/2;
+    const baseElo = 2223, newElo = baseElo + c.hi;
+    s += `<line x1="${rx-8}" x2="${rx-8}" y1="18" y2="168" stroke="var(--rule)"/>`;
+    s += `<text x="${cx}" y="38" text-anchor="middle" font-size="12" font-family="var(--sans)" fill="var(--muted)">≥2100 clock Elo</text>`;
+    s += `<text x="${cx}" y="68" text-anchor="middle" font-size="20" font-family="ui-monospace,monospace" fill="var(--muted)">${baseElo}</text>`;
+    s += `<text x="${cx}" y="94" text-anchor="middle" font-size="14" font-family="ui-monospace,monospace" font-weight="600" fill="${c.hi<-200?WARN:'var(--ink)'}">↓ ${c.hi>=0?'+':''}${c.hi}</text>`;
+    s += `<text x="${cx}" y="126" text-anchor="middle" font-size="24" font-family="ui-monospace,monospace" font-weight="700" fill="${c.hi<-200?WARN:'var(--ink)'}">${newElo}</text>`;
+    s += `<text x="${cx}" y="152" text-anchor="middle" font-size="12" font-family="var(--sans)" fill="var(--muted)">Test R²: ${c.r2}</text>`;
+    document.getElementById('svg-cf').innerHTML = s;
+  }
+  drawCF();
+  onVisibleLoop(document.getElementById('fig-cf'), dt => {
+    if (cfT < 1) { cfT = Math.min(1, cfT + dt * 2.2); drawCF(); }
+  });
+})();
+</script>
+</div>
+<nav class="pager"><a href="/posts/">← All writing</a></nav>
+</div>
+</article>
+
+</div>
+</body>
+</html>

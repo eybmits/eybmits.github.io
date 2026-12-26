@@ -1,5 +1,18 @@
 [
   {
+    "slug": "elo-without-a-board",
+    "title": "Elo Without a Board",
+    "description": "How accurately can you estimate a chess player's rating if you hide the board completely and only watch the clock?",
+    "published": "2026-12-26T22:00:00.000Z",
+    "updated": null,
+    "minutes": 6,
+    "tags": [
+      "data-analysis",
+      "research",
+      "writing"
+    ]
+  },
+  {
     "slug": "every-solution-starts-with-a-guess",
     "title": "Every Solution Starts With a Guess",
     "description": "Problem solving works by noticing a problem, making a risky guess, testing it, correcting errors, and repeating.",
