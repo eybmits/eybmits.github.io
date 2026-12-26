@@ -777,7 +777,7 @@ def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
     }
     s += `</g>`;
     const CA = TR.cents[fIdx], CB = TR.cents[cIdx];
-    const lblDy = [-15, -18, 22, 22, -16], lblDx = [-4, -10, 0, 12, 8];
+    const lblDy = [-15, 22, -16, 22, -16], lblDx = [-8, -6, 0, 12, 8];
     for (let t = 0; t < 5; t++) {
       const cx = sx(lerp(CA[t][0], CB[t][0], u)), cy = sy(lerp(CA[t][1], CB[t][1], u));
       s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6" fill="#fff" stroke="${TIER_COL[t]}" stroke-width="2.4"/>`;
@@ -878,7 +878,7 @@ def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
       });
       s += `<line x1="${tx.toFixed(1)}" x2="${ax.toFixed(1)}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="2" opacity="0.55"/>`;
       s += `<circle cx="${ax.toFixed(1)}" cy="${y}" r="5.5" fill="var(--ink)"/>`;
-      s += `<text x="${ax.toFixed(1)}" y="${y-9}" text-anchor="middle" font-size="12" font-family="ui-monospace,monospace" font-weight="600" fill="var(--ink)">${Math.round(avg)}</text>`;
+      s += `<text x="${Math.max(pL + 16, ax).toFixed(1)}" y="${y-9}" text-anchor="middle" font-size="12" font-family="ui-monospace,monospace" font-weight="600" fill="var(--ink)">${Math.round(avg)}</text>`;
     });
     document.getElementById('svg-conv').innerHTML = s;
     document.getElementById('c-k').innerHTML = `Games watched: <strong>${k} / 20</strong>`;
