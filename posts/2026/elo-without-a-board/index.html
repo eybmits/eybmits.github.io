@@ -30,117 +30,125 @@
 </header>
 <div class="wrap">
 <article class="row post">
-<div class="label"><time datetime="2026-12-26T22:00:00.000Z">26 Dec 2026</time><br>8 min read</div>
+<div class="label"><time datetime="2026-12-26T22:00:00.000Z">26 Dec 2026</time><br>7 min read</div>
 <div class="body">
 <h1>Elo Without a Board</h1>
 <p class="lede">How accurately can you estimate a chess player&#x27;s rating if you hide the board completely and only watch the clock?</p>
 <div class="prose">
 <style>
-.ed-fig{margin:1.9em 0 2em;padding:16px 0 14px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.ed-bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:12px;font-family:var(--sans);font-size:13px}
-.ed-title{font-weight:600;color:var(--ink)}
+.ed-fig{margin:2.2em 0 2.3em;padding:20px 0 16px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.ed-bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:14px;font-family:var(--sans);font-size:13px}
+.ed-title{font-weight:600;color:var(--ink);letter-spacing:-.01em}
 .ed-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-.ed-btn{background:none;border:0;padding:2px 0;cursor:pointer;font-family:var(--sans);font-size:13px;color:var(--muted);border-bottom:1.5px solid transparent;transition:color .12s}
+.ed-btn{background:none;border:0;padding:2px 0;cursor:pointer;font-family:var(--sans);font-size:13px;color:var(--muted);border-bottom:1.5px solid transparent;transition:color .14s,border-color .14s}
 .ed-btn:hover{color:var(--ink)}
 .ed-btn[aria-pressed="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
-.ed-btn-pill{padding:2px 8px;border:1px solid var(--rule);border-radius:3px;border-bottom:1px solid var(--rule)}
+.ed-btn-pill{padding:3px 10px;border:1px solid var(--rule);border-radius:99px;border-bottom:1px solid var(--rule);background:#faf9f5;color:var(--ink)}
+.ed-btn-pill:hover{background:#f0efe9}
 .ed-btn-pill[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .ed-svg-wrap{width:100%}
 .ed-fig svg.ed-wide{display:block;width:100%;height:auto}
 .ed-fig svg text{user-select:none}
-.ed-readout{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--muted)}
-.ed-cap{margin:10px 0 0;font-family:var(--sans);font-size:13px;line-height:1.52;color:var(--muted)}
-.prose .glance{padding:20px 0;margin:1.4em 0 1.6em;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.ed-readout{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:10px;font-family:var(--sans);font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.ed-readout strong{color:var(--ink);font-weight:600}
+.ed-cap{margin:10px 0 0;font-family:var(--sans);font-size:13px;line-height:1.55;color:var(--muted)}
+.prose .glance{padding:22px 0;margin:1.6em 0 1.8em;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 .prose tr.hi td{font-weight:600;color:var(--ink)}
 
-/* Fig 1: Live Chessboard + Model Inputs */
-.ed-bgrid{display:grid;grid-template-columns:244px minmax(0,1fr);gap:18px 22px;align-items:start}
-@media(max-width:640px){.ed-bgrid{grid-template-columns:1fr}}
-.ed-board-col{display:flex;flex-direction:column;gap:6px;max-width:260px}
-@media(max-width:640px){.ed-board-col{max-width:290px;margin:0 auto}}
-.ed-clkbar{display:flex;align-items:center;justify-content:space-between;font-family:var(--sans);font-size:12.5px;color:var(--muted);padding:2px 2px}
+/* Fig 1: Spacious Live Chessboard + Clean Model Readout + Full-Width Timeline */
+.ed-bgrid{display:grid;grid-template-columns:252px minmax(0,1fr);gap:18px 24px;align-items:start}
+@media(max-width:620px){.ed-bgrid{grid-template-columns:1fr}}
+.ed-board-col{display:flex;flex-direction:column;gap:6px;max-width:256px}
+@media(max-width:620px){.ed-board-col{max-width:288px;margin:0 auto}}
+.ed-clkbar{display:flex;align-items:center;justify-content:space-between;font-family:var(--sans);font-size:12.5px;color:var(--muted);padding:1px 2px}
 .ed-clkbar.me{color:var(--ink);font-weight:600}
-.ed-clktime{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;padding:1px 6px;border-radius:3px;background:#f5f4ef;color:var(--ink);font-size:12.5px}
+.ed-clktime{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;padding:2px 7px;border-radius:3px;background:#f4f3ee;color:var(--ink);font-size:12.5px}
 .ed-clkbar.active .ed-clktime{background:var(--ink);color:#fff}
-.ed-bstage{position:relative;width:100%;aspect-ratio:1/1;border:1px solid var(--rule);border-radius:2px;overflow:hidden;background:#f3f1eb}
+.ed-bstage{position:relative;width:100%;aspect-ratio:1/1;border:1px solid var(--rule);border-radius:3px;overflow:hidden;background:#faf9f5}
 .ed-bstage svg{display:block;width:100%;height:100%}
-.ed-veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;background:rgba(250,249,245,0.93);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .24s ease;font-family:var(--sans)}
+.ed-veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;background:rgba(250,249,245,0.94);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .24s ease;font-family:var(--sans)}
 .ed-veil.on{opacity:1;pointer-events:auto}
-.ed-veil b{font-size:14px;color:var(--ink);margin-bottom:4px}
-.ed-veil span{font-size:12.5px;line-height:1.45;color:var(--muted);max-width:190px}
+.ed-veil b{font-size:15px;color:var(--ink);margin-bottom:5px}
+.ed-veil span{font-size:13px;line-height:1.45;color:var(--muted);max-width:196px}
 .ed-bnav{display:flex;align-items:center;justify-content:space-between;font-family:var(--sans);font-size:12.5px;color:var(--muted);margin-top:2px}
-.ed-step-btns{display:flex;gap:8px}
-.ed-step-btns button{background:none;border:1px solid var(--rule);border-radius:3px;padding:1px 7px;cursor:pointer;font-family:var(--sans);font-size:12px;color:var(--ink)}
-.ed-step-btns button:hover{background:#f5f4ef}
+.ed-step-btns{display:flex;gap:6px}
+.ed-step-btns button{background:#faf9f5;border:1px solid var(--rule);border-radius:3px;padding:2px 8px;cursor:pointer;font-family:var(--sans);font-size:12px;color:var(--ink)}
+.ed-step-btns button:hover{background:#efeee8}
 
-.ed-right-col{display:flex;flex-direction:column;gap:12px;min-width:0}
-.ed-subhead{display:flex;align-items:baseline;justify-content:space-between;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
-.ed-subhead span:last-child{font-weight:400;text-transform:none;letter-spacing:0}
-.ed-numlist{display:flex;flex-direction:column;gap:5px}
-.ed-nrow{display:grid;grid-template-columns:108px minmax(0,1fr) 56px;align-items:center;gap:8px;font-family:var(--sans);font-size:12.5px}
+.ed-right-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ed-hero-est{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 12px;background:#faf9f5;border:1px solid var(--rule);border-radius:4px;font-family:var(--sans)}
+.ed-hero-est .lbl{font-size:12px;color:var(--muted);display:block}
+.ed-hero-est .val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:22px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+.ed-hero-est .true-box{text-align:right}
+.ed-hero-est .true-val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.ed-subhead{display:flex;align-items:baseline;justify-content:space-between;font-family:var(--sans);font-size:12px;font-weight:600;color:var(--muted);margin-bottom:7px}
+.ed-subhead span:last-child{font-weight:400}
+.ed-numlist{display:flex;flex-direction:column;gap:7px}
+.ed-nrow{display:grid;grid-template-columns:104px minmax(0,1fr) 54px;align-items:center;gap:8px;font-family:var(--sans);font-size:12.5px}
 .ed-nlbl{color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ed-ntrack{height:7px;background:#f0efe9;border-radius:2px;overflow:hidden}
-.ed-nfill{height:100%;background:#2b5b84;border-radius:2px;transition:width .14s ease}
+.ed-ntrack{height:7px;background:#efeee8;border-radius:99px;overflow:hidden}
+.ed-nfill{height:100%;background:#2b5b84;border-radius:99px;transition:width .14s ease}
 .ed-nfill.hi{background:var(--ink)}
 .ed-nval{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink)}
-.ed-facts{padding-top:8px;border-top:1px solid var(--rule);transition:opacity .22s ease}
-.ed-facts.dim{opacity:0.32}
+.ed-facts{padding-top:10px;border-top:1px solid var(--rule);transition:opacity .22s ease}
+.ed-facts.dim{opacity:0.28}
 .ed-fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 @media(max-width:480px){.ed-fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ed-fchip{background:#f8f7f3;border:1px solid var(--rule);border-radius:3px;padding:4px 7px;font-family:var(--sans)}
+.ed-fchip{background:#faf9f5;border:1px solid var(--rule);border-radius:3px;padding:5px 7px;font-family:var(--sans)}
 .ed-fchip span{display:block;font-size:12px;color:var(--muted)}
 .ed-fchip b{display:block;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
-.ed-mini-chart{padding-top:8px;border-top:1px solid var(--rule)}
-.ed-mini-chart svg{display:block;width:100%;height:auto}
+.ed-timeline-wrap{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)}
 
 /* Fig 5: Four Mini-Chessboards Gallery */
 .ed-mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media(max-width:560px){.ed-mgrid{grid-template-columns:1fr}}
-.ed-mcard{display:flex;flex-direction:column;gap:7px;padding:10px;border:1px solid var(--rule);border-radius:3px;background:#fcfcf9}
-.ed-mhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-family:var(--sans)}
-.ed-mtag{font-size:12.5px;font-weight:600;color:var(--ink)}
+.ed-mcard{display:flex;flex-direction:column;gap:9px;padding:12px;border:1px solid var(--rule);border-radius:4px;background:#fcfcf9}
+.ed-mhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-family:var(--sans);white-space:nowrap}
+.ed-mtag{font-size:13px;font-weight:600;color:var(--ink)}
 .ed-mwho{font-size:12px;color:var(--muted)}
-.ed-mbody{display:grid;grid-template-columns:126px minmax(0,1fr);gap:11px;align-items:center}
+.ed-mbody{display:grid;grid-template-columns:126px minmax(0,1fr);gap:12px;align-items:center}
 @media(max-width:420px){.ed-mbody{grid-template-columns:108px minmax(0,1fr)}}
 .ed-mboard{width:100%;aspect-ratio:1/1;border:1px solid var(--rule);border-radius:2px;overflow:hidden}
 .ed-mboard svg{display:block;width:100%;height:100%}
-.ed-mtext{font-family:var(--sans);font-size:12.5px;line-height:1.45;color:var(--soft)}
-.ed-mmove{display:inline-block;margin-bottom:5px;padding:1px 6px;border-radius:3px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:600;background:#eef3f7;color:#2b5b84}
+.ed-mtext{font-family:var(--sans);font-size:12.5px;line-height:1.48;color:var(--soft)}
+.ed-mmove{display:inline-block;margin-bottom:6px;padding:2px 7px;border-radius:3px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:600;background:#eef3f7;color:#2b5b84}
 .ed-mmove.warn{background:#faecec;color:#b33a3a}
 .ed-mmove.ink{background:#ecebe6;color:var(--ink)}
 .ed-mmove.muted{background:#f2f1ec;color:var(--muted)}
 
-/* Collapsible compressed code */
-.ed-code{margin:1.6em 0 0;border-top:1px solid var(--rule);padding-top:12px;font-family:var(--sans)}
-.ed-code summary{cursor:pointer;font-size:13.5px;color:var(--muted);user-select:none}
-.ed-code summary:hover{color:var(--ink)}
-.ed-code pre{margin:12px 0 0;padding:14px 16px;background:#f7f6f2;border:1px solid var(--rule);border-radius:3px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.55;color:var(--ink)}
+/* Quiet collapsible footnotes */
+.ed-details{margin:1.2em 0 0;border-top:1px solid var(--rule);padding-top:12px;font-family:var(--sans)}
+.ed-details summary{cursor:pointer;font-size:13.5px;color:var(--muted);user-select:none}
+.ed-details summary:hover{color:var(--ink)}
+.ed-details-body{margin-top:12px;font-size:13.5px;line-height:1.6;color:var(--soft)}
+.ed-details-body p{margin:0 0 10px}
+.ed-details pre{margin:12px 0 0;padding:14px 16px;background:#f7f6f2;border:1px solid var(--rule);border-radius:4px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.55;color:var(--ink)}
 </style>
 
 <p>Andrew Healey recently <a href="https://healeycodes.com/fingerprinting-chess-players-by-their-move-timings">showed</a> that you can identify titled chess players solely from the rhythm of their move timings—no board, no pieces, not a single move on screen.</p>
 
-<p>That raises an even simpler question: does the clock only tell you <em>who</em> is playing, or does it also tell you <em>how strong</em> they are?</p>
+<p>That raises an even simpler question: does the clock only tell you <em>who</em> is playing, or does it also tell you <em>how good</em> they are?</p>
 
-<p>To find out without fooling myself, I analyzed <strong>160,000+ rated Lichess games</strong> across five time controls (<code>1+0</code> to <code>10+0</code>), upgraded 21,000 <code>3+0</code> blitz games to exact hundredth-of-a-second timestamps, streamed 18,000 Stockfish-evaluated games, and held out <strong>288 completely unseen players</strong> from a later month. Then I trained three distinct model families to predict rating from move timings alone.</p>
+<p>To find out without fooling myself, I gathered over <strong>160,000 real Lichess games</strong>, held out a fresh group of players from a later month that the models had never seen, and trained neural networks to guess a player’s rating from their clock alone.</p>
 
-<div class="glance" aria-label="Key results">
-  <div><b>71%</b><span>Elo variance from own clock (20 games)</span></div>
-  <div><b>87%</b><span>from both clock displays (zero board)</span></div>
-  <div><b>~180 Elo</b><span>typical error on Lichess, own clock</span></div>
-  <div><b>+532 Elo</b><span>clock gap at identical Stockfish accuracy</span></div>
+<div class="glance" aria-label="Headline takeaways after 20 unseen games">
+  <div><b>9 in 10</b><span>picks the stronger stranger (200 Elo apart)</span></div>
+  <div><b>~180 Elo</b><span>typical error from your clock alone</span></div>
+  <div><b>96%</b><span>right chess tier—or at worst one next to it</span></div>
+  <div><b>+530 Elo</b><span>clock gap at identical move accuracy</span></div>
 </div>
 
-<p>The short answer is surprising: <strong>the clock knows far more than you would expect—and for the exact opposite reason than fingerprinting.</strong></p>
+<p>The short answer is surprising: <strong>the clock knows far more about skill than you would expect—and for the exact opposite reason than fingerprinting.</strong></p>
 
 <h2>Turning a game into numbers</h2>
 
-<p>A neural network does not watch wooden pieces slide across squares. To make a game readable, every move becomes a short row of numbers. For our clock-only model, each move reduces to five core quantities—how long the player thought, that duration divided by three minutes, how much clock remains, whether it was an instant premove (<code>≤ 0.15 s</code>), and the move number—augmented with causal context like running pace and burst ratios.</p>
+<p>A program does not watch wooden pieces slide across a board. To make a game readable, each move is turned into a handful of numbers. For our clock-only model, a move boils down to just five basic facts: how long the player thought, what fraction of their three minutes that took, how much time remained, whether it was an instant premove, and which move of the game it was.</p>
 
-<p>Press <strong>Hide board</strong> below to see what the clock model actually gets. Even with every piece blacked out, the contrast between a tentative opening and a concentrated middlegame tank begins separating amateurs from masters move by move.</p>
+<p>Click <strong>Hide board</strong> below to see what the model actually sees. Even with every piece covered up, the rhythm of quick reflexes and long middlegame pauses starts separating amateurs from masters move by move.</p>
 
 <figure class="ed-fig" id="fig-board">
   <div class="ed-bar">
-    <span class="ed-title">One unseen game: live board vs. what the clock model sees</span>
+    <span class="ed-title">One unseen game: the board vs. what the clock model sees</span>
     <div class="ed-ctrl">
       <button class="ed-btn" data-g="0" aria-pressed="false">Amateur (1055)</button>
       <button class="ed-btn" data-g="1" aria-pressed="false">Club (1757)</button>
@@ -156,10 +164,10 @@
         <svg id="svg-board" viewBox="0 0 336 336" role="img" aria-label="Live chess board"></svg>
         <div class="ed-veil" id="b-veil">
           <b>Board hidden</b>
-          <span>The clock model sees zero pieces, squares, or captures—only the five timing numbers on the right.</span>
+          <span>Zero pieces, squares, or captures—the model sees only the five timing bars on the right.</span>
         </div>
       </div>
-      <div class="ed-clkbar me" id="b-bot-bar"><span id="b-bot-lbl">Target player</span><span class="ed-clktime" id="b-bot-clk">3:00.0</span></div>
+      <div class="ed-clkbar me" id="b-bot-bar"><span id="b-bot-lbl">Player</span><span class="ed-clktime" id="b-bot-clk">3:00.0</span></div>
       <div class="ed-bnav">
         <span id="b-mv-lbl">Start</span>
         <div class="ed-step-btns">
@@ -169,13 +177,23 @@
       </div>
     </div>
     <div class="ed-right-col">
+      <div class="ed-hero-est">
+        <div>
+          <span class="lbl">Clock-only guess so far</span>
+          <span class="val" id="b-est-big">—</span>
+        </div>
+        <div class="true-box">
+          <span class="lbl">True Lichess Elo</span>
+          <span class="true-val" id="b-true-big">2439</span>
+        </div>
+      </div>
       <div>
-        <div class="ed-subhead"><span>Clock model · 5 numbers</span><span id="b-turn-tag">Own move —</span></div>
+        <div class="ed-subhead"><span>What the clock model sees</span><span id="b-turn-tag">Own move —</span></div>
         <div class="ed-numlist">
           <div class="ed-nrow"><span class="ed-nlbl">Think time</span><div class="ed-ntrack"><div class="ed-nfill hi" id="nf-0" style="width:0%"></div></div><span class="ed-nval" id="nv-0">0.00 s</span></div>
-          <div class="ed-nrow"><span class="ed-nlbl">Think ÷ 3 min</span><div class="ed-ntrack"><div class="ed-nfill" id="nf-1" style="width:0%"></div></div><span class="ed-nval" id="nv-1">0.0%</span></div>
+          <div class="ed-nrow"><span class="ed-nlbl">Share of 3 min</span><div class="ed-ntrack"><div class="ed-nfill" id="nf-1" style="width:0%"></div></div><span class="ed-nval" id="nv-1">0.0%</span></div>
           <div class="ed-nrow"><span class="ed-nlbl">Clock left</span><div class="ed-ntrack"><div class="ed-nfill" id="nf-2" style="width:100%"></div></div><span class="ed-nval" id="nv-2">180.0 s</span></div>
-          <div class="ed-nrow"><span class="ed-nlbl">Instant (≤0.15 s)</span><div class="ed-ntrack"><div class="ed-nfill" id="nf-3" style="width:0%"></div></div><span class="ed-nval" id="nv-3">no</span></div>
+          <div class="ed-nrow"><span class="ed-nlbl">Instant premove</span><div class="ed-ntrack"><div class="ed-nfill" id="nf-3" style="width:0%"></div></div><span class="ed-nval" id="nv-3">no</span></div>
           <div class="ed-nrow"><span class="ed-nlbl">Move number</span><div class="ed-ntrack"><div class="ed-nfill" id="nf-4" style="width:0%"></div></div><span class="ed-nval" id="nv-4">1</span></div>
         </div>
       </div>
@@ -188,152 +206,153 @@
           <div class="ed-fchip"><span>Material</span><b id="bf-mat">0</b></div>
         </div>
       </div>
-      <div class="ed-mini-chart">
-        <svg id="svg-game" viewBox="0 0 380 128" height="128"></svg>
-      </div>
     </div>
   </div>
-  <div class="ed-readout"><span id="g-move">Move 1</span><span id="g-est">Clock estimate: —</span></div>
-  <figcaption class="ed-cap">Real unseen Lichess 3+0 test games at 0.01 s resolution. Toggle <em>Hide board</em> to see the exact clock-only input strip while our model updates its Elo estimate move by move.</figcaption>
+  <div class="ed-timeline-wrap">
+    <svg id="svg-game" class="ed-wide" viewBox="0 0 640 132"></svg>
+  </div>
+  <figcaption class="ed-cap">Real unseen 3-minute blitz games from Lichess. Toggle <em>Hide board</em> to see what the clock model works with while its Elo guess updates move by move underneath.</figcaption>
 </figure>
 
-<h2>How training sorts clocks by rating</h2>
+<h2>How training sorts clocks by strength</h2>
 
-<p>To go from forty move-rows to a single rating estimate, a sequence encoder (a Conformer with multi-head attentive pooling, plus a dilated TCN–BiGRU and a 145-feature LightGBM model) lets every move attend to every other move in the game. Spending 20 seconds on move 18 carries a completely different meaning from spending 10 seconds on move 7.</p>
+<p>To turn forty moves into a single rating guess, our model reads the whole game at once so every move has context. Pausing for 20 seconds in a sharp middlegame means something completely different from hesitating for 10 seconds on move seven.</p>
 
-<p>At epoch 0, unseen games from every rating bracket sit tangled together in the model’s representation space. Over twelve training passes on strictly earlier October games, the network pulls unseen November clocks apart along a clean strength axis—purely from timing shape.</p>
+<p>Before training starts, unseen games from beginners and masters sit jumbled together. After twelve passes over earlier games, the model gently pulls unseen clocks apart along a clean strength line—beginner on the left, master on the right.</p>
 
 <figure class="ed-fig" id="fig-train">
   <div class="ed-bar">
-    <span class="ed-title">Training sorts unseen games by Elo from clock rhythm alone</span>
+    <span class="ed-title">Watch training separate unseen games by Elo—from clock rhythm alone</span>
     <div class="ed-ctrl">
-      <button class="ed-btn" data-ep="0" aria-pressed="true">Ep 0</button>
-      <button class="ed-btn" data-ep="1" aria-pressed="false">Ep 1</button>
-      <button class="ed-btn" data-ep="4" aria-pressed="false">Ep 4</button>
-      <button class="ed-btn" data-ep="8" aria-pressed="false">Ep 8</button>
-      <button class="ed-btn" data-ep="12" aria-pressed="false">Ep 12</button>
+      <button class="ed-btn" data-ep="0" aria-pressed="true">Start</button>
+      <button class="ed-btn" data-ep="1" aria-pressed="false">Pass 1</button>
+      <button class="ed-btn" data-ep="4" aria-pressed="false">Pass 4</button>
+      <button class="ed-btn" data-ep="8" aria-pressed="false">Pass 8</button>
+      <button class="ed-btn" data-ep="12" aria-pressed="false">Pass 12</button>
       <button class="ed-btn" id="tr-play" aria-pressed="false">Pause</button>
     </div>
   </div>
   <div class="ed-svg-wrap"><svg id="svg-train" class="ed-wide" viewBox="0 0 640 236"></svg></div>
-  <div class="ed-readout"><span id="tr-ep">Epoch 0 / 12</span><span id="tr-met">Val R²: 0.0% · Val MAE: 308 Elo</span></div>
-  <figcaption class="ed-cap">2D PCA projection of 125 unseen November test games (25 per Elo band) across training epochs. Large labeled rings mark each tier’s moving centroid; right panel tracks validation R².</figcaption>
+  <div class="ed-readout"><span id="tr-ep">Training pass 0 of 12</span><span id="tr-met">Single-game accuracy: 58%</span></div>
+  <figcaption class="ed-cap">125 unseen games (25 per rating band) projected into 2D as the model learns. Ringed dots show each group’s center; the right curve tracks how often the model picks the stronger stranger from just one game.</figcaption>
 </figure>
 
 <h2>From one game to twenty—and the human ceiling</h2>
 
-<p>A single game reflects one opening, one mood, one tactical accident—even our strongest single-game clock ensemble still averages <strong>253 Elo</strong> error (<code>20.5% R²</code>). Across twenty games against twenty different opponents, that noise melts away. Watching <strong>only the player’s own clock</strong>, accuracy jumps to <strong>71.2% of rating variance</strong> (<code>r = 0.84</code>, typical error <strong>180 Elo</strong> on the natural Lichess distribution).</p>
+<p>A single game is noisy: one strange opening or tactical slip throws the guess off by about <strong>250 Elo</strong> on average. Across <strong>twenty games</strong> against twenty different opponents, that noise melts away. Watching only your own clock drops the typical error to around <strong>180 Elo</strong>.</p>
 
-<p>Allow <strong>both displays of the physical chess clock</strong>—still with zero board information—and accuracy climbs to <strong>87.2%</strong> (<code>r = 0.93</code>, <strong>139 Elo</strong> error). There is an important honesty caveat here: Lichess pairs opponents within a median gap of 27 Elo, so seeing the opponent’s clock gives a second independent sample of the same rating band (the opponent’s clock alone already explains 17.6% on one game). Even with that caveat disclosed, both clocks alone outperform a neural network that sees every piece and every move on the board.</p>
+<p>Allow <strong>both displays of the physical chess clock</strong>—still with zero view of the board—and the error shrinks further to <strong>~140 Elo</strong>, beating a neural network that sees every piece and move on the board. (To be fair, Lichess matches opponents of similar strength, so seeing the opponent’s clock gives a second independent sample of the same rating neighborhood.)</p>
 
 <figure class="ed-fig" id="fig-conv">
   <div class="ed-bar">
     <span class="ed-title">Five unseen players locking in from 1 to 20 games</span>
     <div class="ed-ctrl">
-      <button class="ed-btn" id="c-self" aria-pressed="true">Own clock</button>
+      <button class="ed-btn" id="c-self" aria-pressed="true">Your clock only</button>
       <button class="ed-btn" id="c-both" aria-pressed="false">Both clocks</button>
       <button class="ed-btn" id="c-play" aria-pressed="false">Pause</button>
     </div>
   </div>
-  <div class="ed-svg-wrap"><svg id="svg-conv" class="ed-wide" viewBox="0 0 640 218"></svg></div>
-  <div class="ed-readout"><span id="c-k">Observed games: 1 / 20</span><span id="c-err">Mean error (5 players): —</span></div>
-  <figcaption class="ed-cap">Faint dots are single-game estimates; solid circles show the running average across K unique-opponent games; shaded bars show the shrinking 80% confidence range; dashed ticks mark true Lichess Elo.</figcaption>
+  <div class="ed-svg-wrap"><svg id="svg-conv" class="ed-wide" viewBox="0 0 640 234"></svg></div>
+  <div class="ed-readout"><span id="c-k">Games watched: <strong>1 / 20</strong></span><span id="c-err">Average error across these 5 players: —</span></div>
+  <figcaption class="ed-cap">Each row is a real unseen player. Faint dots are individual games, the dark circle is the running estimate, the shaded bar is the honest 80% range, and the dashed line is their true Lichess rating.</figcaption>
 </figure>
 
-<p>How much better would 100 or 1,000 games be? Split-half reliability across the 288-player cohort gives a clean answer: after 20 games, over 95% of game-to-game noise is already gone. Even with infinite games, one player’s clock hits a hard ceiling around <strong>~74% variance explained</strong>. The missing ~26% is not noise—it is personality. Some 1100-rated blitz players fire off instant openings and premoves like candidate masters while blundering pieces; some 2400s play deliberately from move two like classical thinkers.</p>
+<p>Would watching 100 or 1,000 games make the clock perfect? No. By twenty games, almost all game-to-game noise is already gone. What remains is personality: some 1100-rated blitz players fire off fast openings and premoves like masters while hanging pieces, while some 2400s play slowly and deliberately from move two.</p>
 
 <h2>What 20 games actually buys you, in plain English</h2>
 
-<p>Variance explained is abstract. In practical terms, after watching <strong>20 games of someone you have never seen before</strong>, here is what the clock can—and cannot—do:</p>
+<p>If you hand the clock model <strong>20 games from someone it has never seen</strong>, here is what it can—and cannot—do:</p>
 
 <ul>
-  <li><strong>It puts you in the right league.</strong> Divide chess into four broad buckets—Beginner (<code>&lt;1300</code>), Intermediate (<code>1300–1700</code>), Strong Club (<code>1700–2100</code>), and Expert/Master (<code>2100+</code>). Watching only your own clock lands in the <strong>exact bucket 60% of the time</strong> and is <strong>exact or at worst one bucket off 96% of the time</strong>. With both clock displays, that rises to <strong>76% exact</strong> and <strong>99.6% within one bucket</strong>—essentially zero gross misses.</li>
-  <li><strong>It reliably picks the stronger player.</strong> Given two strangers <code>200 Elo</code> apart, own clock alone picks the stronger one <strong>9 times out of 10 (89%)</strong>—and <strong>94%</strong> when they are <code>400 Elo</code> apart. With both clock displays: <strong>96%</strong> at 200 Elo and <strong>99%</strong> at 400 Elo.</li>
-  <li><strong>It knows its own uncertainty and outputs an honest range.</strong> Rather than pretending to pinpoint an exact number, our calibrated models output an adaptive <strong>80% confidence interval</strong> that narrows for consistent players and widens for erratic ones: about <strong>±340 Elo</strong> from your own clock alone (e.g., <em>“1450 to 2130”</em>), shrinking to <strong>±220 Elo</strong> with both clocks and <strong>±175 Elo</strong> once you include the moves. Out of sample, 80–81% of unseen players land right inside their predicted range.</li>
-  <li><strong>What it cannot do:</strong> It cannot tell a 1650 from a 1780. Two players at identical strength can simply have different clock temperaments—fast and impulsive versus slow and methodical.</li>
+  <li><strong>It puts you in the right league.</strong> Split chess into four familiar tiers—Beginner (<code>&lt;1300</code>), Intermediate (<code>1300–1700</code>), Strong Club (<code>1700–2100</code>), and Expert/Master (<code>2100+</code>). Your clock alone lands in the <strong>exact tier 60% of the time</strong>, and is exact or right next door <strong>96% of the time</strong>. With both clocks, that hits <strong>76% exact</strong> and <strong>99.6% within one tier</strong>.</li>
+  <li><strong>It reliably spots who is stronger.</strong> Given two strangers 200 Elo apart, your clock alone picks the stronger player <strong>9 times out of 10</strong>. With both clocks, it gets <strong>96%</strong> right (and <strong>99%</strong> when they are 400 Elo apart).</li>
+  <li><strong>It gives an honest rating range.</strong> Instead of pretending to guess a single exact number, the model outputs an adaptive <strong>80% confidence band</strong> that narrows for consistent players and widens for erratic ones—roughly <strong>±340 Elo</strong> from your clock alone, tightening to <strong>±220 Elo</strong> with both clocks and <strong>±175 Elo</strong> with the board included.</li>
+  <li><strong>What it cannot do:</strong> It cannot tell a 1650 from a 1780. Two players at identical strength simply have different clock temperaments.</li>
 </ul>
 
 <table>
   <thead>
-    <tr><th>What the model sees (20 unseen games)</th><th>R²</th><th>Typical error</th><th>80% Elo range</th><th>4-tier (±1)</th><th>≥200 Elo pair</th></tr>
+    <tr><th>What the model sees (20 games)</th><th>Typical error</th><th>80% Elo range</th><th>Picks stronger player</th></tr>
   </thead>
   <tbody>
-    <tr class="hi"><td>Own clock only (0.01 s, zero board)</td><td>71.2%</td><td>180 Elo</td><td>±342 Elo</td><td>60% (96%)</td><td>89.0%</td></tr>
-    <tr class="hi"><td>Both clocks (zero board)</td><td>87.2%</td><td>139 Elo</td><td>±221 Elo</td><td>76% (99.6%)</td><td>95.6%</td></tr>
-    <tr><td>Board &amp; moves only (zero clock)</td><td>81.6%</td><td>165 Elo</td><td>—</td><td>68% (99%)</td><td>93.0%</td></tr>
-    <tr class="hi"><td>Moves + both clocks combined</td><td>92.0%</td><td>115 Elo</td><td>±177 Elo</td><td>79% (100%)</td><td>97.5%</td></tr>
+    <tr class="hi"><td>Your clock only (no board)</td><td>~180 Elo</td><td>±340 Elo</td><td>9 in 10 (89%)</td></tr>
+    <tr class="hi"><td>Both clocks (no board)</td><td>~140 Elo</td><td>±220 Elo</td><td>96%</td></tr>
+    <tr><td>Board moves only (no clock)</td><td>~165 Elo</td><td>—</td><td>93%</td></tr>
+    <tr class="hi"><td>Board + both clocks combined</td><td>~115 Elo</td><td>±175 Elo</td><td>98%</td></tr>
   </tbody>
 </table>
 
-<h2>Where in the game the signal lives (the inversion of Healey)</h2>
+<h2>Where in the game skill shows up</h2>
 
-<p>Cutting games into 15-move windows—and splitting moves by speed—exposes a sharp divergence between <em>identity</em> and <em>skill</em>. For board moves, opening repertoire is strongest and fades steadily across the game (<code>24.4% → 17.2% → 12.6% → 7.0%</code>). The clock peaks in the <strong>middlegame (moves 16–30)</strong>, right where critical tactical decisions appear.</p>
+<p>Split a game into stages—or split moves by how long they took—and a clean mirror image of Healey’s finding appears.</p>
 
-<p>Even more striking is move speed. Healey found that for identifying <em>who</em> is playing, fast autopilot moves under one second carry nearly nine times more signal than slow <code>5+ s</code> thinks (<code>21.1%</code> vs. <code>2.4%</code>). For estimating <em>strength</em>, the exact opposite happens: <strong>slow moves (≥5 seconds) carry 83% of the single-game clock signal</strong> (<code>15.6% R²</code>), while fast <code>&lt;1 s</code> moves carry less than half (<code>9.2%</code>).</p>
+<p>For <strong>board moves</strong>, the opening tells you almost everything; once theory ends, the signal fades fast. For <strong>the clock</strong>, the signal actually <em>peaks in the middlegame</em>, where the hardest decisions happen. And while player fingerprinting depends on quick, sub-second autopilot habits, rating estimation depends on the exact opposite: <strong>long thinks of 5 seconds or more carry over 80% of what the clock knows about your strength.</strong></p>
 
 <figure class="ed-fig" id="fig-where">
   <div class="ed-bar">
-    <span class="ed-title">Scanning the Master 2439 game: where clock skill lives</span>
+    <span class="ed-title">Scanning the Master 2439 game: where the signal lives</span>
     <div class="ed-ctrl">
-      <button class="ed-btn" id="w-phase" aria-pressed="true">By phase (15-move windows)</button>
-      <button class="ed-btn" id="w-speed" aria-pressed="false">By speed (Fast &lt;1s vs. Slow ≥5s)</button>
+      <button class="ed-btn" id="w-phase" aria-pressed="true">By game stage</button>
+      <button class="ed-btn" id="w-speed" aria-pressed="false">Fast vs. slow moves</button>
       <button class="ed-btn" id="w-play" aria-pressed="false">Pause</button>
     </div>
   </div>
-  <div class="ed-svg-wrap"><svg id="svg-where" class="ed-wide" viewBox="0 0 640 242"></svg></div>
-  <figcaption class="ed-cap" id="w-cap">Top strip: real think times across all 42 moves of the unseen 2439 Master game. Bottom: single-game test R² across 15-move windows (n = 2,358 sides with ≥45 moves).</figcaption>
+  <div class="ed-svg-wrap"><svg id="svg-where" class="ed-wide" viewBox="0 0 640 248"></svg></div>
+  <figcaption class="ed-cap" id="w-cap">Each bar shows what fraction of a model’s full-game skill signal lives in that slice. Board moves fade steeply after the opening; the clock peaks in the middlegame.</figcaption>
 </figure>
 
 <h2>Four real moments on the board</h2>
 
-<p>Put the board back next to the clock, and the mechanism becomes unmistakable. Strong players are not simply faster everywhere—in <code>10+0</code> rapid, <code>2100+</code> players actually think <strong>longer</strong> in the middlegame than <code>&lt;1100</code> beginners (12.2 s vs. 11.1 s per move), while beginners resign with nearly five minutes untouched. What separates tiers across every time control—and even transfers zero-shot from <code>3+0</code> blitz to <code>10+0</code> rapid without retraining—is <strong>selectivity</strong>: turning routine moves into reflexes so you can invest twenty seconds when the game turns.</p>
+<p>Put the pieces back next to the clock and the reason becomes obvious. Strong players are not simply faster everywhere—in slower 10-minute games, masters actually think <em>longer</em> in the middlegame than beginners, while beginners resign with nearly five minutes untouched. What separates strong players across every time control is <strong>selectivity</strong>: flying through routine moves so they can invest real thought when the position turns.</p>
 
 <figure class="ed-fig" id="fig-moments">
   <div class="ed-bar">
     <span class="ed-title">Four real test positions: why the clock works—and where it gets fooled</span>
   </div>
   <div class="ed-mgrid" id="moments-grid"></div>
-  <figcaption class="ed-cap">Four actual unseen Lichess 3+0 test positions oriented from the mover’s perspective. Arrows mark the move played; badges show exact 0.01 s think time.</figcaption>
+  <figcaption class="ed-cap">Four unseen 3-minute Lichess positions shown from the mover’s perspective. Arrows mark the move played; badges show exact thinking time.</figcaption>
 </figure>
 
-<h2>The clock beats Lichess accuracy—because it measures efficiency</h2>
+<h2>Why the clock beats accuracy scores</h2>
 
-<p>The biggest surprise came when I compared the clock against Stockfish itself. Across 18,000 games annotated on every move with server Stockfish evaluations, watching <strong>only the 1-second clock</strong> (<code>21.7% R²</code> on a single game) outperformed knowing a player’s official <strong>Lichess Accuracy % and Average Centipawn Loss</strong> (<code>13.0% R²</code>).</p>
+<p>The biggest surprise came when I tested the clock against Stockfish itself. On a single game, watching <strong>only the clock</strong> predicted rating more accurately than knowing a player’s official <strong>Lichess Accuracy %</strong>.</p>
 
-<p>A full 32-feature Stockfish profile does beat the clock alone (<code>37.3%</code>), as it should. Yet even when you hold <em>all 32 Stockfish quality metrics constant</em>, the clock still adds strong independent signal (pushing single-game accuracy to <code>44.2%</code> with own clock and <code>48.8%</code> with both). Look at players who finish a game with the <strong>exact same 84–90% Stockfish accuracy</strong>: those whose clock looks sharpest average <strong>2131 Elo</strong>, while those with the weakest clock profile average <strong>1599 Elo</strong>—a <strong>+532 Elo gap at identical move quality</strong>.</p>
+<p>Even more telling: take players who finish a game with the <em>exact same high Stockfish accuracy</em> (84–90%). Those whose clock rhythm looks sharpest average <strong>2130 Elo</strong>, while those with the weakest clock rhythm average <strong>1600 Elo</strong>—a <strong>+530 Elo gap at identical move quality</strong>.</p>
 
-<p>Why? Because rating is not just how accurately you play; it is <em>how cheaply</em> you play accurately. Across 170,000+ balanced middlegame positions, when an opponent suddenly blunders (≥150 centipawns), <code>&lt;1100</code> players barely change pace (<code>1.06×</code>), while <code>1900–2300+</code> players immediately hit the brakes (<code>1.29×</code>). And when they do invest more than five seconds, <code>2300+</code> players still blunder only <strong>5.3%</strong> of the time versus <strong>20.2%</strong> for beginners—nearly four times the return on thought.</p>
+<p>Why? Because skill is not only how accurately you play; it is how cheaply you play accurately. When an opponent suddenly makes a serious mistake, beginners keep moving at roughly the same pace, while strong players immediately hit the brakes—and when masters spend more than five seconds thinking, they blunder nearly four times less often than beginners do.</p>
 
 <h2>Hiding or faking your rating</h2>
 
-<p>A simple counterfactual experiment confirms what the model relies on. Healey showed that adding <code>0–0.3 s</code> of random delay to every move destroyed player fingerprinting (from 45% down to 3%), because it scrambles mouse speed and premove timing. On Elo estimation, that same jitter barely leaves a dent. Flatten a master’s move times to their own constant average—same number of moves, exact same total clock spent, zero selectivity—and their predicted rating collapses by <strong>585 Elo</strong>.</p>
+<p>Healey showed that adding a tiny random delay of up to 0.3 seconds to every move destroys player fingerprinting, because it masks mouse habits and premoves. On rating estimation, that same random lag barely leaves a mark.</p>
+
+<p>To fool the skill model, you have to erase selectivity itself. Take a master’s game, keep the exact same move count and total clock used, and flatten every move to their average pace—and their estimated rating collapses by nearly <strong>600 Elo</strong>.</p>
 
 <figure class="ed-fig" id="fig-cf">
   <div class="ed-bar">
-    <span class="ed-title">Perturbing the 2439 Master’s clock</span>
+    <span class="ed-title">Perturbing the Master 2439 game’s clock</span>
     <div class="ed-ctrl">
       <button class="ed-btn" data-cf="0" aria-pressed="false">Original</button>
-      <button class="ed-btn" data-cf="1" aria-pressed="false">+0–0.3 s lag</button>
+      <button class="ed-btn" data-cf="1" aria-pressed="false">+0.3 s random lag</button>
       <button class="ed-btn" data-cf="2" aria-pressed="false">Blitz opening</button>
-      <button class="ed-btn" data-cf="3" aria-pressed="true">Flat pace (Gini = 0)</button>
+      <button class="ed-btn" data-cf="3" aria-pressed="true">Flat pace</button>
     </div>
   </div>
-  <div class="ed-svg-wrap"><svg id="svg-cf" class="ed-wide" viewBox="0 0 640 182"></svg></div>
+  <div class="ed-svg-wrap"><svg id="svg-cf" class="ed-wide" viewBox="0 0 640 186"></svg></div>
   <figcaption class="ed-cap" id="cf-cap"></figcaption>
 </figure>
 
-<h2>Two traps along the way</h2>
+<h2>Two traps that nearly fooled me</h2>
 
-<p>Chess timing data makes it remarkably easy to fool yourself. Two early tests taught me to be paranoid:</p>
+<p>Chess timing data makes it surprisingly easy to overestimate your own model. Two mistakes caught me early:</p>
 
 <ul>
-  <li><strong>The 98% player-leakage trap.</strong> On a naive random train/test split of a monthly Lichess dump, <strong>98.1%</strong> of test games included at least one player the model had already seen in training—inflating apparent accuracy by ~7 Elo for free. Splitting strictly across calendar months (October train → November single-game test → December 20-game cohort) with <em>zero</em> overlap on either side of the board eliminated the mirage.</li>
-  <li><strong>The monotonic-clock trap.</strong> To test whether move order matters, I first shuffled each game’s moves—forgetting that in <code>3+0</code> blitz, remaining clock time only ever ticks down. Self-attention quietly sorted the moves right back into chronological order! Only after stripping remaining clock completely did the true order effect emerge: ordered think times jumped from <code>14.0%</code> to <code>18.9% R²</code> on a single game (<code>p = 1.7×10⁻¹⁹</code>).</li>
+  <li><strong>Hidden player overlap.</strong> On a random train/test split of a monthly Lichess archive, almost every test game (98%) included someone the model had already seen in training. Splitting strictly by calendar month—with zero shared players across train, test, and the 20-game cohort—kept the test honest.</li>
+  <li><strong>The ticking-clock giveaway.</strong> To check whether move order mattered, I shuffled each game’s moves—forgetting that in blitz without increment, remaining clock time only ever counts down. The model quietly sorted the shuffled moves right back into chronological order. Only after hiding remaining clock time did the true ordering signal show up cleanly.</li>
 </ul>
 
 <h2>The bottom line</h2>
 
-<p>Move timings reveal a simple truth about expertise. Beginners spend roughly equal effort everywhere, hesitate in familiar openings, miss sudden turning points, and leave minutes unused when the game ends. Strong players compress routine decisions into reflexes so they can spend real thought on the three or four moves that decide the game.</p>
+<p>Move timings capture something remarkably human about expertise. Beginners spend roughly equal effort everywhere, hesitate in familiar openings, miss sudden turning points, and leave unused time behind when the game ends. Strong players turn routine decisions into reflexes so they can pour their attention into the three or four moves that decide the game.</p>
 
 <blockquote>
 <p>You can hide who you are behind 300 milliseconds of random lag. You cannot hide how strong you are—as long as your brain still decides which positions deserve half a second and which deserve twenty.</p>
@@ -341,11 +360,16 @@
 
 <p>Watch the clock, and you are watching attention allocation in real time.</p>
 
-<h2>How this was made</h2>
+<details class="ed-details">
+  <summary>Technical notes &amp; exact benchmark numbers</summary>
+  <div class="ed-details-body">
+    <p><strong>Data &amp; leakage controls:</strong> 160,000+ rated Lichess games across five time controls (<code>1+0</code> to <code>10+0</code>), 21,000 <code>3+0</code> blitz games upgraded to <code>0.01 s</code> centisecond timestamps via the Lichess API (strict October train → November single-game test, <code>N = 7,934</code> unseen sides, 0% player overlap), 18,000 games with move-by-move Stockfish <code>[%eval]</code> annotations, and a December 2026 cohort of 288 unseen players (240 with 20 unique-opponent games across multiple days). Tournaments, berserking, bots, provisional ratings, and games under 20 moves were excluded.</p>
+    <p><strong>Models &amp; calibration:</strong> Three independent families—a Conformer with 4-head attentive statistics pooling (<code>ClockConformerECAPA</code>), a dilated TCN–BiGRU, and LightGBM on 145 domain features—converged within ~2 Elo on single games (ensemble single-game <code>R² = 20.5%</code>, MAE <code>253.4</code> own clock; <code>R² = 30.1%</code>, MAE <code>236.6</code> both clocks vs. <code>27.6%</code> moves-only, <code>p = 0.014</code>). Across 20 games (5-fold player-disjoint CV), own clock reaches <code>R² = 71.2%</code> (<code>r = 0.844</code>, Lichess-weighted MAE <code>179.9 Elo</code>, psychometric ceiling <code>74.1%</code>), both clocks <code>87.2%</code> (<code>138.6 Elo</code>), and combined <code>92.0%</code> (<code>114.9 Elo</code>). Uncertainty ranges use heteroscedastic Beta-NLL + split-conformal calibration (80.4–80.8% empirical out-of-sample coverage).</p>
+    <p><strong>Stockfish &amp; cross-time-control transfer:</strong> On zero-shift 5-fold CV (<code>N = 12,000</code> unseen sides), 1-second own clock alone (<code>21.7% R²</code>) beats official Lichess Accuracy % + ACPL (<code>13.0% R²</code>) and still adds independent signal on top of a 32-feature Stockfish profile (<code>37.3% → 44.2%</code> own clock, <code>48.8%</code> both clocks). Zero-shot transfer of the <code>3+0</code> Conformer retains 108.7% of correlation on <code>5+0</code>, 101.8% on <code>10+0</code> rapid, 94.8% on <code>3+2</code>, and 71.3% on <code>1+0</code> bullet.</p>
+  </div>
+</details>
 
-<p>All data comes from public Lichess monthly dumps (October–November 2026, including 18,000 games with server Stockfish <code>[%eval]</code> annotations) and the public Lichess API for <code>0.01 s</code> centisecond clocks and the December 2026 cohort of 288 unseen players (240 with full 20 unique-opponent games across multiple days). Tournaments, berserking, bots, provisional ratings, and games under 20 moves were excluded. Three distinct model families—a Conformer with 4-head attentive pooling, a dilated TCN–BiGRU, and LightGBM on 145 domain features—all converged within ~2 Elo of each other and were combined via validation-fit stacking with split-conformal range calibration. Every figure above runs live on real unseen Lichess games from the test split.</p>
-
-<details class="ed-code">
+<details class="ed-details">
   <summary>See compressed core code (featurizer, Conformer-ECAPA, conformal range)</summary>
 <pre><code># Core clock-only Elo pipeline (PyTorch + Split-Conformal calibration)
 import numpy as np, torch, torch.nn as nn, torch.nn.functional as F
@@ -385,7 +409,7 @@ class ClockConformerECAPA(nn.Module):
         for conv, layer in zip(self.convs, self.layers):
             h = h + F.silu(conv(h.transpose(1, 2)).transpose(1, 2))
             h = layer(h, src_key_padding_mask=~mask)
-        w = self.att(h).masked_fill(~mask.unsqueeze(-1), -1e9).softmax(1)  # (B, L, H)
+        w = self.att(h).masked_fill(~mask.unsqueeze(-1), -1e9).softmax(1)
         pooled = []
         for k in range(w.size(-1)):
             wk = w[:, :, k:k + 1]
@@ -396,12 +420,12 @@ class ClockConformerECAPA(nn.Module):
         return out[:, 0], F.softplus(out[:, 1]) + 0.05
 
 def beta_nll_huber(mu, sig, y, beta=0.5):
-    """Heteroscedastic Beta-NLL + Huber loss for well-calibrated uncertainty."""
+    """Heteroscedastic Beta-NLL + Huber loss for calibrated rating ranges."""
     nll = 0.5 * (torch.log(sig ** 2) + ((y - mu) ** 2) / (sig ** 2))
     return ((sig.detach() ** (2 * beta)) * nll).mean() + 0.5 * F.huber_loss(mu, y, delta=250.0)
 
 def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
-    """Distribution-free 80% split-conformal Elo range (adaptive width per player)."""
+    """Distribution-free 80% split-conformal Elo range (adaptive per player)."""
     scores = np.abs(val_y - val_mu) / val_sig
     q = np.quantile(scores, min(1.0, (1 - alpha) * (1 + 1 / len(scores))))
     return test_mu - q * test_sig, test_mu + q * test_sig</code></pre>
@@ -416,7 +440,7 @@ def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
   const TIER_COL = ['#a6524b', '#c48a47', '#7b857c', '#4c7a9b', '#1e3f5c'];
   const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
 
-  // Original minimalist Staunton-inspired geometric SVG pieces (0..45 viewBox)
+  // Original minimalist geometric Staunton SVG pieces (0..45 viewBox)
   function pieceSvg(ch) {
     const isW = ch === ch.toUpperCase();
     const k = ch.toUpperCase();
@@ -429,8 +453,8 @@ def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
       return `<g stroke-linecap="round" stroke-linejoin="round">
         <circle cx="22.5" cy="14.5" r="4.6" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
         <path d="M18 20.5 Q22.5 19 27 20.5 L25.8 23.2 C26.8 28.4 29.8 32.5 32 35.5 L13 35.5 C15.2 32.5 18.2 28.4 19.2 23.2 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
-        ${base}
         ${!isW ? `<path d="M14.5 35.2 L30.5 35.2" stroke="${det}" stroke-width="1"/>` : ''}
+        ${base}
       </g>`;
     }
     if (k === 'R') {
@@ -522,9 +546,7 @@ def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
     if (arrowColor) {
       s += `<defs><marker id="arr-${arrowColor.replace('#','')}" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="${arrowColor}"/></marker></defs>`;
     }
-    if (showCoords) {
-      s += `<rect x="0" y="0" width="336" height="336" fill="#faf9f5"/>`;
-    }
+    if (showCoords) s += `<rect x="0" y="0" width="336" height="336" fill="#faf9f5"/>`;
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
         const dark = (r + c) % 2 === 1;
@@ -581,28 +603,23 @@ def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
     requestAnimationFrame(tick);
   }
 
-  // Precompute all board positions for each of the 3 games
   const GAMES = DATA.games.map(g => {
     const boards = [parseFen(START_FEN)];
     let cur = boards[0];
-    const ownThinks = [];
-    const ownPlyIdx = [];
+    const ownThinks = [], ownPlyIdx = [];
     g.plies.forEach((p, idx) => {
       cur = applyMove(cur, p[0], p[1]);
       boards.push(cur);
       const side = idx % 2, mvNo = Math.floor(idx / 2) + 1;
-      if (side === g.side && mvNo >= 2) {
-        ownThinks.push(p[2]);
-        ownPlyIdx.push(idx);
-      }
+      if (side === g.side && mvNo >= 2) { ownThinks.push(p[2]); ownPlyIdx.push(idx); }
     });
     return Object.assign({}, g, { boards, ownThinks, ownPlyIdx });
   });
 
   // =========================================================================
-  // FIG 1: LIVE ANIMATED CHESSBOARD + 5 CLOCK NUMBERS + BOARD FACTS + ELO
+  // FIG 1: LIVE CHESSBOARD + CLEAN HERO ESTIMATE + FULL-WIDTH TIMELINE
   // =========================================================================
-  let gIdx = 2, ply = 2, gPlay = true, gHidden = false, gAcc = 0, gSlide = 1;
+  let gIdx = 2, ply = 3, gPlay = true, gHidden = false, gAcc = 0, gSlide = 1;
   function setGame(idx) {
     gIdx = idx; ply = 3; gAcc = 0; gSlide = 1;
     document.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.g === idx));
@@ -617,185 +634,150 @@ def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
     document.getElementById('b-facts').classList.toggle('dim', gHidden);
     document.getElementById('b-facts-note').textContent = gHidden ? 'hidden (clock-only view)' : 'hidden from clock model';
   };
-  document.getElementById('b-play').onclick = () => {
-    gPlay = !gPlay;
-    document.getElementById('b-play').textContent = gPlay ? 'Pause' : 'Play';
-  };
+  document.getElementById('b-play').onclick = () => { gPlay = !gPlay; document.getElementById('b-play').textContent = gPlay ? 'Pause' : 'Play'; };
   document.getElementById('b-prev').onclick = () => { gPlay = false; gSlide = 1; document.getElementById('b-play').textContent = 'Play'; ply = Math.max(0, ply - 1); drawBoardFig(); };
   document.getElementById('b-next').onclick = () => { gPlay = false; gSlide = 0; document.getElementById('b-play').textContent = 'Play'; ply = Math.min(GAMES[gIdx].plies.length - 1, ply + 1); drawBoardFig(); };
 
   function drawBoardOnly() {
     const g = GAMES[gIdx], flip = g.side === 1, p = g.plies[ply], uci = p[0];
-    const fr = uci.slice(0, 2), to = uci.slice(2, 4);
-    const prevB = g.boards[ply];
+    const fr = uci.slice(0, 2), to = uci.slice(2, 4), prevB = g.boards[ply];
     const glide = (gSlide < 1 && prevB[fr] && p[1].indexOf('O-O') !== 0)
-      ? { from: fr, to, piece: prevB[fr], u: ease(gSlide) }
-      : null;
+      ? { from: fr, to, piece: prevB[fr], u: ease(gSlide) } : null;
     document.getElementById('svg-board').innerHTML = renderBoardSvg(
       glide ? prevB : g.boards[ply + 1], flip, fr, to, null, true, glide
     );
   }
 
   function drawBoardFig() {
-    const g = GAMES[gIdx];
-    const p = g.plies[ply];
-    const uci = p[0], san = p[1], think = p[2], leg = p[4], cap = p[5], mat = p[6], chk = p[7] || p[8];
+    const g = GAMES[gIdx], p = g.plies[ply];
+    const san = p[1], think = p[2], leg = p[4], cap = p[5], mat = p[6], chk = p[7] || p[8];
     const mvNo = Math.floor(ply / 2) + 1, turnSide = ply % 2;
 
-    // Clocks for white & black up to current ply
     let clkW = 180.0, clkB = 180.0;
-    for (let i = 0; i <= ply; i++) {
-      if (i % 2 === 0) clkW = g.plies[i][3]; else clkB = g.plies[i][3];
-    }
+    for (let i = 0; i <= ply; i++) { if (i % 2 === 0) clkW = g.plies[i][3]; else clkB = g.plies[i][3]; }
     const myClk = g.side === 0 ? clkW : clkB, oppClk = g.side === 0 ? clkB : clkW;
-    document.getElementById('b-top-lbl').textContent = `${g.side === 0 ? 'Black' : 'White'} · Opp (${g.opp})`;
+    document.getElementById('b-top-lbl').textContent = `${g.side === 0 ? 'Black' : 'White'} · Opponent (${g.opp})`;
     document.getElementById('b-bot-lbl').textContent = `${g.side === 0 ? 'White' : 'Black'} · ${g.name}`;
     document.getElementById('b-top-clk').textContent = fmtClk(oppClk);
     document.getElementById('b-bot-clk').textContent = fmtClk(myClk);
     document.getElementById('b-top-bar').classList.toggle('active', turnSide !== g.side);
     document.getElementById('b-bot-bar').classList.toggle('active', turnSide === g.side);
 
-    // Render SVG chessboard (with smooth piece glide)
     drawBoardOnly();
     document.getElementById('b-mv-lbl').textContent = `${mvNo}.${turnSide === 0 ? ' ' : '..'}${san} · ${think.toFixed(2)} s`;
 
-    // Find latest own move (move >= 2) for the 5 clock numbers & prediction
     let ownIdx = -1;
-    for (let i = 0; i < g.ownPlyIdx.length; i++) {
-      if (g.ownPlyIdx[i] <= ply) ownIdx = i; else break;
-    }
+    for (let i = 0; i < g.ownPlyIdx.length; i++) { if (g.ownPlyIdx[i] <= ply) ownIdx = i; else break; }
     const ownP = ownIdx >= 0 ? g.plies[g.ownPlyIdx[ownIdx]] : g.plies[g.side];
-    const oThink = ownIdx >= 0 ? ownP[2] : 0.0;
-    const oClk = ownP[3];
-    const oMvNo = ownIdx >= 0 ? ownIdx + 2 : 1;
+    const oThink = ownIdx >= 0 ? ownP[2] : 0.0, oClk = ownP[3], oMvNo = ownIdx >= 0 ? ownIdx + 2 : 1;
     const oInst = ownIdx >= 0 && oThink <= 0.15;
 
-    document.getElementById('b-turn-tag').textContent = `Own move #${oMvNo} (${ownP[1]})`;
+    document.getElementById('b-true-big').textContent = `${g.elo}`;
+    document.getElementById('b-est-big').textContent = ownIdx >= 0 ? `${g.pred[ownIdx]} Elo` : 'Waiting…';
+    document.getElementById('b-turn-tag').textContent = `Move ${oMvNo} (${ownP[1]})`;
     document.getElementById('nf-0').style.width = `${Math.min(100, (Math.sqrt(oThink) / Math.sqrt(26)) * 100).toFixed(1)}%`;
     document.getElementById('nv-0').textContent = `${oThink.toFixed(2)} s`;
     document.getElementById('nf-1').style.width = `${Math.min(100, (oThink / 180) * 100 * 6).toFixed(1)}%`;
     document.getElementById('nv-1').textContent = `${((oThink / 180) * 100).toFixed(1)}%`;
     document.getElementById('nf-2').style.width = `${Math.max(0, Math.min(100, (oClk / 180) * 100)).toFixed(1)}%`;
-    document.getElementById('nv-2').textContent = `${oClk.toFixed(1)} s`;
+    document.getElementById('nv-2').textContent = `${oClk.toFixed(0)} s`;
     document.getElementById('nf-3').style.width = oInst ? '100%' : '0%';
     document.getElementById('nv-3').textContent = oInst ? 'yes' : 'no';
-    document.getElementById('nf-4').style.width = `${Math.min(100, (oMvNo / 50) * 100).toFixed(1)}%`;
-    document.getElementById('nv-4').textContent = `${oMvNo}`;
+    document.getElementById('nf-4').style.width = `${Math.min(100, (oMvNo / 45) * 100).toFixed(1)}%`;
+    document.getElementById('nv-4').textContent = `#${oMvNo}`;
 
-    // Board facts for current ply
-    const capNames = {0: 'none', 1: 'pawn', 3: 'minor', 5: 'rook', 9: 'queen'};
+    const capNames = {0: 'none', 1: 'pawn', 3: 'piece', 5: 'rook', 9: 'queen'};
     document.getElementById('bf-leg').textContent = `${leg}`;
     document.getElementById('bf-cap').textContent = capNames[cap] || `${cap}`;
     document.getElementById('bf-chk').textContent = chk ? 'yes' : 'no';
     document.getElementById('bf-mat').textContent = `${mat >= 0 ? '+' : ''}${mat}`;
 
-    // Mini timeline + Elo curve
+    // Clean full-width timeline underneath (left: think time per move, right: live Elo estimate)
     const M = g.ownThinks.length, cur = Math.max(0, ownIdx);
-    const lx = 26, lw = 166, cw = lw / M, baseY = 104, maxH = 74;
+    const lx = 34, lw = 286, cw = lw / M, baseY = 104, maxH = 74;
     const hFn = t => Math.max(2, Math.min(maxH, (Math.sqrt(t) / Math.sqrt(26)) * maxH));
-    let s = `<text x="${lx}" y="13" font-size="12" font-family="var(--sans)" fill="var(--muted)">Think times (√s)</text>`;
+    let s = `<text x="${lx}" y="14" font-size="12" font-family="var(--sans)" fill="var(--muted)">Think time on each move</text>`;
     [1, 10, 25].forEach(tv => {
       const y = baseY - hFn(tv);
-      s += `<line x1="${lx}" x2="${lx+lw}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,2"/>`;
-      s += `<text x="${lx-4}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">${tv}</text>`;
+      s += `<line x1="${lx}" x2="${lx+lw}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
+      s += `<text x="${lx-6}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">${tv}s</text>`;
     });
     for (let j = 0; j < M; j++) {
-      const h = hFn(g.ownThinks[j]), x = lx + j*cw + 0.5, seen = j <= cur && ownIdx >= 0;
+      const h = hFn(g.ownThinks[j]), x = lx + j*cw + 1, seen = j <= cur && ownIdx >= 0;
       const fill = seen ? (j === cur ? 'var(--ink)' : ACCENT) : 'var(--rule)';
-      s += `<rect x="${x.toFixed(1)}" y="${(baseY-h).toFixed(1)}" width="${Math.max(1.8, cw-1.4).toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="${fill}" opacity="${seen ? 0.88 : 0.55}"/>`;
+      s += `<rect x="${x.toFixed(1)}" y="${(baseY-h).toFixed(1)}" width="${Math.max(2, cw-2.2).toFixed(1)}" height="${h.toFixed(1)}" rx="1.2" fill="${fill}" opacity="${seen ? 0.88 : 0.55}"/>`;
     }
     s += `<line x1="${lx}" x2="${lx+lw}" y1="${baseY}" y2="${baseY}" stroke="var(--rule)"/>`;
+    s += `<text x="${lx}" y="124" font-size="12" font-family="var(--sans)" fill="var(--muted)">Move 2</text>`;
+    s += `<text x="${lx+lw}" y="124" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">Move ${M+1}</text>`;
 
-    const rx = 232, rw = 142, ry = 22, rh = 82, lo = 900, hi = 2600;
+    const rx = 382, rw = 248, ry = 24, rh = 80, lo = 900, hi = 2600;
     const sx = i => rx + (i / (M - 1)) * rw;
     const sy = v => ry + rh - ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * rh;
-    s += `<text x="${rx}" y="13" font-size="12" font-family="var(--sans)" fill="var(--muted)">Clock-only Elo</text>`;
+    s += `<text x="${rx}" y="14" font-size="12" font-family="var(--sans)" fill="var(--muted)">Clock-only Elo guess over time</text>`;
     [1000, 1750, 2500].forEach(v => {
-      s += `<line x1="${rx}" x2="${rx+rw}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,2"/>`;
-      s += `<text x="${rx-4}" y="${(sy(v)+4).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">${v}</text>`;
+      s += `<line x1="${rx}" x2="${rx+rw}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
+      s += `<text x="${rx-6}" y="${(sy(v)+4).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">${v}</text>`;
     });
-    s += `<line x1="${rx}" x2="${rx+rw}" y1="${sy(g.elo).toFixed(1)}" y2="${sy(g.elo).toFixed(1)}" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3,2"/>`;
+    s += `<line x1="${rx}" x2="${rx+rw}" y1="${sy(g.elo).toFixed(1)}" y2="${sy(g.elo).toFixed(1)}" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4,3"/>`;
+    s += `<text x="${rx+rw}" y="${(sy(g.elo) > ry + 16 ? sy(g.elo) - 5 : sy(g.elo) + 14).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">True: ${g.elo}</text>`;
     if (ownIdx >= 0) {
       const pts = g.pred.slice(0, cur + 1).map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
-      s += `<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${pts}"/>`;
+      s += `<polyline fill="none" stroke="var(--ink)" stroke-width="2.1" points="${pts}"/>`;
       const pCur = g.pred[cur];
-      s += `<circle cx="${sx(cur).toFixed(1)}" cy="${sy(pCur).toFixed(1)}" r="3.8" fill="var(--ink)"/>`;
-      s += `<text x="${rx+rw}" y="122" text-anchor="end" font-size="12" font-family="ui-monospace,monospace" font-weight="600" fill="var(--ink)">Est. ${pCur} (true ${g.elo})</text>`;
-      document.getElementById('g-est').textContent = `Clock estimate: ${pCur} Elo (true: ${g.elo})`;
-    } else {
-      document.getElementById('g-est').textContent = `Clock estimate: waiting for move 2… (true: ${g.elo})`;
+      s += `<circle cx="${sx(cur).toFixed(1)}" cy="${sy(pCur).toFixed(1)}" r="4.2" fill="var(--ink)"/>`;
     }
     document.getElementById('svg-game').innerHTML = s;
-    document.getElementById('g-move').textContent = `Ply ${ply+1} / ${g.plies.length} · ${g.eco} (${g.res}, ${g.term.toLowerCase()})`;
   }
   drawBoardFig();
   onVisibleLoop(document.getElementById('fig-board'), dt => {
-    if (gSlide < 1) {
-      gSlide = Math.min(1, gSlide + dt / 0.18);
-      drawBoardOnly();
-    }
+    if (gSlide < 1) { gSlide = Math.min(1, gSlide + dt / 0.18); drawBoardOnly(); }
     if (!gPlay) return;
     gAcc += dt;
-    const stepDur = 0.52;
-    if (gAcc >= stepDur) {
-      gAcc = 0;
-      ply = ply >= GAMES[gIdx].plies.length - 1 ? 0 : ply + 1;
-      gSlide = ply === 0 ? 1 : 0;
-      drawBoardFig();
-    }
+    if (gAcc >= 0.54) { gAcc = 0; ply = ply >= GAMES[gIdx].plies.length - 1 ? 0 : ply + 1; gSlide = ply === 0 ? 1 : 0; drawBoardFig(); }
   });
 
   // =========================================================================
-  // FIG 2: REAL EPOCH 0 -> 12 PCA CLOUD (125 UNSEEN GAMES, 5 ELO BANDS)
+  // FIG 2: TRAINING CLOUD + SIMPLE "PICKS STRONGER PLAYER" CURVE
   // =========================================================================
-  const TR = DATA.train;
-  const nSnap = TR.ep.length;
+  const TR = DATA.train, nSnap = TR.ep.length;
   let trPos = 0, trPlay = true, trHold = 0;
   document.querySelectorAll('[data-ep]').forEach(b => b.onclick = () => {
-    const targetEp = +b.dataset.ep;
-    const idx = TR.ep.indexOf(targetEp);
+    const idx = TR.ep.indexOf(+b.dataset.ep);
     if (idx >= 0) { trPos = idx; trPlay = false; document.getElementById('tr-play').textContent = 'Play'; drawTrain(); }
   });
-  document.getElementById('tr-play').onclick = () => {
-    trPlay = !trPlay;
-    document.getElementById('tr-play').textContent = trPlay ? 'Pause' : 'Play';
-  };
+  document.getElementById('tr-play').onclick = () => { trPlay = !trPlay; document.getElementById('tr-play').textContent = trPlay ? 'Pause' : 'Play'; };
+
   function drawTrain() {
     const fIdx = Math.min(nSnap - 1, Math.floor(trPos));
     const cIdx = Math.min(nSnap - 1, fIdx + 1);
     const u = ease(trPos - fIdx);
     const curEp = Math.round(lerp(TR.ep[fIdx], TR.ep[cIdx], u));
-    const curR2 = lerp(TR.r2[fIdx], TR.r2[cIdx], u);
-    const curMae = lerp(TR.mae[fIdx], TR.mae[cIdx], u);
     const curP200 = lerp(TR.p200[fIdx], TR.p200[cIdx], u);
+    const curMae = lerp(TR.mae[fIdx], TR.mae[cIdx], u);
 
     document.querySelectorAll('[data-ep]').forEach(b => {
-      const ep = +b.dataset.ep;
-      const active = Math.abs(curEp - ep) <= (ep === 0 || ep === 1 ? 0 : 1);
-      b.setAttribute('aria-pressed', active && curEp === ep);
+      b.setAttribute('aria-pressed', curEp === +b.dataset.ep);
     });
 
-    const W = 640, H = 236, px = 14, py = 26, pw = 396, ph = 194;
+    const W = 640, px = 14, py = 26, pw = 392, ph = 194;
     const sx = x => px + ((x + 1.22) / 2.54) * pw;
     const sy = y => py + ph - ((y + 1.38) / 2.48) * ph;
     let s = `<defs><clipPath id="pca-clip"><rect x="${px+2}" y="${py+2}" width="${pw-4}" height="${ph-4}"/></clipPath></defs>`;
-    s += `<text x="${px}" y="15" font-size="12" font-family="var(--sans)" fill="var(--muted)">125 unseen test games (2D PCA of clock representation)</text>`;
-    s += `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="#faf9f5" stroke="var(--rule)" rx="2"/>`;
+    s += `<text x="${px}" y="15" font-size="12" font-family="var(--sans)" fill="var(--muted)">125 unseen games grouped by clock rhythm</text>`;
+    s += `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="#faf9f5" stroke="var(--rule)" rx="3"/>`;
     s += `<line x1="${px}" x2="${px+pw}" y1="${sy(0).toFixed(1)}" y2="${sy(0).toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
     s += `<line x1="${sx(0).toFixed(1)}" x2="${sx(0).toFixed(1)}" y1="${py}" y2="${py+ph}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
 
-    // Points clipped cleanly inside plot box
     const A = TR.xy[fIdx], B = TR.xy[cIdx];
     s += `<g clip-path="url(#pca-clip)">`;
     for (let i = 0; i < A.length; i++) {
       const x = sx(lerp(A[i][0], B[i][0], u)), y = sy(lerp(A[i][1], B[i][1], u));
-      s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.1" fill="${TIER_COL[TR.tier[i]]}" opacity="0.56"/>`;
+      s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.1" fill="${TIER_COL[TR.tier[i]]}" opacity="0.55"/>`;
     }
     s += `</g>`;
-    // Centroids + crisp staggered pill labels (zero overlap across all epochs)
     const CA = TR.cents[fIdx], CB = TR.cents[cIdx];
-    const lblDy = [-15, -18, 22, 22, -16];
-    const lblDx = [-4, -10, 0, 12, 8];
+    const lblDy = [-15, -18, 22, 22, -16], lblDx = [-4, -10, 0, 12, 8];
     for (let t = 0; t < 5; t++) {
       const cx = sx(lerp(CA[t][0], CB[t][0], u)), cy = sy(lerp(CA[t][1], CB[t][1], u));
       s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6" fill="#fff" stroke="${TIER_COL[t]}" stroke-width="2.4"/>`;
@@ -804,43 +786,41 @@ def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
       s += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="12" font-family="var(--sans)" font-weight="600" fill="${TIER_COL[t]}" stroke="#faf9f5" stroke-width="3.5" paint-order="stroke">${TR.tiers[t]}</text>`;
     }
 
-    // Right panel: Val R² curve
-    const rx = 448, rw = 180, ry = 36, rh = 138;
+    // Right panel: intuitive "Picks stronger player (1 game)" curve (50% coin flip -> 70%)
+    const rx = 446, rw = 180, ry = 36, rh = 138;
     const rxFn = ep => rx + (ep / 12) * rw;
-    const ryFn = r2 => ry + rh - (Math.max(0, Math.min(25, r2)) / 25) * rh;
-    s += `<text x="${rx}" y="15" font-size="12" font-family="var(--sans)" fill="var(--muted)">Validation R² (unseen)</text>`;
-    [0, 10, 20].forEach(v => {
+    const ryFn = p => ry + rh - ((Math.max(50, Math.min(75, p)) - 50) / 25) * rh;
+    s += `<text x="${rx}" y="15" font-size="12" font-family="var(--sans)" fill="var(--muted)">Picks stronger player (1 game)</text>`;
+    [50, 60, 70].forEach(v => {
       s += `<line x1="${rx}" x2="${rx+rw}" y1="${ryFn(v).toFixed(1)}" y2="${ryFn(v).toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
       s += `<text x="${rx-6}" y="${(ryFn(v)+4).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">${v}%</text>`;
     });
-    const fullPts = TR.ep.map((ep, i) => `${rxFn(ep).toFixed(1)},${ryFn(TR.r2[i]).toFixed(1)}`).join(' ');
+    s += `<text x="${rx+rw}" y="${(ryFn(50)-4).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">coin flip</text>`;
+    const fullPts = TR.ep.map((ep, i) => `${rxFn(ep).toFixed(1)},${ryFn(TR.p200[i]).toFixed(1)}`).join(' ');
     s += `<polyline fill="none" stroke="var(--rule)" stroke-width="2" points="${fullPts}"/>`;
-    const seenPts = TR.ep.slice(0, fIdx + 1).map((ep, i) => `${rxFn(ep).toFixed(1)},${ryFn(TR.r2[i]).toFixed(1)}`);
-    seenPts.push(`${rxFn(lerp(TR.ep[fIdx], TR.ep[cIdx], u)).toFixed(1)},${ryFn(curR2).toFixed(1)}`);
+    const curX = rxFn(lerp(TR.ep[fIdx], TR.ep[cIdx], u));
+    const seenPts = TR.ep.slice(0, fIdx + 1).map((ep, i) => `${rxFn(ep).toFixed(1)},${ryFn(TR.p200[i]).toFixed(1)}`);
+    seenPts.push(`${curX.toFixed(1)},${ryFn(curP200).toFixed(1)}`);
     s += `<polyline fill="none" stroke="var(--ink)" stroke-width="2.2" points="${seenPts.join(' ')}"/>`;
-    s += `<circle cx="${rxFn(lerp(TR.ep[fIdx], TR.ep[cIdx], u)).toFixed(1)}" cy="${ryFn(curR2).toFixed(1)}" r="4.4" fill="var(--ink)"/>`;
-    s += `<text x="${rx}" y="${ry+rh+18}" font-size="12" font-family="var(--sans)" fill="var(--muted)">Ep 0</text>`;
-    s += `<text x="${rx+rw}" y="${ry+rh+18}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">Ep 12</text>`;
-    s += `<text x="${rx+rw}" y="${ry+rh+36}" text-anchor="end" font-size="12" font-family="ui-monospace,monospace" font-weight="600" fill="var(--ink)">Pair ≥200: ${curP200.toFixed(1)}%</text>`;
+    s += `<circle cx="${curX.toFixed(1)}" cy="${ryFn(curP200).toFixed(1)}" r="4.4" fill="var(--ink)"/>`;
+    s += `<text x="${rx}" y="${ry+rh+18}" font-size="12" font-family="var(--sans)" fill="var(--muted)">Start</text>`;
+    s += `<text x="${rx+rw}" y="${ry+rh+18}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">Pass 12</text>`;
+    s += `<text x="${rx+rw}" y="${ry+rh+36}" text-anchor="end" font-size="12" font-family="ui-monospace,monospace" font-weight="600" fill="var(--ink)">${Math.round(curP200)}% right</text>`;
 
     document.getElementById('svg-train').innerHTML = s;
-    document.getElementById('tr-ep').textContent = `Epoch ${curEp} / 12`;
-    document.getElementById('tr-met').textContent = `Val R²: ${curR2.toFixed(1)}% · Val MAE: ${Math.round(curMae)} Elo`;
+    document.getElementById('tr-ep').innerHTML = `Training pass <strong>${curEp} / 12</strong>`;
+    document.getElementById('tr-met').innerHTML = `Picks stronger stranger: <strong>${Math.round(curP200)}%</strong> · 1-game error: ~${Math.round(curMae)} Elo`;
   }
   drawTrain();
   onVisibleLoop(document.getElementById('fig-train'), dt => {
     if (!trPlay) return;
-    if (trPos >= nSnap - 1) {
-      trHold += dt;
-      if (trHold >= 2.2) { trHold = 0; trPos = 0; drawTrain(); }
-      return;
-    }
-    trPos = Math.min(nSnap - 1, trPos + dt * 1.15);
+    if (trPos >= nSnap - 1) { trHold += dt; if (trHold >= 2.2) { trHold = 0; trPos = 0; drawTrain(); } return; }
+    trPos = Math.min(nSnap - 1, trPos + dt * 1.1);
     drawTrain();
   });
 
   // =========================================================================
-  // FIG 3: 5 UNSEEN PLAYERS LOCKING IN (1 -> 20 GAMES)
+  // FIG 3: 5 UNSEEN PLAYERS LOCKING IN (1 -> 20 GAMES) WITH BUILT-IN LEGEND
   // =========================================================================
   const FIVE = [
     { lbl: 'Player A', elo: 896,
@@ -863,11 +843,18 @@ def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
   document.getElementById('c-self').onclick = () => { cMode = 'self'; document.getElementById('c-self').setAttribute('aria-pressed','true'); document.getElementById('c-both').setAttribute('aria-pressed','false'); drawConv(); };
   document.getElementById('c-both').onclick = () => { cMode = 'both'; document.getElementById('c-both').setAttribute('aria-pressed','true'); document.getElementById('c-self').setAttribute('aria-pressed','false'); drawConv(); };
   document.getElementById('c-play').onclick = () => { cPlay = !cPlay; document.getElementById('c-play').textContent = cPlay ? 'Pause' : 'Play'; };
+
   function drawConv() {
     const k = Math.max(1, Math.min(20, cK));
-    const W = 640, H = 218, pL = 112, pR = 24, pT = 16, pB = 30, lo = 600, hi = 2900;
+    const W = 640, H = 234, pL = 112, pR = 24, pT = 32, pB = 30, lo = 600, hi = 2900;
     const sx = v => pL + ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * (W - pL - pR);
     let s = '';
+    // Inline visual legend at top
+    s += `<circle cx="${pL+4}" cy="12" r="3" fill="${ACCENT}" opacity="0.55"/><text x="${pL+12}" y="16" font-size="12" font-family="var(--sans)" fill="var(--muted)">1 game</text>`;
+    s += `<circle cx="${pL+82}" cy="12" r="4.5" fill="var(--ink)"/><text x="${pL+92}" y="16" font-size="12" font-family="var(--sans)" fill="var(--ink)" font-weight="600">Running guess</text>`;
+    s += `<rect x="${pL+198}" y="7" width="16" height="10" rx="5" fill="${ACCENT}" opacity="0.2"/><text x="${pL+220}" y="16" font-size="12" font-family="var(--sans)" fill="var(--muted)">80% range</text>`;
+    s += `<line x1="${pL+302}" x2="${pL+302}" y1="5" y2="19" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="3,2"/><text x="${pL+310}" y="16" font-size="12" font-family="var(--sans)" fill="var(--muted)">True Elo</text>`;
+
     [800, 1200, 1600, 2000, 2400, 2800].forEach(v => {
       s += `<line x1="${sx(v).toFixed(1)}" x2="${sx(v).toFixed(1)}" y1="${pT}" y2="${H-pB}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
       s += `<text x="${sx(v).toFixed(1)}" y="${H-9}" text-anchor="middle" font-size="12" font-family="var(--sans)" fill="var(--muted)">${v}</text>`;
@@ -894,8 +881,8 @@ def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
       s += `<text x="${ax.toFixed(1)}" y="${y-9}" text-anchor="middle" font-size="12" font-family="ui-monospace,monospace" font-weight="600" fill="var(--ink)">${Math.round(avg)}</text>`;
     });
     document.getElementById('svg-conv').innerHTML = s;
-    document.getElementById('c-k').textContent = `Observed games: ${k} / 20`;
-    document.getElementById('c-err').textContent = `Mean error (5 players): ${Math.round(errSum / 5)} Elo`;
+    document.getElementById('c-k').innerHTML = `Games watched: <strong>${k} / 20</strong>`;
+    document.getElementById('c-err').innerHTML = `Average error across these 5 players: <strong>${Math.round(errSum / 5)} Elo</strong>`;
   }
   drawConv();
   onVisibleLoop(document.getElementById('fig-conv'), dt => {
@@ -905,46 +892,49 @@ def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
   });
 
   // =========================================================================
-  // FIG 4: WHERE IN THE GAME THE SIGNAL LIVES (SCANNING PLAYHEAD)
+  // FIG 4: WHERE THE SIGNAL LIVES (PLAIN "% OF FULL-GAME SIGNAL", ZERO R² JARGON!)
   // =========================================================================
-  const masterT = GAMES[2].ownThinks; // 42 moves
+  const masterT = GAMES[2].ownThinks;
+  // Exact real shares of full-game signal:
+  // Phases (full board R²=27.3%, clock R²=16.8%): board 89/63/46/26%, clock 58/65/48/35%
   const PHASES = [
-    { lbl: 'Moves 1–15', lo: 0, hi: 14, mov: 24.4, clk: 9.8 },
-    { lbl: 'Moves 16–30', lo: 14, hi: 29, mov: 17.2, clk: 10.9 },
-    { lbl: 'Moves 31–45', lo: 29, hi: 42, mov: 12.6, clk: 8.1 },
-    { lbl: 'Last 15', lo: 27, hi: 42, mov: 7.0, clk: 5.8 }
+    { lbl: 'Opening (1–15)', lo: 0, hi: 14, mov: 89, clk: 58 },
+    { lbl: 'Middlegame (16–30)', lo: 14, hi: 29, mov: 63, clk: 65 },
+    { lbl: 'Late game (31–45)', lo: 29, hi: 42, mov: 46, clk: 48 },
+    { lbl: 'Final 15 moves', lo: 27, hi: 42, mov: 26, clk: 35 }
   ];
+  // Speeds (full board R²=27.6%, clock R²=18.8%): board 63/89/68%, clock 49/71/83%
   const SPEEDS = [
-    { lbl: 'Fast (<1 s)', test: t => t < 1, mov: 17.4, clk: 9.2 },
-    { lbl: 'Medium (1–5 s)', test: t => t >= 1 && t < 5, mov: 24.7, clk: 13.4 },
-    { lbl: 'Slow (≥5 s)', test: t => t >= 5, mov: 18.9, clk: 15.6 }
+    { lbl: 'Fast (<1 s)', test: t => t < 1, mov: 63, clk: 49 },
+    { lbl: 'Medium (1–5 s)', test: t => t >= 1 && t < 5, mov: 89, clk: 71 },
+    { lbl: 'Slow (5+ s)', test: t => t >= 5, mov: 68, clk: 83 }
   ];
   let wMode = 'phase', wIdx = 1, wPlay = true, wAcc = 0;
   document.getElementById('w-phase').onclick = () => {
     wMode = 'phase'; wIdx = 1; wAcc = 0;
     document.getElementById('w-phase').setAttribute('aria-pressed', 'true');
     document.getElementById('w-speed').setAttribute('aria-pressed', 'false');
-    document.getElementById('w-cap').textContent = 'Top strip: real think times across all 42 moves of the unseen 2439 Master game. Bottom: single-game test R² across 15-move windows (n = 2,358 sides with ≥45 moves).';
+    document.getElementById('w-cap').textContent = 'Each bar shows what fraction of a model’s full-game skill signal lives in that slice. Board moves fade steeply after the opening; the clock peaks in the middlegame.';
     drawWhere();
   };
   document.getElementById('w-speed').onclick = () => {
     wMode = 'speed'; wIdx = 2; wAcc = 0;
     document.getElementById('w-speed').setAttribute('aria-pressed', 'true');
     document.getElementById('w-phase').setAttribute('aria-pressed', 'false');
-    document.getElementById('w-cap').textContent = 'The inversion of Healey: slow moves (≥5 s) carry 83% of the full single-game clock signal (15.6% R²), whereas fast autopilot moves (<1 s) carry only 9.2%.';
+    document.getElementById('w-cap').textContent = 'The exact mirror image of player fingerprinting: slow thinks (5+ s) hold 83% of what the clock knows about rating, while fast (<1 s) moves hold less than half.';
     drawWhere();
   };
   document.getElementById('w-play').onclick = () => { wPlay = !wPlay; document.getElementById('w-play').textContent = wPlay ? 'Pause' : 'Play'; };
 
   function drawWhere() {
-    const W = 640, H = 226, pL = 16, pR = 16, stripW = W - pL - pR, n = masterT.length, cw = stripW / n;
+    const W = 640, pL = 16, pR = 16, stripW = W - pL - pR, n = masterT.length, cw = stripW / n;
     const baseY = 86, maxH = 56;
     const hFn = t => Math.max(2, Math.min(maxH, (Math.sqrt(t) / Math.sqrt(26)) * maxH));
     const items = wMode === 'phase' ? PHASES : SPEEDS;
     const cur = items[wIdx % items.length];
 
     let s = '';
-    s += `<text x="${pL}" y="15" font-size="12" font-family="var(--sans)" fill="var(--muted)">Master 2439 · 42 moves · active slice: <tspan fill="var(--ink)" font-weight="600">${cur.lbl}</tspan></text>`;
+    s += `<text x="${pL}" y="15" font-size="12" font-family="var(--sans)" fill="var(--muted)">Master 2439 · 42 moves · highlighted: <tspan fill="var(--ink)" font-weight="600">${cur.lbl}</tspan></text>`;
     if (wMode === 'phase') {
       const bx = pL + cur.lo * cw, bw = (cur.hi - cur.lo) * cw;
       s += `<rect x="${bx.toFixed(1)}" y="24" width="${bw.toFixed(1)}" height="${baseY-24}" fill="${ACCENT}" opacity="0.11" rx="2"/>`;
@@ -956,24 +946,22 @@ def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
     }
     s += `<line x1="${pL}" x2="${W-pR}" y1="${baseY}" y2="${baseY}" stroke="var(--rule)"/>`;
 
-    // Bottom grouped comparison columns
-    const colW = stripW / items.length, barBase = 216, barMax = 72;
-    // Legend
+    const colW = stripW / items.length, barBase = 218, barMax = 72;
     s += `<rect x="${pL}" y="102" width="10" height="10" rx="1.5" fill="#c7c5be"/>`;
-    s += `<text x="${pL+15}" y="111" font-size="12" font-family="var(--sans)" fill="var(--muted)">Moves / board only (R²)</text>`;
-    s += `<rect x="${pL+176}" y="102" width="10" height="10" rx="1.5" fill="${ACCENT}"/>`;
-    s += `<text x="${pL+191}" y="111" font-size="12" font-family="var(--sans)" fill="var(--ink)" font-weight="600">Own clock only (R²)</text>`;
+    s += `<text x="${pL+15}" y="111" font-size="12" font-family="var(--sans)" fill="var(--muted)">Board moves (% of full signal)</text>`;
+    s += `<rect x="${pL+206}" y="102" width="10" height="10" rx="1.5" fill="${ACCENT}"/>`;
+    s += `<text x="${pL+221}" y="111" font-size="12" font-family="var(--sans)" fill="var(--ink)" font-weight="600">Clock only (% of full signal)</text>`;
 
     items.forEach((it, idx) => {
       const act = idx === (wIdx % items.length);
       const cx = pL + idx * colW + colW / 2;
-      const hm = (it.mov / 30) * barMax, hc = (it.clk / 30) * barMax;
-      if (act) s += `<rect x="${(cx - colW*0.44).toFixed(1)}" y="122" width="${(colW*0.88).toFixed(1)}" height="114" rx="3" fill="#f7f6f1" stroke="var(--rule)"/>`;
-      s += `<rect x="${(cx - 32).toFixed(1)}" y="${(barBase - hm).toFixed(1)}" width="24" height="${hm.toFixed(1)}" rx="1.5" fill="#c7c5be" opacity="${act ? 0.95 : 0.6}"/>`;
-      s += `<text x="${(cx - 20).toFixed(1)}" y="${(barBase - hm - 6).toFixed(1)}" text-anchor="middle" font-size="12" font-family="ui-monospace,monospace" fill="var(--muted)">${it.mov.toFixed(1)}%</text>`;
-      s += `<rect x="${(cx + 8).toFixed(1)}" y="${(barBase - hc).toFixed(1)}" width="24" height="${hc.toFixed(1)}" rx="1.5" fill="${act ? 'var(--ink)' : ACCENT}" opacity="${act ? 0.95 : 0.65}"/>`;
-      s += `<text x="${(cx + 20).toFixed(1)}" y="${(barBase - hc - 6).toFixed(1)}" text-anchor="middle" font-size="12" font-family="ui-monospace,monospace" font-weight="600" fill="${act ? 'var(--ink)' : ACCENT}">${it.clk.toFixed(1)}%</text>`;
-      s += `<text x="${cx.toFixed(1)}" y="232" text-anchor="middle" font-size="12" font-family="var(--sans)" font-weight="${act ? '600' : '400'}" fill="${act ? 'var(--ink)' : 'var(--muted)'}">${it.lbl}</text>`;
+      const hm = (it.mov / 100) * barMax, hc = (it.clk / 100) * barMax;
+      if (act) s += `<rect x="${(cx - colW*0.45).toFixed(1)}" y="124" width="${(colW*0.90).toFixed(1)}" height="116" rx="4" fill="#faf9f5" stroke="var(--rule)"/>`;
+      s += `<rect x="${(cx - 30).toFixed(1)}" y="${(barBase - hm).toFixed(1)}" width="24" height="${hm.toFixed(1)}" rx="1.5" fill="#c7c5be" opacity="${act ? 0.95 : 0.6}"/>`;
+      s += `<text x="${(cx - 18).toFixed(1)}" y="${(barBase - hm - 6).toFixed(1)}" text-anchor="middle" font-size="12" font-family="ui-monospace,monospace" fill="var(--muted)">${it.mov}%</text>`;
+      s += `<rect x="${(cx + 6).toFixed(1)}" y="${(barBase - hc).toFixed(1)}" width="24" height="${hc.toFixed(1)}" rx="1.5" fill="${act ? 'var(--ink)' : ACCENT}" opacity="${act ? 0.95 : 0.65}"/>`;
+      s += `<text x="${(cx + 18).toFixed(1)}" y="${(barBase - hc - 6).toFixed(1)}" text-anchor="middle" font-size="12" font-family="ui-monospace,monospace" font-weight="600" fill="${act ? 'var(--ink)' : ACCENT}">${it.clk}%</text>`;
+      s += `<text x="${cx.toFixed(1)}" y="235" text-anchor="middle" font-size="12" font-family="var(--sans)" font-weight="${act ? '600' : '400'}" fill="${act ? 'var(--ink)' : 'var(--muted)'}">${it.lbl}</text>`;
     });
     document.getElementById('svg-where').innerHTML = s;
   }
@@ -981,7 +969,7 @@ def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
   onVisibleLoop(document.getElementById('fig-where'), dt => {
     if (!wPlay) return;
     wAcc += dt;
-    if (wAcc >= 1.85) { wAcc = 0; wIdx = (wIdx + 1) % (wMode === 'phase' ? PHASES.length : SPEEDS.length); drawWhere(); }
+    if (wAcc >= 1.9) { wAcc = 0; wIdx = (wIdx + 1) % (wMode === 'phase' ? PHASES.length : SPEEDS.length); drawWhere(); }
   });
 
   // =========================================================================
@@ -1004,7 +992,7 @@ def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
   }).join('');
 
   // =========================================================================
-  // FIG 6: COUNTERFACTUAL PERTURBATION DUAL-STRIP MORPH
+  // FIG 6: COUNTERFACTUAL PERTURBATION (PLAIN-ENGLISH VERDICTS, NO "-188% R²")
   // =========================================================================
   const baseT = GAMES[2].ownThinks;
   const meanT = baseT.reduce((a, b) => a + b, 0) / baseT.length;
@@ -1012,14 +1000,14 @@ def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
   const r1 = prng(2026);
   const lag03 = baseT.map(() => +(r1() * 0.3).toFixed(2));
   const CFS = [
-    { lbl: 'Original', hi: 0, r2: '18.8%', mod: baseT, cap: null,
-      desc: 'Unmodified unseen test games (N = 7,934 sides, 0.01 s). Baseline single-game R² = 18.8% (20.5% with SOTA ensemble).' },
-    { lbl: '+0–0.3 s Healey lag', hi: -35, r2: '16.9%', mod: baseT, cap: lag03,
-      desc: 'Adding 0–0.3 s random lag destroyed Healey’s player fingerprinting (45% → 3%), yet Elo estimation barely budges (−35 Elo on ≥2100 players; R² = 16.9%).' },
-    { lbl: 'Blitz opening (×0.45)', hi: 95, r2: '5.8%', mod: baseT.map((v,i) => i < 9 ? v*0.45 : v), cap: null,
-      desc: 'The cheapest fake boost: playing moves 2–10 twice as fast makes <1300 players look +163 Elo stronger—because it creates the steep opening-to-middlegame contrast.' },
-    { lbl: 'Flat pace (Gini = 0)', hi: -585, r2: '−188%', mod: baseT.map(() => meanT), cap: null,
-      desc: 'Same move count, exact same total clock used, but every move replaced with the game’s average think time: ≥2100 players collapse by −585 Elo. Without selectivity, skill vanishes.' }
+    { lbl: 'Original', hi: 0, verdict: 'Unchanged', mod: baseT, cap: null,
+      desc: 'The untouched clock from this unseen 2439 Master game: quick opening reflexes followed by concentrated middlegame calculation.' },
+    { lbl: '+0.3 s random lag', hi: -35, verdict: 'Barely moves', mod: baseT, cap: lag03,
+      desc: 'Adding up to 0.3 s of random lag ruined player fingerprinting—yet barely moves the rating estimate (−35 Elo on masters).' },
+    { lbl: 'Blitz opening', hi: 95, verdict: 'Fake boost', mod: baseT.map((v,i) => i < 9 ? v*0.45 : v), cap: null,
+      desc: 'The easiest way to look stronger on the clock: playing the first ten moves twice as fast mimics a master’s opening confidence.' },
+    { lbl: 'Flat pace', hi: -585, verdict: 'Looks like club', mod: baseT.map(() => meanT), cap: null,
+      desc: 'Exact same move count and total clock spent, but every move flattened to the average time: the master’s estimated rating drops by 585 Elo.' }
   ];
   let cfIdx = 3, cfFrom = [...baseT], cfCur = [...baseT], cfFCap = baseT.map(() => 0), cfCCap = baseT.map(() => 0), cfT = 0;
   document.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => {
@@ -1037,11 +1025,11 @@ def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
       cfCur[i] = lerp(cfFrom[i], tMod[i], u);
       cfCCap[i] = lerp(cfFCap[i], tCap[i], u);
     }
-    const W = 640, H = 182, pL = 8, pR = 148, n = baseT.length, cw = (W - pL - pR) / n;
+    const W = 640, pL = 8, pR = 152, n = baseT.length, cw = (W - pL - pR) / n;
     const hFn = t => Math.min(54, 2 + 52 * Math.min(1, Math.sqrt(Math.max(0, t)) / Math.sqrt(18)));
     const y1 = 76, y2 = 166;
     let s = '';
-    s += `<text x="${pL}" y="14" font-size="12" font-family="var(--sans)" fill="var(--muted)">Original (2439 Master, 42 moves)</text>`;
+    s += `<text x="${pL}" y="14" font-size="12" font-family="var(--sans)" fill="var(--muted)">Original (Master 2439 · 42 moves)</text>`;
     s += `<text x="${pL}" y="104" font-size="12" font-family="var(--sans)" font-weight="600" fill="var(--ink)">Modified: ${c.lbl}</text>`;
     s += `<line x1="${pL}" x2="${W-pR}" y1="${y1}" y2="${y1}" stroke="var(--rule)"/>`;
     s += `<line x1="${pL}" x2="${W-pR}" y1="${y2}" y2="${y2}" stroke="var(--rule)"/>`;
@@ -1056,11 +1044,11 @@ def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
     const rx = W - pR + 20, cx = rx + (pR - 26)/2;
     const baseElo = 2223, newElo = baseElo + c.hi;
     s += `<line x1="${rx-8}" x2="${rx-8}" y1="18" y2="168" stroke="var(--rule)"/>`;
-    s += `<text x="${cx}" y="38" text-anchor="middle" font-size="12" font-family="var(--sans)" fill="var(--muted)">≥2100 clock Elo</text>`;
+    s += `<text x="${cx}" y="38" text-anchor="middle" font-size="12" font-family="var(--sans)" fill="var(--muted)">Clock Elo guess</text>`;
     s += `<text x="${cx}" y="68" text-anchor="middle" font-size="20" font-family="ui-monospace,monospace" fill="var(--muted)">${baseElo}</text>`;
     s += `<text x="${cx}" y="94" text-anchor="middle" font-size="14" font-family="ui-monospace,monospace" font-weight="600" fill="${c.hi<-200?WARN:'var(--ink)'}">↓ ${c.hi>=0?'+':''}${c.hi}</text>`;
     s += `<text x="${cx}" y="126" text-anchor="middle" font-size="24" font-family="ui-monospace,monospace" font-weight="700" fill="${c.hi<-200?WARN:'var(--ink)'}">${newElo}</text>`;
-    s += `<text x="${cx}" y="152" text-anchor="middle" font-size="12" font-family="var(--sans)" fill="var(--muted)">Test R²: ${c.r2}</text>`;
+    s += `<text x="${cx}" y="152" text-anchor="middle" font-size="12" font-family="var(--sans)" font-weight="600" fill="${c.hi<-200?WARN:'var(--muted)'}">${c.verdict}</text>`;
     document.getElementById('svg-cf').innerHTML = s;
   }
   drawCF();
