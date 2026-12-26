@@ -30,30 +30,96 @@
 </header>
 <div class="wrap">
 <article class="row post">
-<div class="label"><time datetime="2026-12-26T22:00:00.000Z">26 Dec 2026</time><br>6 min read</div>
+<div class="label"><time datetime="2026-12-26T22:00:00.000Z">26 Dec 2026</time><br>8 min read</div>
 <div class="body">
 <h1>Elo Without a Board</h1>
 <p class="lede">How accurately can you estimate a chess player&#x27;s rating if you hide the board completely and only watch the clock?</p>
 <div class="prose">
 <style>
-.ed-fig{margin:1.8em 0 1.9em;padding:16px 0 14px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.ed-fig{margin:1.9em 0 2em;padding:16px 0 14px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 .ed-bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:12px;font-family:var(--sans);font-size:13px}
 .ed-title{font-weight:600;color:var(--ink)}
 .ed-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-.ed-btn{background:none;border:0;padding:2px 0;cursor:pointer;font-family:var(--sans);font-size:13px;color:var(--muted);border-bottom:1.5px solid transparent}
+.ed-btn{background:none;border:0;padding:2px 0;cursor:pointer;font-family:var(--sans);font-size:13px;color:var(--muted);border-bottom:1.5px solid transparent;transition:color .12s}
 .ed-btn:hover{color:var(--ink)}
 .ed-btn[aria-pressed="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.ed-btn-pill{padding:2px 8px;border:1px solid var(--rule);border-radius:3px;border-bottom:1px solid var(--rule)}
+.ed-btn-pill[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .ed-svg-wrap{width:100%;overflow-x:auto}
-.ed-fig svg{display:block;width:100%;min-width:480px}
+.ed-fig svg.ed-wide{display:block;width:100%;min-width:480px}
 .ed-fig svg text{user-select:none}
-.ed-readout{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--muted)}
-.ed-cap{margin:10px 0 0;font-family:var(--sans);font-size:13px;line-height:1.5;color:var(--muted)}
+.ed-readout{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.ed-cap{margin:10px 0 0;font-family:var(--sans);font-size:13px;line-height:1.52;color:var(--muted)}
 .prose .glance{padding:20px 0;margin:1.4em 0 1.6em;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 .prose tr.hi td{font-weight:600;color:var(--ink)}
+
+/* Fig 1: Live Chessboard + Model Inputs */
+.ed-bgrid{display:grid;grid-template-columns:244px minmax(0,1fr);gap:18px 22px;align-items:start}
+@media(max-width:640px){.ed-bgrid{grid-template-columns:1fr}}
+.ed-board-col{display:flex;flex-direction:column;gap:6px;max-width:260px}
+@media(max-width:640px){.ed-board-col{max-width:290px;margin:0 auto}}
+.ed-clkbar{display:flex;align-items:center;justify-content:space-between;font-family:var(--sans);font-size:12.5px;color:var(--muted);padding:2px 2px}
+.ed-clkbar.me{color:var(--ink);font-weight:600}
+.ed-clktime{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;padding:1px 6px;border-radius:3px;background:#f5f4ef;color:var(--ink);font-size:12.5px}
+.ed-clkbar.active .ed-clktime{background:var(--ink);color:#fff}
+.ed-bstage{position:relative;width:100%;aspect-ratio:1/1;border:1px solid var(--rule);border-radius:2px;overflow:hidden;background:#f3f1eb}
+.ed-bstage svg{display:block;width:100%;height:100%}
+.ed-veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;background:rgba(250,249,245,0.93);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .24s ease;font-family:var(--sans)}
+.ed-veil.on{opacity:1;pointer-events:auto}
+.ed-veil b{font-size:14px;color:var(--ink);margin-bottom:4px}
+.ed-veil span{font-size:12.5px;line-height:1.45;color:var(--muted);max-width:190px}
+.ed-bnav{display:flex;align-items:center;justify-content:space-between;font-family:var(--sans);font-size:12.5px;color:var(--muted);margin-top:2px}
+.ed-step-btns{display:flex;gap:8px}
+.ed-step-btns button{background:none;border:1px solid var(--rule);border-radius:3px;padding:1px 7px;cursor:pointer;font-family:var(--sans);font-size:12px;color:var(--ink)}
+.ed-step-btns button:hover{background:#f5f4ef}
+
+.ed-right-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ed-subhead{display:flex;align-items:baseline;justify-content:space-between;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.ed-subhead span:last-child{font-weight:400;text-transform:none;letter-spacing:0}
+.ed-numlist{display:flex;flex-direction:column;gap:5px}
+.ed-nrow{display:grid;grid-template-columns:108px minmax(0,1fr) 56px;align-items:center;gap:8px;font-family:var(--sans);font-size:12.5px}
+.ed-nlbl{color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-ntrack{height:7px;background:#f0efe9;border-radius:2px;overflow:hidden}
+.ed-nfill{height:100%;background:#2b5b84;border-radius:2px;transition:width .14s ease}
+.ed-nfill.hi{background:var(--ink)}
+.ed-nval{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.ed-facts{padding-top:8px;border-top:1px solid var(--rule);transition:opacity .22s ease}
+.ed-facts.dim{opacity:0.32}
+.ed-fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media(max-width:480px){.ed-fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ed-fchip{background:#f8f7f3;border:1px solid var(--rule);border-radius:3px;padding:4px 7px;font-family:var(--sans)}
+.ed-fchip span{display:block;font-size:12px;color:var(--muted)}
+.ed-fchip b{display:block;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.ed-mini-chart{padding-top:8px;border-top:1px solid var(--rule)}
+.ed-mini-chart svg{display:block;width:100%;height:auto}
+
+/* Fig 5: Four Mini-Chessboards Gallery */
+.ed-mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:560px){.ed-mgrid{grid-template-columns:1fr}}
+.ed-mcard{display:flex;flex-direction:column;gap:7px;padding:10px;border:1px solid var(--rule);border-radius:3px;background:#fcfcf9}
+.ed-mhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-family:var(--sans)}
+.ed-mtag{font-size:12.5px;font-weight:600;color:var(--ink)}
+.ed-mwho{font-size:12px;color:var(--muted)}
+.ed-mbody{display:grid;grid-template-columns:126px minmax(0,1fr);gap:11px;align-items:center}
+@media(max-width:420px){.ed-mbody{grid-template-columns:108px minmax(0,1fr)}}
+.ed-mboard{width:100%;aspect-ratio:1/1;border:1px solid var(--rule);border-radius:2px;overflow:hidden}
+.ed-mboard svg{display:block;width:100%;height:100%}
+.ed-mtext{font-family:var(--sans);font-size:12.5px;line-height:1.45;color:var(--soft)}
+.ed-mmove{display:inline-block;margin-bottom:5px;padding:1px 6px;border-radius:3px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:600;background:#eef3f7;color:#2b5b84}
+.ed-mmove.warn{background:#faecec;color:#b33a3a}
+.ed-mmove.ink{background:#ecebe6;color:var(--ink)}
+.ed-mmove.muted{background:#f2f1ec;color:var(--muted)}
+
+/* Collapsible compressed code */
+.ed-code{margin:1.6em 0 0;border-top:1px solid var(--rule);padding-top:12px;font-family:var(--sans)}
+.ed-code summary{cursor:pointer;font-size:13.5px;color:var(--muted);user-select:none}
+.ed-code summary:hover{color:var(--ink)}
+.ed-code pre{margin:12px 0 0;padding:14px 16px;background:#f7f6f2;border:1px solid var(--rule);border-radius:3px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.55;color:var(--ink)}
 </style>
+
 <p>Andrew Healey recently <a href="https://healeycodes.com/fingerprinting-chess-players-by-their-move-timings">showed</a> that you can identify titled chess players solely from the rhythm of their move timings—no board, no pieces, not a single move on screen.</p>
 
-<p>That raises an even simpler question: does the clock only tell you <em>who</em> is playing, or does it also tell you <em>how good</em> they are?</p>
+<p>That raises an even simpler question: does the clock only tell you <em>who</em> is playing, or does it also tell you <em>how strong</em> they are?</p>
 
 <p>To find out without fooling myself, I analyzed <strong>160,000+ rated Lichess games</strong> across five time controls (<code>1+0</code> to <code>10+0</code>), upgraded 21,000 <code>3+0</code> blitz games to exact hundredth-of-a-second timestamps, streamed 18,000 Stockfish-evaluated games, and held out <strong>288 completely unseen players</strong> from a later month. Then I trained three distinct model families to predict rating from move timings alone.</p>
 
@@ -66,30 +132,99 @@
 
 <p>The short answer is surprising: <strong>the clock knows far more than you would expect—and for the exact opposite reason than fingerprinting.</strong></p>
 
-<h2>What one game’s clock looks like</h2>
+<h2>Turning a game into numbers</h2>
 
-<p>In a single 3-minute blitz game, a player’s clock is just a sequence of ~40 numbers: how long they thought on each move, and how much time remained. One game is noisy—even a strong model is off by ~253 Elo on average. Yet the shape of a player’s thinking already begins separating amateurs from masters move by move.</p>
+<p>A neural network does not watch wooden pieces slide across squares. To make a game readable, every move becomes a short row of numbers. For our clock-only model, each move reduces to five core quantities—how long the player thought, that duration divided by three minutes, how much clock remains, whether it was an instant premove (<code>≤ 0.15 s</code>), and the move number—augmented with causal context like running pace and burst ratios.</p>
 
-<figure class="ed-fig" id="fig-game">
+<p>Press <strong>Hide board</strong> below to see what the clock model actually gets. Even with every piece blacked out, the contrast between a tentative opening and a concentrated middlegame tank begins separating amateurs from masters move by move.</p>
+
+<figure class="ed-fig" id="fig-board">
   <div class="ed-bar">
-    <span class="ed-title">One game, clock only: live Elo estimate move by move</span>
+    <span class="ed-title">One unseen game: live board vs. what the clock model sees</span>
     <div class="ed-ctrl">
       <button class="ed-btn" data-g="0" aria-pressed="false">Amateur (1055)</button>
       <button class="ed-btn" data-g="1" aria-pressed="false">Club (1757)</button>
       <button class="ed-btn" data-g="2" aria-pressed="true">Master (2439)</button>
-      <button class="ed-btn" id="g-play" aria-pressed="false">Pause</button>
+      <button class="ed-btn ed-btn-pill" id="b-hide" aria-pressed="false">Hide board</button>
+      <button class="ed-btn" id="b-play" aria-pressed="false">Pause</button>
     </div>
   </div>
-  <div class="ed-svg-wrap"><svg id="svg-game" viewBox="0 0 640 205" height="205"></svg></div>
-  <div class="ed-readout"><span id="g-move">Move 2</span><span id="g-est">Clock estimate: —</span></div>
-  <figcaption class="ed-cap">Real unseen Lichess 3+0 games at 0.01 s resolution. Bars show think time per move; the curve on the right updates our clock-only model’s Elo estimate after each move.</figcaption>
+  <div class="ed-bgrid">
+    <div class="ed-board-col">
+      <div class="ed-clkbar" id="b-top-bar"><span id="b-top-lbl">Opponent</span><span class="ed-clktime" id="b-top-clk">3:00.0</span></div>
+      <div class="ed-bstage">
+        <svg id="svg-board" viewBox="0 0 336 336" role="img" aria-label="Live chess board"></svg>
+        <div class="ed-veil" id="b-veil">
+          <b>Board hidden</b>
+          <span>The clock model sees zero pieces, squares, or captures—only the five timing numbers on the right.</span>
+        </div>
+      </div>
+      <div class="ed-clkbar me" id="b-bot-bar"><span id="b-bot-lbl">Target player</span><span class="ed-clktime" id="b-bot-clk">3:00.0</span></div>
+      <div class="ed-bnav">
+        <span id="b-mv-lbl">Start</span>
+        <div class="ed-step-btns">
+          <button type="button" id="b-prev" aria-label="Previous move">‹ Prev</button>
+          <button type="button" id="b-next" aria-label="Next move">Next ›</button>
+        </div>
+      </div>
+    </div>
+    <div class="ed-right-col">
+      <div>
+        <div class="ed-subhead"><span>Clock model · 5 numbers</span><span id="b-turn-tag">Own move —</span></div>
+        <div class="ed-numlist">
+          <div class="ed-nrow"><span class="ed-nlbl">Think time</span><div class="ed-ntrack"><div class="ed-nfill hi" id="nf-0" style="width:0%"></div></div><span class="ed-nval" id="nv-0">0.00 s</span></div>
+          <div class="ed-nrow"><span class="ed-nlbl">Think ÷ 3 min</span><div class="ed-ntrack"><div class="ed-nfill" id="nf-1" style="width:0%"></div></div><span class="ed-nval" id="nv-1">0.0%</span></div>
+          <div class="ed-nrow"><span class="ed-nlbl">Clock left</span><div class="ed-ntrack"><div class="ed-nfill" id="nf-2" style="width:100%"></div></div><span class="ed-nval" id="nv-2">180.0 s</span></div>
+          <div class="ed-nrow"><span class="ed-nlbl">Instant (≤0.15 s)</span><div class="ed-ntrack"><div class="ed-nfill" id="nf-3" style="width:0%"></div></div><span class="ed-nval" id="nv-3">no</span></div>
+          <div class="ed-nrow"><span class="ed-nlbl">Move number</span><div class="ed-ntrack"><div class="ed-nfill" id="nf-4" style="width:0%"></div></div><span class="ed-nval" id="nv-4">1</span></div>
+        </div>
+      </div>
+      <div class="ed-facts" id="b-facts">
+        <div class="ed-subhead"><span>Board facts</span><span id="b-facts-note">hidden from clock model</span></div>
+        <div class="ed-fgrid">
+          <div class="ed-fchip"><span>Legal moves</span><b id="bf-leg">—</b></div>
+          <div class="ed-fchip"><span>Capture</span><b id="bf-cap">—</b></div>
+          <div class="ed-fchip"><span>Check</span><b id="bf-chk">—</b></div>
+          <div class="ed-fchip"><span>Material</span><b id="bf-mat">0</b></div>
+        </div>
+      </div>
+      <div class="ed-mini-chart">
+        <svg id="svg-game" viewBox="0 0 380 128" height="128"></svg>
+      </div>
+    </div>
+  </div>
+  <div class="ed-readout"><span id="g-move">Move 1</span><span id="g-est">Clock estimate: —</span></div>
+  <figcaption class="ed-cap">Real unseen Lichess 3+0 test games at 0.01 s resolution. Toggle <em>Hide board</em> to see the exact clock-only input strip while our model updates its Elo estimate move by move.</figcaption>
 </figure>
 
-<h2>Twenty games lock in—then hit a human ceiling</h2>
+<h2>How training sorts clocks by rating</h2>
 
-<p>A single game reflects one opening, one mood, one tactical accident. Across twenty games against twenty different opponents, that noise melts away. Watching <strong>only the player’s own clock</strong>, our models explain <strong>71.2% of rating variance</strong> (<code>r = 0.84</code>, typical error <strong>180 Elo</strong> on the natural Lichess distribution).</p>
+<p>To go from forty move-rows to a single rating estimate, a sequence encoder (a Conformer with multi-head attentive pooling, plus a dilated TCN–BiGRU and a 145-feature LightGBM model) lets every move attend to every other move in the game. Spending 20 seconds on move 18 carries a completely different meaning from spending 10 seconds on move 7.</p>
 
-<p>Allow <strong>both displays of the physical chess clock</strong>—still with zero board information—and accuracy jumps to <strong>87.2%</strong> (<code>r = 0.93</code>, <strong>139 Elo</strong> error). There is an important honesty caveat here: Lichess pairs opponents within a median gap of 27 Elo, so seeing the opponent’s clock gives a second independent sample of the same rating band (the opponent’s clock alone already explains 17.6% on a single game!). Even with that caveat disclosed, both clocks alone outperform a neural network that sees every piece and every move on the board.</p>
+<p>At epoch 0, unseen games from every rating bracket sit tangled together in the model’s representation space. Over twelve training passes on strictly earlier October games, the network pulls unseen November clocks apart along a clean strength axis—purely from timing shape.</p>
+
+<figure class="ed-fig" id="fig-train">
+  <div class="ed-bar">
+    <span class="ed-title">Training sorts unseen games by Elo from clock rhythm alone</span>
+    <div class="ed-ctrl">
+      <button class="ed-btn" data-ep="0" aria-pressed="true">Ep 0</button>
+      <button class="ed-btn" data-ep="1" aria-pressed="false">Ep 1</button>
+      <button class="ed-btn" data-ep="4" aria-pressed="false">Ep 4</button>
+      <button class="ed-btn" data-ep="8" aria-pressed="false">Ep 8</button>
+      <button class="ed-btn" data-ep="12" aria-pressed="false">Ep 12</button>
+      <button class="ed-btn" id="tr-play" aria-pressed="false">Pause</button>
+    </div>
+  </div>
+  <div class="ed-svg-wrap"><svg id="svg-train" class="ed-wide" viewBox="0 0 640 232" height="232"></svg></div>
+  <div class="ed-readout"><span id="tr-ep">Epoch 0 / 12</span><span id="tr-met">Val R²: 0.0% · Val MAE: 308 Elo</span></div>
+  <figcaption class="ed-cap">2D PCA projection of 125 unseen November test games (25 per Elo band) across training epochs. Large labeled rings mark each tier’s moving centroid; right panel tracks validation R².</figcaption>
+</figure>
+
+<h2>From one game to twenty—and the human ceiling</h2>
+
+<p>A single game reflects one opening, one mood, one tactical accident—even our strongest single-game clock ensemble still averages <strong>253 Elo</strong> error (<code>20.5% R²</code>). Across twenty games against twenty different opponents, that noise melts away. Watching <strong>only the player’s own clock</strong>, accuracy jumps to <strong>71.2% of rating variance</strong> (<code>r = 0.84</code>, typical error <strong>180 Elo</strong> on the natural Lichess distribution).</p>
+
+<p>Allow <strong>both displays of the physical chess clock</strong>—still with zero board information—and accuracy climbs to <strong>87.2%</strong> (<code>r = 0.93</code>, <strong>139 Elo</strong> error). There is an important honesty caveat here: Lichess pairs opponents within a median gap of 27 Elo, so seeing the opponent’s clock gives a second independent sample of the same rating band (the opponent’s clock alone already explains 17.6% on one game). Even with that caveat disclosed, both clocks alone outperform a neural network that sees every piece and every move on the board.</p>
 
 <figure class="ed-fig" id="fig-conv">
   <div class="ed-bar">
@@ -100,12 +235,12 @@
       <button class="ed-btn" id="c-play" aria-pressed="false">Pause</button>
     </div>
   </div>
-  <div class="ed-svg-wrap"><svg id="svg-conv" viewBox="0 0 640 218" height="218"></svg></div>
+  <div class="ed-svg-wrap"><svg id="svg-conv" class="ed-wide" viewBox="0 0 640 218" height="218"></svg></div>
   <div class="ed-readout"><span id="c-k">Observed games: 1 / 20</span><span id="c-err">Mean error (5 players): —</span></div>
   <figcaption class="ed-cap">Faint dots are single-game estimates; solid circles show the running average across K unique-opponent games; shaded bars show the shrinking 80% confidence range; dashed ticks mark true Lichess Elo.</figcaption>
 </figure>
 
-<p>How much better would 100 or 1,000 games be? Split-half reliability across the 288-player cohort gives a clean answer: after 20 games, over 95% of game-to-game noise is already gone. Even with infinite games, one player’s clock hits a hard ceiling around <strong>~74% variance explained</strong>. The missing ~26% is not noise—it is personality. Some 1200-rated blitz players fire off instant opening moves and premoves like candidate masters while blundering pieces; some 2400s play deliberately from move two like classical thinkers.</p>
+<p>How much better would 100 or 1,000 games be? Split-half reliability across the 288-player cohort gives a clean answer: after 20 games, over 95% of game-to-game noise is already gone. Even with infinite games, one player’s clock hits a hard ceiling around <strong>~74% variance explained</strong>. The missing ~26% is not noise—it is personality. Some 1100-rated blitz players fire off instant openings and premoves like candidate masters while blundering pieces; some 2400s play deliberately from move two like classical thinkers.</p>
 
 <h2>What 20 games actually buys you, in plain English</h2>
 
@@ -130,6 +265,37 @@
   </tbody>
 </table>
 
+<h2>Where in the game the signal lives (the inversion of Healey)</h2>
+
+<p>Cutting games into 15-move windows—and splitting moves by speed—exposes a sharp divergence between <em>identity</em> and <em>skill</em>. For board moves, opening repertoire is strongest and fades steadily across the game (<code>24.4% → 17.2% → 12.6% → 7.0%</code>). The clock peaks in the <strong>middlegame (moves 16–30)</strong>, right where critical tactical decisions appear.</p>
+
+<p>Even more striking is move speed. Healey found that for identifying <em>who</em> is playing, fast autopilot moves under one second carry nearly nine times more signal than slow <code>5+ s</code> thinks (<code>21.1%</code> vs. <code>2.4%</code>). For estimating <em>strength</em>, the exact opposite happens: <strong>slow moves (≥5 seconds) carry 83% of the single-game clock signal</strong> (<code>15.6% R²</code>), while fast <code>&lt;1 s</code> moves carry less than half (<code>9.2%</code>).</p>
+
+<figure class="ed-fig" id="fig-where">
+  <div class="ed-bar">
+    <span class="ed-title">Scanning the Master 2439 game: where clock skill lives</span>
+    <div class="ed-ctrl">
+      <button class="ed-btn" id="w-phase" aria-pressed="true">By phase (15-move windows)</button>
+      <button class="ed-btn" id="w-speed" aria-pressed="false">By speed (Fast &lt;1s vs. Slow ≥5s)</button>
+      <button class="ed-btn" id="w-play" aria-pressed="false">Pause</button>
+    </div>
+  </div>
+  <div class="ed-svg-wrap"><svg id="svg-where" class="ed-wide" viewBox="0 0 640 226" height="226"></svg></div>
+  <figcaption class="ed-cap" id="w-cap">Top strip: real think times across all 42 moves of the unseen 2439 Master game. Bottom: single-game test R² across 15-move windows (n = 2,358 sides with ≥45 moves).</figcaption>
+</figure>
+
+<h2>Four real moments on the board</h2>
+
+<p>Put the board back next to the clock, and the mechanism becomes unmistakable. Strong players are not simply faster everywhere—in <code>10+0</code> rapid, <code>2100+</code> players actually think <strong>longer</strong> in the middlegame than <code>&lt;1100</code> beginners (12.2 s vs. 11.1 s per move), while beginners resign with nearly five minutes untouched. What separates tiers across every time control—and even transfers zero-shot from <code>3+0</code> blitz to <code>10+0</code> rapid without retraining—is <strong>selectivity</strong>: turning routine moves into reflexes so you can invest twenty seconds when the game turns.</p>
+
+<figure class="ed-fig" id="fig-moments">
+  <div class="ed-bar">
+    <span class="ed-title">Four real test positions: why the clock works—and where it gets fooled</span>
+  </div>
+  <div class="ed-mgrid" id="moments-grid"></div>
+  <figcaption class="ed-cap">Four actual unseen Lichess 3+0 test positions oriented from the mover’s perspective. Arrows mark the move played; badges show exact 0.01 s think time.</figcaption>
+</figure>
+
 <h2>The clock beats Lichess accuracy—because it measures efficiency</h2>
 
 <p>The biggest surprise came when I compared the clock against Stockfish itself. Across 18,000 games annotated on every move with server Stockfish evaluations, watching <strong>only the 1-second clock</strong> (<code>21.7% R²</code> on a single game) outperformed knowing a player’s official <strong>Lichess Accuracy % and Average Centipawn Loss</strong> (<code>13.0% R²</code>).</p>
@@ -138,17 +304,13 @@
 
 <p>Why? Because rating is not just how accurately you play; it is <em>how cheaply</em> you play accurately. Across 170,000+ balanced middlegame positions, when an opponent suddenly blunders (≥150 centipawns), <code>&lt;1100</code> players barely change pace (<code>1.06×</code>), while <code>1900–2300+</code> players immediately hit the brakes (<code>1.29×</code>). And when they do invest more than five seconds, <code>2300+</code> players still blunder only <strong>5.3%</strong> of the time versus <strong>20.2%</strong> for beginners—nearly four times the return on thought.</p>
 
-<h2>Selectivity, not speed (the inversion of Healey)</h2>
+<h2>Hiding or faking your rating</h2>
 
-<p>Healey found that for <em>identifying</em> a player, fast autopilot moves under one second are gold, and slow thinking adds noise. For <em>skill</em>, the exact opposite is true: <strong>slow moves (≥5 seconds) carry 83% of the single-game clock signal</strong>, while fast <code>&lt;1 s</code> moves carry less than half.</p>
-
-<p>Strong players are not simply faster everywhere. In <code>1+0</code> bullet they are, because motor speed dominates. In <code>10+0</code> rapid, the curve flips: <code>2100+</code> players actually think <strong>longer</strong> in the middlegame than <code>&lt;1100</code> beginners (12.2 s vs. 11.1 s per move), while beginners resign with nearly five minutes still sitting on the clock. What rises monotonically across <em>every</em> time control—and even transfers zero-shot from <code>3+0</code> blitz to <code>10+0</code> rapid without retraining—is <strong>selectivity</strong>: knowing which moves deserve half a second and which deserve twenty.</p>
-
-<p>A simple perturbation proves it. Healey showed that adding <code>0–0.3 s</code> of random lag to every move completely broke player fingerprinting (from 45% down to 3%). On Elo estimation, that same jitter barely leaves a dent. Flatten a master’s move times to their own constant average—same number of moves, exact same total time spent, zero selectivity—and their predicted rating collapses by <strong>585 Elo</strong>.</p>
+<p>A simple counterfactual experiment confirms what the model relies on. Healey showed that adding <code>0–0.3 s</code> of random delay to every move destroyed player fingerprinting (from 45% down to 3%), because it scrambles mouse speed and premove timing. On Elo estimation, that same jitter barely leaves a dent. Flatten a master’s move times to their own constant average—same number of moves, exact same total clock spent, zero selectivity—and their predicted rating collapses by <strong>585 Elo</strong>.</p>
 
 <figure class="ed-fig" id="fig-cf">
   <div class="ed-bar">
-    <span class="ed-title">Faking or hiding your rating on the clock</span>
+    <span class="ed-title">Perturbing the 2439 Master’s clock</span>
     <div class="ed-ctrl">
       <button class="ed-btn" data-cf="0" aria-pressed="false">Original</button>
       <button class="ed-btn" data-cf="1" aria-pressed="false">+0–0.3 s lag</button>
@@ -156,7 +318,7 @@
       <button class="ed-btn" data-cf="3" aria-pressed="true">Flat pace (Gini = 0)</button>
     </div>
   </div>
-  <div class="ed-svg-wrap"><svg id="svg-cf" viewBox="0 0 640 182" height="182"></svg></div>
+  <div class="ed-svg-wrap"><svg id="svg-cf" class="ed-wide" viewBox="0 0 640 182" height="182"></svg></div>
   <figcaption class="ed-cap" id="cf-cap"></figcaption>
 </figure>
 
@@ -183,15 +345,234 @@
 
 <p>All data comes from public Lichess monthly dumps (October–November 2026, including 18,000 games with server Stockfish <code>[%eval]</code> annotations) and the public Lichess API for <code>0.01 s</code> centisecond clocks and the December 2026 cohort of 288 unseen players (240 with full 20 unique-opponent games across multiple days). Tournaments, berserking, bots, provisional ratings, and games under 20 moves were excluded. Three distinct model families—a Conformer with 4-head attentive pooling, a dilated TCN–BiGRU, and LightGBM on 145 domain features—all converged within ~2 Elo of each other and were combined via validation-fit stacking with split-conformal range calibration. Every figure above runs live on real unseen Lichess games from the test split.</p>
 
+<details class="ed-code">
+  <summary>See compressed core code (featurizer, Conformer-ECAPA, conformal range)</summary>
+<pre><code># Core clock-only Elo pipeline (PyTorch + Split-Conformal calibration)
+import numpy as np, torch, torch.nn as nn, torch.nn.functional as F
+
+def clock_channels(think_s, clk_s, base=180.0, L=60):
+    """One player's clock sequence -&gt; causal per-move timing channels (zero board info)."""
+    t, c = np.asarray(think_s[:L], np.float32), np.asarray(clk_s[:L], np.float32)
+    m = len(t)
+    run_med = np.array([np.median(t[:i + 1]) for i in range(m)], np.float32)
+    run_sum = np.cumsum(t) + 1e-4
+    idx = np.arange(m, dtype=np.float32)
+    feats = np.stack([
+        np.log1p(t), t / base, c / base, (t &lt;= 0.15).astype(np.float32), idx / L,
+        np.log1p(t) - np.log1p(run_med), t / (run_sum / (idx + 1.0)),
+        (t &gt;= 5.0).astype(np.float32), (c &lt; 30.0).astype(np.float32),
+    ], axis=-1)
+    out = np.zeros((L, feats.shape[-1]), np.float32)
+    out[:m] = feats
+    return out, m
+
+class ClockConformerECAPA(nn.Module):
+    """Multi-scale Conformer + 4-head attentive statistics pooling -&gt; (mu, sigma)."""
+    def __init__(self, n_in=16, d=128, n_heads=4, n_layers=4):
+        super().__init__()
+        self.proj = nn.Linear(n_in, d)
+        self.pos = nn.Parameter(torch.zeros(1, 60, d))
+        self.convs = nn.ModuleList([nn.Conv1d(d, d, 5, padding=2, groups=d) for _ in range(n_layers)])
+        self.layers = nn.ModuleList([
+            nn.TransformerEncoderLayer(d, n_heads, 4 * d, 0.15, batch_first=True, norm_first=True)
+            for _ in range(n_layers)
+        ])
+        self.att = nn.Sequential(nn.Linear(d, d // 2), nn.Tanh(), nn.Linear(d // 2, n_heads))
+        self.head = nn.Linear(2 * d * n_heads, 2)  # predicts Elo mean + log-variance
+
+    def forward(self, x, mask):
+        h = self.proj(x) + self.pos[:, :x.size(1)]
+        for conv, layer in zip(self.convs, self.layers):
+            h = h + F.silu(conv(h.transpose(1, 2)).transpose(1, 2))
+            h = layer(h, src_key_padding_mask=~mask)
+        w = self.att(h).masked_fill(~mask.unsqueeze(-1), -1e9).softmax(1)  # (B, L, H)
+        pooled = []
+        for k in range(w.size(-1)):
+            wk = w[:, :, k:k + 1]
+            mu = (h * wk).sum(1)
+            sd = (((h - mu[:, None]) ** 2 * wk).sum(1)).clamp(min=1e-5).sqrt()
+            pooled.extend([mu, sd])
+        out = self.head(torch.cat(pooled, -1))
+        return out[:, 0], F.softplus(out[:, 1]) + 0.05
+
+def beta_nll_huber(mu, sig, y, beta=0.5):
+    """Heteroscedastic Beta-NLL + Huber loss for well-calibrated uncertainty."""
+    nll = 0.5 * (torch.log(sig ** 2) + ((y - mu) ** 2) / (sig ** 2))
+    return ((sig.detach() ** (2 * beta)) * nll).mean() + 0.5 * F.huber_loss(mu, y, delta=250.0)
+
+def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
+    """Distribution-free 80% split-conformal Elo range (adaptive width per player)."""
+    scores = np.abs(val_y - val_mu) / val_sig
+    q = np.quantile(scores, min(1.0, (1 - alpha) * (1 + 1 / len(scores))))
+    return test_mu - q * test_sig, test_mu + q * test_sig</code></pre>
+</details>
+
 <script>
 (() => {
+  const DATA = {"games":[{"name":"Amateur (1055)","elo":1055,"opp":1055,"side":1,"eco":"C26","res":"1-0","term":"Time forfeit","id":"m4Oo3DwM","pred":[1774,1500,1609,1580,1524,1449,1376,1353,1313,1289,1271,1254,1235,1226,1220,1211,1203,1196,1193,1211,1219,1212,1206,1201,1201,1202,1269,1272,1272,1275,1269,1268],"plies":[["e2e4","e4",0.0,180.03,20,0,0,0,0],["g8f6","Nf6",0.0,180.03,20,0,0,0,0],["b1c3","Nc3",4.24,175.79,30,0,0,0,0],["e7e5","e5",7.2,172.83,22,0,0,0,0],["d2d4","d4",2.08,173.71,31,0,0,0,0],["d7d6","d6",3.68,169.15,28,0,0,0,0],["d4e5","dxe5",2.24,171.47,39,1,0,0,0],["d6e5","dxe5",0.96,168.19,32,1,-1,0,0],["d1d8","Qxd8+",1.36,170.11,41,9,0,0,1],["e8d8","Kxd8",1.6,166.59,1,9,-9,1,0],["g1f3","Nf3",3.12,166.99,33,0,0,0,0],["b8c6","Nc6",3.12,163.47,34,0,0,0,0],["f1b5","Bb5",2.48,164.51,35,0,0,0,0],["c6d4","Nd4",10.72,152.75,34,0,0,0,0],["e1g1","O-O",11.44,153.07,40,0,0,0,0],["c7c6","c6",8.56,144.19,37,0,0,0,0],["b5e2","Be2",16.88,136.19,34,0,0,0,0],["d4c2","Nxc2",2.96,141.23,39,1,0,0,0],["a1b1","Rb1",2.24,133.95,33,0,-1,0,0],["f8c5","Bc5",11.44,129.79,38,0,1,0,0],["a2a3","a3",11.84,122.11,32,0,-1,0,0],["b7b6","b6",15.52,114.27,43,0,1,0,0],["b2b4","b4",6.56,115.55,32,0,-1,0,0],["c5d4","Bd4",4.32,109.95,42,0,1,0,0],["f3d4","Nxd4",3.76,111.79,34,3,-1,0,0],["e5d4","exd4",5.12,104.83,37,3,-2,0,0],["c3d1","Nd1",5.2,106.59,34,0,-1,0,0],["h8e8","Re8",8.08,96.75,36,0,1,0,0],["e2d3","Bd3",2.88,103.71,30,0,-1,0,0],["c2a3","Nxa3",21.44,75.31,37,1,1,0,0],["c1a3","Bxa3",4.4,99.31,28,3,-2,0,0],["c8g4","Bg4",3.6,71.71,32,0,-1,0,0],["f2f3","f3",8.4,90.91,23,0,1,0,0],["g4e6","Be6",4.96,66.75,33,0,-1,0,0],["d1b2","Nb2",15.92,74.99,26,0,1,0,0],["b6b5","b5",8.4,58.35,33,0,-1,0,0],["g2g4","g4",10.0,64.99,23,0,1,0,0],["f6d7","Nd7",7.76,50.59,31,0,-1,0,0],["h2h3","h3",4.72,60.27,23,0,1,0,0],["d7b6","Nb6",20.08,30.51,30,0,-1,0,0],["f3f4","f4",1.68,58.59,23,0,1,0,0],["b6c4","Nc4",1.68,28.83,32,0,-1,0,0],["d3c4","Bxc4",4.24,54.35,23,3,1,0,0],["b5c4","bxc4",1.68,27.15,27,3,-4,0,0],["f1d1","Rfd1",29.92,24.43,22,0,1,0,0],["c4c3","c3",6.8,20.35,26,0,-1,0,0],["d1d4","Rxd4+",1.84,22.59,21,1,1,0,1],["d8c8","Kc8",3.76,16.59,5,0,-2,1,0],["b2c4","Nc4",0.88,21.71,27,0,2,0,0],["c3c2","c2",3.44,13.15,24,0,-2,0,0],["b1c1","Rc1",0.88,20.83,33,0,2,0,0],["e6c4","Bxc4",2.16,10.99,23,3,-2,0,0],["d4c4","Rxc4",1.04,19.79,24,3,-1,0,0],["e8d8","Rd8",1.51,9.48,23,0,-2,0,0],["c1c2","R1xc2",1.84,17.95,22,1,2,0,0],["d8d1","Rd1+",0.4,9.08,25,0,-3,0,1],["g1f2","Kf2",1.68,16.27,3,0,3,1,0],["d1d3","Rd3",1.82,7.26,29,0,-3,0,0],["a3b2","Bb2",2.88,13.39,22,0,3,0,0],["d3h3","Rxh3",1.71,5.55,29,1,-3,0,0],["c4c6","Rxc6+",1.44,11.95,25,1,2,0,1],["c8b7","Kb7",1.12,4.43,4,0,-3,1,0],["c6c7","Rc7+",1.76,10.19,35,0,3,0,1],["b7b6","Kb6",2.5,1.93,3,0,-3,1,0],["b2d4","Bd4+",1.15,9.04,34,0,3,0,1],["b6b5","Kb5",1.34,0.59,2,0,-3,1,0],["c2c5","R2c5+",1.19,7.85,37,0,3,0,1]]},{"name":"Club (1757)","elo":1757,"opp":1761,"side":0,"eco":"B00","res":"1-0","term":"Normal","id":"mGnoKZMq","pred":[1936,2024,1874,1793,1807,1744,1720,1667,1632,1590,1579,1570,1595,1589,1606,1594,1583,1592,1591,1582,1579,1584,1577,1603,1615,1608,1630,1657,1650,1644,1640,1635,1631,1625,1646,1659,1654,1666,1663,1683],"plies":[["e2e4","e4",0.0,180.03,20,0,0,0,0],["d7d5","d5",0.0,180.03,20,0,0,0,0],["e4d5","exd5",2.24,177.79,31,1,0,0,0],["d8d5","Qxd5",0.0,180.03,28,1,-1,0,0],["d2d4","d4",0.64,177.15,29,0,0,0,0],["b8c6","Nc6",1.44,178.59,45,0,0,0,0],["c1e3","Be3",1.68,175.47,36,0,0,0,0],["c8f5","Bf5",1.04,177.55,46,0,0,0,0],["c2c4","c4",1.6,173.87,37,0,0,0,0],["d5d7","Qd7",1.52,176.03,48,0,0,0,0],["b1c3","Nc3",1.12,172.75,37,0,0,0,0],["e7e6","e6",3.04,172.99,38,0,0,0,0],["g1f3","Nf3",2.4,170.35,43,0,0,0,0],["f8b4","Bb4",0.56,172.43,44,0,0,0,0],["a1c1","Rc1",1.92,168.43,34,0,0,0,0],["f7f6","f6",0.56,171.87,46,0,0,0,0],["f1e2","Be2",3.92,164.51,32,0,0,0,0],["g7g5","g5",0.48,171.39,46,0,0,0,0],["e1g1","O-O",3.68,160.83,32,0,0,0,0],["h7h5","h5",0.96,170.43,46,0,0,0,0],["d4d5","d5",5.68,155.15,34,0,0,0,0],["c6e5","Ne5",5.04,165.39,49,0,0,0,0],["f3e5","Nxe5",1.92,153.23,40,3,0,0,0],["f6e5","fxe5",0.0,165.39,47,3,-3,0,0],["e2h5","Bxh5+",8.16,145.07,39,1,0,0,1],["e8e7","Ke7",6.8,158.59,6,0,-1,1,0],["d5e6","dxe6",11.36,133.71,45,1,1,0,0],["d7e6","Qxe6",4.96,153.63,49,1,-2,0,0],["e3g5","Bxg5+",1.44,132.27,48,1,1,0,1],["g8f6","Nf6",2.56,151.07,3,0,-2,1,0],["h5f3","Bf3",11.6,120.67,47,0,2,0,0],["a8g8","Rag8",5.84,145.23,51,0,-2,0,0],["c3d5","Nd5+",2.4,118.27,44,0,2,0,1],["e7f7","Kf7",8.56,136.67,7,0,-2,1,0],["g5f6","Bxf6",2.64,115.63,40,3,2,0,0],["h8h6","Rh6",11.12,125.55,55,0,-5,0,0],["d5b4","Nxb4",13.12,102.51,40,3,5,0,0],["f7f6","Kxf6",9.84,115.71,51,3,-8,0,0],["f3d5","Bd5",1.52,100.99,38,0,5,0,0],["e6b6","Qb6",3.52,112.19,50,0,-5,0,0],["d5g8","Bxg8",2.96,98.03,36,5,5,0,0],["b6b4","Qxb4",5.6,106.59,38,3,-10,0,0],["d1d8","Qd8+",6.64,91.39,35,0,7,0,1],["f6g6","Kg6",3.84,102.75,3,0,-7,1,0],["d8c7","Qxc7",9.2,82.19,40,1,7,0,0],["f5e4","Be4",5.92,96.83,38,0,-8,0,0],["c7e5","Qxe5",4.96,77.23,38,1,8,0,0],["e4c6","Bc6",1.44,95.39,33,0,-9,0,0],["f1e1","Rfe1",23.28,53.95,47,0,9,0,0],["b4f8","Qf8",9.44,85.95,33,0,-9,0,0],["g8d5","Bd5",1.84,52.11,50,0,9,0,0],["h6h5","Rh5",4.32,81.63,35,0,-9,0,0],["e5e4","Qe4+",5.84,46.27,48,0,9,0,1],["h5f5","Rf5",1.92,79.71,6,0,-9,1,0],["d5c6","Bxc6",1.28,44.99,41,3,9,0,0],["b7c6","bxc6",1.6,78.11,28,3,-12,0,0],["e4c6","Qxc6+",1.2,43.79,39,1,9,0,1],["g6g5","Kg5",1.44,76.67,8,0,-10,1,0],["e1f1","Rf1",3.68,40.11,46,0,10,0,0],["f5c5","Rc5",6.08,70.59,32,0,-10,0,0],["c6e4","Qe4",3.68,36.43,38,0,10,0,0],["a7a5","a5",4.56,66.03,31,0,-10,0,0],["h2h4","h4+",1.76,34.67,41,0,10,0,1],["g5h6","Kh6",1.92,64.11,3,0,-10,1,0],["e4e6","Qe6+",4.64,30.03,40,0,10,0,1],["h6h5","Kh5",1.76,62.35,4,0,-10,1,0],["c1d1","Rcd1",4.88,25.15,40,0,10,0,0],["c5f5","Rf5",4.8,57.55,28,0,-10,0,0],["d1d4","Rd4",2.48,22.67,43,0,10,0,0],["a5a4","a4",3.68,53.87,27,0,-10,0,0],["e6e3","Qe3",1.28,21.39,45,0,10,0,0],["f8f6","Qf6",4.48,49.39,29,0,-10,0,0],["e3e2","Qe2+",1.04,20.35,44,0,10,0,1],["h5h6","Kh6",1.68,47.71,3,0,-10,1,0],["f1d1","Rfd1",2.32,18.03,40,0,10,0,0],["f5e5","Re5",15.84,31.87,30,0,-10,0,0],["d4d6","Rd6",0.64,17.39,39,0,10,0,0],["f6d6","Qxd6",3.92,27.95,20,5,-10,0,0],["d1d6","Rxd6+",1.68,15.71,33,9,5,0,1],["h6g7","Kg7",2.88,25.07,3,0,-14,1,0],["e2e5","Qxe5+",0.0,15.72,38,5,14,0,1]]},{"name":"Master (2439)","elo":2439,"opp":2390,"side":0,"eco":"A15","res":"1-0","term":"Normal","id":"m9XZcQoG","pred":[2107,2113,2084,2089,2092,2082,2088,2078,2096,2078,2064,2038,2027,2005,1967,1986,2020,2005,2001,1993,1968,2064,2201,2204,2203,2203,2202,2201,2205,2205,2206,2207,2206,2208,2207,2208,2212,2217,2218,2221,2222,2223],"plies":[["c2c4","c4",0.0,180.03,20,0,0,0,0],["g8f6","Nf6",0.0,180.03,20,0,0,0,0],["e2e3","e3",0.72,179.31,22,0,0,0,0],["g7g6","g6",0.88,179.15,22,0,0,0,0],["b1c3","Nc3",0.32,178.99,29,0,0,0,0],["f8g7","Bg7",0.0,179.15,23,0,0,0,0],["d1c2","Qc2",0.96,178.03,34,0,0,0,0],["d7d6","d6",0.0,179.15,26,0,0,0,0],["g1f3","Nf3",0.4,177.63,37,0,0,0,0],["e8g8","O-O",0.16,178.99,34,0,0,0,0],["b2b3","b3",0.4,177.23,38,0,0,0,0],["c7c5","c5",0.0,178.99,32,0,0,0,0],["c1b2","Bb2",0.88,176.35,37,0,0,0,0],["b8c6","Nc6",0.0,178.99,33,0,0,0,0],["a2a3","a3",0.32,176.03,40,0,0,0,0],["c8f5","Bf5",0.8,178.19,36,0,0,0,0],["f1d3","Bd3",0.88,175.15,39,0,0,0,0],["f5d3","Bxd3",1.44,176.75,41,3,0,0,0],["c2d3","Qxd3",0.0,175.15,33,3,-3,0,0],["a7a6","a6",1.68,175.07,34,0,0,0,0],["h2h4","h4",1.68,173.47,42,0,0,0,0],["h7h6","h6",1.6,173.47,35,0,0,0,0],["c3e2","Ne2",1.12,172.35,43,0,0,0,0],["d8c7","Qc7",3.44,170.03,35,0,0,0,0],["e2g3","Ng3",1.84,170.51,43,0,0,0,0],["a8d8","Rad8",1.92,168.11,40,0,0,0,0],["h4h5","h5",1.04,169.47,43,0,0,0,0],["g6g5","g5",1.04,167.07,35,0,0,0,0],["g3f5","Nf5",1.68,167.79,44,0,0,0,0],["c6e5","Ne5",5.52,161.55,34,0,0,0,0],["d3c2","Qc2",4.8,162.99,45,0,0,0,0],["e7e6","e6",12.96,148.59,35,0,0,0,0],["f5g7","Nxg7",11.84,151.15,44,3,0,0,0],["g8g7","Kxg7",1.44,147.15,34,3,-3,0,0],["h1h3","Rh3",25.44,125.71,40,0,0,0,0],["f6g8","Ng8",15.6,131.55,37,0,0,0,0],["c2e4","Qe4",16.4,109.31,38,0,0,0,0],["g8e7","Ne7",2.96,128.59,24,0,0,0,0],["f3e5","Nxe5",22.08,87.23,42,3,0,0,0],["f7f5","f5",1.44,127.15,31,0,-3,0,0],["e5g6","Ng6+",23.12,64.11,43,0,3,0,1],["e6e5","e5",2.8,124.35,5,0,-3,1,0],["e4c2","Qc2",4.64,59.47,44,0,3,0,0],["e7g6","Nxg6",4.16,120.19,31,3,-3,0,0],["h5g6","hxg6",0.0,59.47,34,3,0,0,0],["g7g6","Kxg6",0.88,119.31,29,1,-3,0,0],["e1c1","O-O-O",0.72,58.75,35,0,2,0,0],["b7b5","b5",1.84,117.47,31,0,-2,0,0],["d1h1","Rdh1",0.64,58.11,31,0,2,0,0],["f8h8","Rh8",1.2,116.27,33,0,-2,0,0],["g2g4","g4",0.96,57.15,33,0,2,0,0],["c7d7","Qd7",2.88,113.39,33,0,-2,0,0],["h3f3","Rf3",1.76,55.39,32,0,2,0,0],["d8f8","Rdf8",4.64,108.75,31,0,-2,0,0],["g4f5","gxf5+",1.2,54.19,32,1,2,0,1],["f8f5","Rxf5",1.04,107.71,6,1,-3,1,0],["c2e4","Qe4",0.88,53.31,31,0,2,0,0],["h8f8","Rf8",1.76,105.95,30,0,-2,0,0],["f3h3","Rfh3",2.8,50.51,38,0,2,0,0],["f8h8","Rh8",2.0,103.95,31,0,-2,0,0],["h3f3","Rf3",0.8,49.71,40,0,2,0,0],["h8f8","Rf8",5.2,98.75,30,0,-2,0,0],["h1g1","Rg1",0.56,49.15,38,0,2,0,0],["g6g7","Kg7",3.76,94.99,32,0,-2,0,0],["f3f5","Rxf5",1.52,47.63,37,5,2,0,0],["f8f5","Rxf5",2.0,92.99,31,5,-7,0,0],["g1g2","Rg2",1.36,46.27,38,0,2,0,0],["d7f7","Qf7",1.2,91.79,29,0,-2,0,0],["e4c6","Qc6",1.84,44.43,33,0,2,0,0],["b5c4","bxc4",1.36,90.43,30,1,-2,0,0],["c6d6","Qxd6",1.36,43.07,35,1,1,0,0],["c4b3","cxb3",1.12,89.31,25,1,-2,0,0],["b2e5","Bxe5+",1.44,41.63,35,1,1,0,1],["g7g8","Kg8",1.2,88.11,5,0,-2,1,0],["g2h2","Rh2",2.96,38.67,41,0,2,0,0],["f7c4","Qc4+",11.68,76.43,26,0,-2,0,1],["e5c3","Bc3",11.12,27.55,4,0,2,1,0],["c4f1","Qf1+",26.24,50.19,29,0,-2,0,1],["c1b2","Kb2",1.92,25.63,1,0,2,1,0],["f1d1","Qd1",0.72,49.47,28,0,-2,0,0],["d6e6","Qe6+",3.84,21.79,39,0,2,0,1],["f5f7","Rf7",2.88,46.59,3,0,-2,1,0],["e6e8","Qe8+",4.16,17.63,39,0,2,0,1],["f7f8","Rf8",3.18,43.41,2,0,-2,1,0],["e8g6","Qg6#",1.53,16.1,35,0,2,0,1]]}],"train":{"tiers":["<1100","1300\u20131500","1650\u20131850","2000\u20132200","2350+"],"tier":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4],"ep":[0,1,2,3,4,6,8,10,12],"r2":[0.0,10.2,14.5,13.9,18.7,20.2,20.0,21.5,21.6],"mae":[307.9,288.7,281.7,278.3,271.1,269.0,268.6,267.0,266.9],"p200":[57.9,67.3,67.1,67.1,68.4,69.2,69.5,69.6,69.5],"xy":[[[-0.17,-0.02],[-0.554,-0.413],[-0.129,0.781],[-0.206,-1.034],[-0.572,0.035],[-0.42,-0.029],[0.378,-1.741],[-0.127,-0.932],[-0.228,-1.009],[-0.315,-0.475],[-0.238,0.393],[-0.473,0.656],[-0.5,-0.249],[-0.373,0.412],[-0.307,-0.014],[-0.176,-0.155],[-0.286,0.185],[-0.152,0.672],[-0.265,0.191],[0.35,-0.655],[0.311,0.466],[-0.397,0.478],[-0.402,0.675],[0.405,0.57],[0.152,0.639],[-0.354,-0.741],[-0.016,0.502],[0.516,0.465],[-0.485,-0.58],[-0.003,0.485],[0.101,0.106],[0.192,0.637],[-0.144,0.144],[-0.307,0.146],[-0.458,-0.046],[0.068,0.574],[-0.124,0.273],[0.819,-0.072],[-0.718,-0.655],[0.39,0.549],[-0.14,0.572],[-0.073,-0.026],[0.086,0.072],[0.164,0.212],[-0.011,-1.429],[-0.198,-0.219],[-0.258,-0.075],[-0.202,0.423],[-0.217,0.286],[-0.121,0.422],[0.131,-0.004],[-0.203,-0.081],[-0.603,0.416],[-0.481,-1.056],[0.239,-1.176],[0.048,0.205],[0.107,-0.152],[-0.155,-0.463],[-0.158,-1.167],[0.328,0.142],[0.119,-1.697],[0.126,0.323],[-0.248,0.365],[0.604,-0.051],[-0.519,0.14],[0.018,0.273],[0.283,0.464],[0.651,-1.005],[-0.134,-0.618],[-0.032,0.627],[-0.106,0.117],[0.524,0.595],[0.167,0.389],[0.43,0.216],[0.608,0.023],[0.182,-0.316],[0.225,-0.451],[-0.039,-0.747],[0.222,0.147],[-0.402,-0.37],[-0.179,0.224],[0.404,0.615],[0.309,-0.112],[-0.16,-0.279],[0.32,-0.048],[-0.081,-1.138],[0.216,0.193],[-0.253,-0.38],[0.191,0.407],[0.159,-0.26],[-0.542,-0.534],[0.496,0.353],[0.113,0.428],[0.2,0.402],[-0.01,0.206],[-0.287,0.37],[0.32,-0.029],[0.076,-1.529],[0.237,0.523],[0.516,-0.183],[-0.113,-0.137],[0.293,0.18],[0.577,0.325],[-0.212,-0.549],[-0.343,-0.983],[0.413,0.324],[0.336,0.644],[0.236,0.451],[-0.151,-0.849],[0.704,0.218],[-0.383,0.22],[0.486,0.514],[0.05,-0.956],[-0.425,-0.045],[0.158,0.212],[0.67,0.182],[0.509,0.515],[0.433,0.667],[-0.062,-0.08],[-0.38,-0.108],[0.088,0.559],[-0.221,0.334],[0.138,-0.278],[0.637,0.501],[-0.184,0.529]],[[-0.789,-0.05],[-0.523,-0.139],[-0.57,0.91],[-0.551,-0.79],[-0.585,0.357],[-0.448,0.051],[0.914,-1.128],[-0.043,-0.703],[-0.252,-0.827],[-0.404,-0.476],[-0.176,0.481],[-0.753,0.993],[-0.947,-0.034],[-0.494,0.642],[-0.176,0.167],[-0.2,-0.221],[0.19,0.404],[-0.355,0.882],[-0.495,0.209],[0.247,-0.871],[0.065,0.135],[-0.68,0.73],[-0.472,1.006],[0.056,0.38],[-0.307,0.591],[-0.421,-0.528],[-0.729,0.371],[0.174,0.048],[-0.561,-0.303],[-0.173,0.323],[-0.057,-0.128],[-0.241,0.49],[-0.267,0.031],[-0.403,0.171],[-0.066,0.228],[-0.073,0.47],[-0.235,0.205],[0.629,-0.513],[-0.719,-0.174],[0.164,0.317],[-0.497,0.596],[-0.177,-0.062],[0.198,-0.178],[0.526,0.128],[0.179,-1.049],[0.119,-0.284],[0.318,0.199],[-0.255,0.552],[-0.693,0.231],[0.043,0.474],[-0.199,-0.306],[0.21,-0.006],[-0.607,0.844],[-0.647,-0.665],[0.51,-1.069],[0.302,0.096],[0.027,-0.412],[-0.19,-0.531],[-0.021,-0.922],[0.362,-0.141],[0.31,-1.205],[0.023,0.044],[-0.367,0.345],[0.253,-0.641],[-1.125,0.359],[-0.293,0.029],[0.423,0.323],[0.379,-1.153],[0.315,-0.453],[-0.447,0.552],[0.377,0.17],[0.461,0.375],[-0.589,0.095],[0.637,-0.055],[0.782,-0.293],[0.907,-0.157],[0.589,-0.533],[0.471,-0.641],[0.45,0.081],[0.385,0.088],[-0.345,0.16],[0.083,0.456],[0.476,-0.387],[0.17,-0.269],[0.76,-0.052],[0.14,-0.927],[0.239,-0.117],[0.169,-0.255],[-0.098,0.255],[0.246,-0.423],[-0.529,-0.264],[0.455,0.087],[0.536,0.462],[0.476,0.332],[0.002,0.011],[0.194,0.743],[0.733,-0.137],[0.004,-1.144],[-0.096,0.274],[0.754,-0.447],[0.194,-0.021],[0.336,-0.073],[0.971,0.17],[0.483,-0.206],[-0.372,-0.703],[0.559,0.141],[-0.209,0.395],[-0.044,0.192],[0.098,-0.639],[0.937,0.019],[-0.146,0.408],[0.009,0.165],[0.68,-0.609],[-0.649,0.064],[0.442,0.11],[1.096,0.024],[0.208,0.216],[0.568,0.6],[-0.2,-0.185],[-0.23,0.027],[0.286,0.528],[-0.149,0.424],[0.765,-0.147],[0.491,0.183],[-0.223,0.593]],[[-0.827,-0.084],[-0.208,-0.02],[-0.495,0.768],[-0.805,-0.931],[-0.106,0.443],[-0.301,0.103],[1.08,-0.874],[-0.094,-0.78],[-0.221,-0.833],[-0.31,-0.399],[-0.109,0.422],[-0.578,0.734],[-0.999,-0.124],[-0.35,0.566],[-0.007,0.223],[-0.119,-0.22],[0.447,0.58],[-0.259,0.757],[-0.29,0.259],[-0.218,-1.132],[-0.154,-0.004],[-0.541,0.629],[-0.14,0.922],[-0.326,0.273],[-0.516,0.418],[-0.349,-0.61],[-0.866,0.161],[-0.074,-0.01],[-0.255,-0.197],[-0.262,0.273],[-0.039,-0.114],[-0.399,0.375],[-0.35,-0.067],[-0.058,0.308],[0.359,0.477],[-0.127,0.472],[-0.294,0.165],[-0.026,-0.732],[-0.376,0.005],[-0.002,0.207],[-0.496,0.489],[-0.15,-0.113],[0.201,-0.063],[0.529,0.294],[0.003,-1.305],[0.269,-0.043],[0.702,0.45],[-0.24,0.512],[-0.632,0.166],[0.232,0.591],[-0.281,-0.372],[0.345,0.129],[-0.299,0.755],[-0.685,-0.721],[0.324,-1.19],[0.41,0.229],[-0.17,-0.458],[-0.234,-0.321],[-0.078,-1.131],[0.213,-0.055],[0.116,-1.628],[-0.082,0.027],[-0.24,0.388],[-0.305,-0.909],[-1.075,0.237],[-0.403,-0.103],[0.268,0.351],[-0.142,-1.575],[0.474,-0.22],[-0.49,0.485],[0.396,0.274],[0.227,0.291],[-0.871,0.009],[0.456,-0.071],[0.752,-0.166],[1.028,0.124],[0.718,-0.303],[0.559,-0.419],[0.43,0.098],[0.705,0.256],[-0.309,0.114],[-0.192,0.381],[0.628,-0.091],[0.294,-0.147],[0.764,0.034],[0.287,-0.719],[0.28,0.021],[0.265,-0.096],[-0.154,0.29],[-0.051,-0.545],[-0.369,-0.182],[0.189,-0.023],[0.597,0.518],[0.346,0.49],[0.096,0.124],[0.38,0.723],[0.725,-0.003],[-0.24,-1.539],[-0.277,0.161],[0.681,-0.346],[0.387,0.029],[0.365,0.02],[0.805,0.278],[0.588,-0.023],[-0.294,-0.662],[0.576,0.19],[-0.478,0.314],[-0.09,0.251],[0.556,-0.341],[0.681,-0.068],[0.151,0.53],[-0.328,-0.055],[0.8,-0.448],[-0.499,0.075],[0.501,0.194],[1.042,0.159],[-0.011,0.109],[0.3,0.48],[-0.041,-0.024],[0.106,0.208],[0.368,0.488],[0.058,0.433],[0.998,0.114],[0.131,0.013],[-0.202,0.54]],[[-0.731,0.079],[-0.228,0.015],[-0.489,0.794],[-0.762,-0.748],[-0.221,0.413],[-0.34,0.055],[1.018,-1.036],[-0.158,-0.771],[-0.033,-0.666],[-0.232,-0.462],[-0.315,0.421],[-0.632,0.777],[-1.0,-0.013],[-0.345,0.591],[0.101,0.231],[-0.004,-0.176],[0.272,0.47],[-0.263,0.745],[-0.223,0.227],[-0.191,-1.134],[-0.028,-0.005],[-0.557,0.677],[-0.228,0.942],[-0.557,0.321],[-0.536,0.439],[-0.203,-0.431],[-0.853,0.259],[-0.166,-0.057],[-0.285,-0.116],[-0.2,0.276],[0.085,-0.101],[-0.342,0.392],[-0.314,-0.038],[0.15,0.336],[0.271,0.392],[-0.203,0.463],[-0.229,0.218],[-0.277,-0.688],[-0.379,0.02],[0.054,0.173],[-0.447,0.505],[-0.072,-0.047],[0.347,-0.093],[0.714,0.277],[0.086,-1.323],[0.263,-0.146],[0.718,0.348],[-0.243,0.534],[-0.626,0.16],[0.227,0.539],[-0.131,-0.327],[0.275,0.06],[-0.346,0.76],[-0.603,-0.669],[0.385,-1.249],[0.483,0.145],[-0.041,-0.36],[-0.373,-0.321],[0.119,-1.117],[0.336,-0.038],[0.268,-1.599],[0.137,0.05],[-0.107,0.39],[-0.22,-0.916],[-1.041,0.384],[-0.279,-0.083],[0.11,0.309],[-0.011,-1.526],[0.458,-0.251],[-0.442,0.511],[0.231,0.212],[0.032,0.269],[-0.836,0.093],[0.741,-0.036],[0.923,-0.207],[0.962,-0.017],[0.772,-0.334],[0.525,-0.483],[0.453,0.047],[0.562,0.219],[-0.206,0.158],[-0.309,0.357],[0.763,-0.129],[0.232,-0.199],[0.742,-0.046],[0.279,-0.738],[0.396,-0.035],[0.421,-0.051],[-0.271,0.293],[-0.214,-0.628],[-0.355,-0.098],[0.096,-0.048],[0.551,0.44],[0.371,0.42],[0.338,0.151],[0.217,0.743],[0.902,-0.009],[-0.155,-1.446],[-0.301,0.172],[0.913,-0.314],[0.198,0.028],[0.406,-0.031],[0.822,0.171],[0.617,-0.071],[-0.26,-0.589],[0.365,0.123],[-0.51,0.323],[-0.094,0.22],[0.566,-0.36],[0.398,-0.148],[0.016,0.47],[-0.23,0.043],[0.621,-0.523],[-0.468,0.112],[0.595,0.125],[1.001,0.007],[-0.075,0.089],[0.001,0.454],[-0.06,-0.051],[0.107,0.135],[0.368,0.412],[0.073,0.403],[0.896,-0.004],[0.036,-0.009],[-0.146,0.578]],[[-0.747,0.023],[-0.231,0.066],[-0.341,0.665],[-0.908,-0.74],[-0.097,0.39],[-0.37,0.029],[0.827,-1.024],[-0.143,-0.799],[-0.242,-0.647],[-0.346,-0.422],[-0.065,0.346],[-0.688,0.559],[-1.063,-0.131],[-0.449,0.479],[-0.059,0.242],[-0.252,-0.232],[0.292,0.549],[-0.182,0.625],[-0.187,0.238],[-0.321,-1.035],[0.025,0.037],[-0.613,0.586],[-0.217,0.843],[-0.27,0.125],[-0.602,0.31],[-0.436,-0.458],[-0.862,0.175],[-0.006,-0.042],[-0.284,-0.122],[-0.372,0.258],[0.044,-0.069],[-0.492,0.336],[-0.494,-0.09],[-0.108,0.332],[0.219,0.464],[-0.036,0.524],[-0.355,0.206],[-0.053,-0.668],[-0.374,0.087],[0.182,0.166],[-0.558,0.391],[-0.188,-0.125],[0.25,0.006],[0.439,0.34],[-0.058,-1.17],[0.218,-0.039],[0.589,0.436],[-0.374,0.499],[-0.659,0.098],[0.217,0.58],[-0.227,-0.344],[0.347,0.149],[-0.488,0.717],[-0.81,-0.61],[0.31,-1.193],[0.466,0.227],[-0.226,-0.326],[-0.331,-0.26],[-0.052,-0.991],[0.168,-0.014],[0.106,-1.336],[-0.112,0.033],[-0.339,0.403],[-0.351,-0.856],[-1.048,0.262],[-0.414,-0.062],[0.32,0.368],[-0.086,-1.303],[0.501,-0.197],[-0.566,0.463],[0.406,0.279],[0.348,0.257],[-0.904,0.005],[0.591,0.008],[0.914,-0.173],[0.933,0.064],[0.747,-0.34],[0.568,-0.449],[0.485,0.124],[0.608,0.265],[-0.471,0.11],[-0.118,0.236],[0.649,-0.061],[0.308,-0.127],[0.915,-0.003],[0.213,-0.693],[0.401,0.062],[0.121,-0.032],[-0.1,0.279],[-0.182,-0.645],[-0.487,-0.045],[0.38,-0.024],[0.669,0.462],[0.401,0.557],[0.101,0.182],[0.39,0.667],[0.679,0.023],[-0.179,-1.244],[-0.13,0.145],[0.71,-0.277],[0.397,-0.015],[0.498,0.017],[0.973,0.233],[0.64,0.033],[-0.498,-0.637],[0.592,0.119],[-0.411,0.272],[0.037,0.297],[0.524,-0.398],[0.767,-0.127],[0.087,0.501],[-0.15,-0.019],[0.689,-0.584],[-0.519,0.027],[0.63,0.189],[1.043,0.078],[0.138,0.03],[0.374,0.404],[-0.084,-0.035],[0.002,0.186],[0.479,0.434],[0.054,0.379],[0.999,-0.001],[0.374,-0.016],[-0.33,0.548]],[[-0.712,0.193],[-0.274,-0.118],[-0.498,0.764],[-0.82,-0.573],[-0.085,0.298],[-0.441,-0.091],[0.836,-1.141],[0.041,-0.854],[-0.19,-0.741],[-0.285,-0.519],[-0.196,0.339],[-0.75,0.793],[-1.075,0.105],[-0.502,0.576],[0.016,0.209],[-0.136,-0.254],[0.114,0.411],[-0.306,0.763],[-0.151,0.14],[-0.18,-0.907],[-0.042,0.035],[-0.639,0.75],[-0.407,0.904],[-0.237,0.246],[-0.562,0.48],[-0.361,-0.534],[-0.846,0.377],[0.013,-0.053],[-0.354,-0.299],[-0.305,0.286],[0.03,-0.185],[-0.5,0.493],[-0.4,-0.049],[0.022,0.342],[0.158,0.276],[-0.115,0.536],[-0.362,0.312],[-0.072,-0.632],[-0.393,-0.066],[0.155,0.22],[-0.548,0.498],[-0.089,-0.087],[0.174,-0.094],[0.46,0.338],[0.12,-1.141],[0.125,-0.225],[0.439,0.368],[-0.425,0.593],[-0.687,0.082],[0.14,0.597],[-0.239,-0.443],[0.3,-0.023],[-0.559,0.781],[-0.703,-0.557],[0.42,-1.149],[0.392,0.116],[-0.151,-0.32],[-0.383,-0.327],[0.213,-0.966],[0.224,-0.058],[0.23,-1.293],[-0.061,-0.021],[-0.288,0.382],[-0.218,-0.683],[-1.084,0.511],[-0.309,-0.015],[0.223,0.462],[0.053,-1.169],[0.461,-0.464],[-0.553,0.535],[0.322,0.144],[0.323,0.317],[-0.893,0.229],[0.593,-0.003],[0.902,-0.17],[0.886,0.031],[0.702,-0.437],[0.561,-0.607],[0.468,0.124],[0.514,0.07],[-0.51,0.138],[-0.095,0.237],[0.581,-0.177],[0.289,-0.229],[0.948,-0.039],[0.284,-0.91],[0.378,0.005],[0.139,-0.179],[-0.062,0.375],[-0.079,-0.631],[-0.453,-0.122],[0.401,-0.071],[0.572,0.57],[0.274,0.509],[0.163,0.138],[0.271,0.712],[0.68,-0.013],[0.031,-1.175],[-0.093,0.213],[0.698,-0.342],[0.417,-0.03],[0.562,0.014],[0.919,0.352],[0.627,-0.164],[-0.386,-0.66],[0.649,0.198],[-0.472,0.355],[0.046,0.351],[0.557,-0.495],[0.8,-0.087],[-0.031,0.489],[-0.004,0.136],[0.745,-0.643],[-0.567,-0.081],[0.583,0.126],[1.023,0.156],[0.242,0.083],[0.346,0.567],[-0.15,-0.171],[-0.077,-0.056],[0.437,0.483],[-0.053,0.345],[0.997,0.045],[0.421,-0.02],[-0.348,0.611]],[[-0.478,0.07],[-0.294,-0.034],[-0.337,0.58],[-1.004,-0.792],[0.051,0.395],[-0.57,-0.152],[0.816,-0.959],[-0.251,-0.998],[-0.248,-0.629],[-0.435,-0.537],[-0.145,0.315],[-0.622,0.626],[-1.175,-0.178],[-0.387,0.348],[0.091,0.135],[-0.205,-0.252],[0.09,0.509],[-0.178,0.65],[-0.04,0.126],[-0.521,-1.026],[-0.104,0.005],[-0.55,0.658],[-0.425,0.834],[-0.135,0.216],[-0.383,0.293],[-0.445,-0.546],[-0.792,0.207],[0.143,0.02],[-0.409,-0.286],[-0.299,0.242],[0.015,-0.149],[-0.452,0.364],[-0.502,-0.125],[0.129,0.397],[0.185,0.4],[-0.067,0.555],[-0.36,0.233],[-0.222,-0.573],[-0.36,0.025],[0.129,0.205],[-0.384,0.378],[-0.006,-0.133],[0.096,-0.034],[0.58,0.335],[-0.193,-1.258],[0.115,-0.113],[0.467,0.443],[-0.346,0.435],[-0.761,-0.09],[0.189,0.574],[-0.354,-0.464],[0.348,0.073],[-0.494,0.795],[-0.869,-0.67],[0.244,-1.193],[0.432,0.156],[-0.247,-0.292],[-0.283,-0.236],[-0.133,-1.0],[0.235,-0.019],[-0.051,-1.445],[-0.144,-0.085],[-0.255,0.436],[-0.416,-0.724],[-0.964,0.314],[-0.366,-0.027],[0.22,0.481],[-0.237,-1.333],[0.402,-0.321],[-0.408,0.46],[0.374,0.27],[0.273,0.366],[-0.885,0.014],[0.558,0.08],[0.861,-0.046],[0.976,0.086],[0.728,-0.32],[0.582,-0.443],[0.508,0.153],[0.576,0.159],[-0.516,0.046],[-0.003,0.139],[0.678,-0.093],[0.287,-0.163],[0.965,0.054],[0.232,-0.741],[0.417,0.116],[0.14,-0.093],[0.078,0.387],[-0.387,-0.716],[-0.439,-0.041],[0.418,-0.056],[0.589,0.664],[0.248,0.495],[0.196,0.182],[0.363,0.737],[0.706,0.057],[-0.238,-1.343],[-0.012,0.198],[0.714,-0.227],[0.503,0.029],[0.609,0.078],[0.892,0.466],[0.636,-0.036],[-0.577,-0.717],[0.669,0.31],[-0.285,0.252],[0.097,0.41],[0.589,-0.388],[0.79,0.048],[0.004,0.544],[0.05,0.105],[0.708,-0.533],[-0.666,-0.168],[0.589,0.191],[1.099,0.312],[0.323,0.1],[0.33,0.59],[-0.043,-0.127],[-0.148,-0.03],[0.474,0.528],[0.027,0.31],[1.054,0.119],[0.378,-0.017],[-0.281,0.598]],[[-0.496,0.139],[-0.279,-0.084],[-0.382,0.538],[-0.906,-0.574],[0.077,0.33],[-0.557,-0.144],[0.926,-0.894],[-0.018,-0.813],[-0.275,-0.596],[-0.411,-0.492],[-0.136,0.322],[-0.634,0.632],[-1.104,0.013],[-0.456,0.365],[0.046,0.144],[-0.213,-0.221],[0.03,0.344],[-0.172,0.609],[-0.049,0.085],[-0.391,-0.866],[-0.085,-0.007],[-0.616,0.666],[-0.507,0.751],[-0.226,0.17],[-0.467,0.305],[-0.462,-0.492],[-0.83,0.252],[0.083,-0.007],[-0.394,-0.283],[-0.354,0.204],[-0.018,-0.163],[-0.523,0.317],[-0.535,-0.093],[0.087,0.322],[0.109,0.258],[-0.096,0.453],[-0.404,0.243],[-0.218,-0.485],[-0.394,-0.003],[0.024,0.163],[-0.448,0.403],[0.004,-0.093],[0.091,-0.089],[0.599,0.276],[-0.074,-1.069],[0.069,-0.178],[0.412,0.307],[-0.439,0.41],[-0.753,-0.033],[0.135,0.441],[-0.41,-0.443],[0.411,0.01],[-0.565,0.749],[-0.823,-0.504],[0.366,-1.022],[0.426,0.089],[-0.251,-0.279],[-0.346,-0.265],[-0.003,-0.858],[0.172,-0.094],[0.066,-1.273],[-0.178,-0.106],[-0.315,0.349],[-0.381,-0.661],[-0.987,0.418],[-0.425,-0.046],[0.167,0.364],[-0.108,-1.132],[0.404,-0.344],[-0.482,0.428],[0.338,0.194],[0.244,0.266],[-0.883,0.117],[0.594,0.036],[0.873,-0.061],[1.049,0.037],[0.756,-0.301],[0.56,-0.441],[0.549,0.117],[0.542,0.061],[-0.549,0.077],[-0.06,0.113],[0.716,-0.131],[0.296,-0.163],[1.026,0.088],[0.226,-0.749],[0.407,0.039],[0.116,-0.15],[0.023,0.373],[-0.236,-0.611],[-0.466,-0.029],[0.44,-0.019],[0.579,0.573],[0.217,0.348],[0.168,0.09],[0.429,0.706],[0.767,0.033],[-0.081,-1.154],[-0.055,0.163],[0.799,-0.174],[0.608,0.078],[0.657,0.091],[0.96,0.408],[0.652,-0.077],[-0.537,-0.641],[0.652,0.283],[-0.33,0.238],[0.03,0.305],[0.638,-0.347],[0.848,0.159],[-0.052,0.458],[0.044,0.144],[0.8,-0.457],[-0.681,-0.11],[0.62,0.134],[1.178,0.309],[0.321,0.163],[0.296,0.467],[-0.054,-0.113],[-0.214,-0.085],[0.521,0.475],[0.068,0.266],[1.121,0.131],[0.382,0.014],[-0.356,0.525]],[[-0.479,0.131],[-0.285,-0.071],[-0.394,0.536],[-0.9,-0.574],[0.067,0.335],[-0.552,-0.131],[0.909,-0.876],[-0.019,-0.803],[-0.274,-0.592],[-0.416,-0.479],[-0.13,0.327],[-0.637,0.632],[-1.089,0.02],[-0.451,0.362],[0.047,0.125],[-0.205,-0.22],[0.035,0.35],[-0.196,0.603],[-0.056,0.083],[-0.385,-0.863],[-0.064,-0.01],[-0.611,0.674],[-0.51,0.768],[-0.243,0.171],[-0.456,0.289],[-0.463,-0.486],[-0.813,0.25],[0.115,-0.013],[-0.394,-0.274],[-0.343,0.204],[-0.017,-0.172],[-0.511,0.3],[-0.525,-0.09],[0.082,0.323],[0.102,0.267],[-0.092,0.455],[-0.391,0.242],[-0.197,-0.479],[-0.396,0.008],[0.01,0.137],[-0.441,0.397],[0.006,-0.111],[0.107,-0.088],[0.604,0.255],[-0.091,-1.053],[0.066,-0.168],[0.415,0.301],[-0.434,0.399],[-0.744,-0.039],[0.128,0.435],[-0.41,-0.442],[0.401,0.018],[-0.569,0.762],[-0.823,-0.493],[0.361,-1.0],[0.437,0.087],[-0.244,-0.28],[-0.348,-0.264],[-0.014,-0.848],[0.185,-0.111],[0.044,-1.26],[-0.166,-0.118],[-0.315,0.361],[-0.371,-0.655],[-0.969,0.431],[-0.408,-0.046],[0.145,0.336],[-0.113,-1.121],[0.388,-0.334],[-0.475,0.423],[0.348,0.196],[0.219,0.245],[-0.867,0.113],[0.609,0.03],[0.864,-0.067],[1.039,0.041],[0.757,-0.292],[0.551,-0.431],[0.57,0.113],[0.525,0.06],[-0.544,0.075],[-0.057,0.081],[0.721,-0.137],[0.292,-0.16],[1.032,0.098],[0.208,-0.741],[0.419,0.032],[0.108,-0.15],[0.004,0.349],[-0.227,-0.6],[-0.469,-0.02],[0.447,-0.027],[0.572,0.55],[0.227,0.337],[0.177,0.079],[0.403,0.713],[0.769,0.022],[-0.086,-1.145],[-0.071,0.149],[0.811,-0.168],[0.601,0.107],[0.658,0.087],[0.963,0.405],[0.647,-0.072],[-0.528,-0.632],[0.621,0.276],[-0.336,0.219],[0.017,0.287],[0.636,-0.323],[0.85,0.174],[-0.054,0.473],[0.066,0.128],[0.786,-0.431],[-0.675,-0.1],[0.62,0.125],[1.196,0.311],[0.301,0.137],[0.271,0.448],[-0.055,-0.127],[-0.217,-0.078],[0.52,0.468],[0.068,0.268],[1.106,0.149],[0.39,0.006],[-0.353,0.527]]],"cents":[[[-0.188,0.123],[-0.067,0.021],[0.04,-0.153],[0.087,-0.118],[0.128,0.126]],[[-0.388,0.238],[-0.138,-0.003],[0.041,-0.198],[0.267,-0.126],[0.218,0.088]],[[-0.355,0.166],[-0.117,0.002],[-0.015,-0.21],[0.266,-0.071],[0.223,0.114]],[[-0.373,0.194],[-0.079,0.011],[0.005,-0.203],[0.271,-0.087],[0.176,0.085]],[[-0.395,0.13],[-0.131,0.024],[-0.026,-0.176],[0.275,-0.056],[0.276,0.078]],[[-0.401,0.211],[-0.129,0.009],[-0.012,-0.19],[0.266,-0.098],[0.276,0.067]],[[-0.385,0.119],[-0.138,0.001],[-0.055,-0.174],[0.268,-0.048],[0.31,0.103]],[[-0.388,0.143],[-0.158,-0.011],[-0.054,-0.167],[0.277,-0.061],[0.324,0.096]],[[-0.388,0.143],[-0.155,-0.012],[-0.052,-0.163],[0.276,-0.062],[0.318,0.095]]]},"moments":[{"tag":"Automatic reflex","who":"Master \u00b7 2439 Elo","mv":"10. Qxd3","t":0.0,"clk":175.15,"fen":"r2q1rk1/pp2ppbp/2np1np1/2p5/2P5/PPNbPN2/1BQP1PPP/R3K2R","from":"c2","to":"d3","flip":0,"note":"Instant 0.00 s premove recapture. Moves 2\u201310 average 0.54 s \u2014 banking 163 s for the middlegame.","tone":"accent"},{"tag":"Critical calculation","who":"Master \u00b7 2439 Elo","mv":"18. Rh3","t":25.44,"clk":125.71,"fen":"3r1r2/1pq2pk1/p2ppn1p/2p1n1pP/2P5/PP2PN2/1BQP1PP1/R3K2R","from":"h1","to":"h3","flip":0,"note":"Hits the brakes for 25.44 s to spot the quiet rook lift launching a decisive kingside attack.","tone":"ink"},{"tag":"Routine hesitation","who":"Amateur \u00b7 1055 Elo","mv":"7...Nd4","t":10.72,"clk":152.75,"fen":"r1bk1b1r/ppp2ppp/2n2n2/1B2p3/4P3/2N2N2/PPP2PPP/R1B1K2R","from":"c6","to":"d4","flip":1,"note":"Burns 10.72 s on move 7 of a quiet queenless opening \u2014 and eventually flags with 0.6 s left.","tone":"muted"},{"tag":"Where the clock is fooled","who":"1076 Elo (clock est. 2021)","mv":"17. g4??","t":2.88,"clk":167.71,"fen":"r4rk1/p1p3pp/2p2q2/5b2/4p3/4PN1P/PPP1Q1P1/3RR1K1","from":"g2","to":"g4","flip":0,"note":"Blitzed moves 2\u201310 in 0.48 s like a master, then hangs the f3 knight in 2.88 s and loses with 141 s left.","tone":"warn"}]};
   const ease = t => t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2;
   const lerp = (a, b, t) => a + (b - a)*t;
   const ACCENT = '#2b5b84', WARN = '#b33a3a';
+  const TIER_COL = ['#a6524b', '#c48a47', '#7b857c', '#4c7a9b', '#1e3f5c'];
+  const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
+
+  // Original minimalist Staunton-inspired geometric SVG pieces (0..45 viewBox)
+  function pieceSvg(ch) {
+    const isW = ch === ch.toUpperCase();
+    const k = ch.toUpperCase();
+    const fill = isW ? '#ffffff' : '#232323';
+    const str = '#1a1a1a';
+    const det = isW ? '#1a1a1a' : '#e8e6df';
+    const sw = isW ? '1.65' : '1.35';
+    const base = `<path d="M11 35.5 L34 35.5 L34.8 39 L10.2 39 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    if (k === 'P') {
+      return `<g stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="22.5" cy="14.5" r="4.6" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+        <path d="M18 20.5 Q22.5 19 27 20.5 L25.8 23.2 C26.8 28.4 29.8 32.5 32 35.5 L13 35.5 C15.2 32.5 18.2 28.4 19.2 23.2 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+        ${base}
+        ${!isW ? `<path d="M14.5 35.2 L30.5 35.2" stroke="${det}" stroke-width="1"/>` : ''}
+      </g>`;
+    }
+    if (k === 'R') {
+      return `<g stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.5 10.5 L16.8 10.5 L16.8 14 L20.2 14 L20.2 10.5 L24.8 10.5 L24.8 14 L28.2 14 L28.2 10.5 L32.5 10.5 L32.5 17.5 L29.5 19.5 L29.5 32.5 L32 35.5 L13 35.5 L15.5 32.5 L15.5 19.5 L12.5 17.5 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+        <path d="M15.5 19.5 L29.5 19.5 M15.5 32.5 L29.5 32.5" stroke="${det}" stroke-width="1.15"/>
+        ${base}
+      </g>`;
+    }
+    if (k === 'N') {
+      return `<g stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 9.5 L24.2 12 C30.5 13.5 33.6 20.5 32.8 35.5 L12.5 35.5 C13.5 29.5 18.5 26 20.2 21.8 L15.5 23.5 C12.4 24.1 10.8 22.1 11.6 19.5 L16.2 13.8 C17.8 11.8 19.3 10.4 21 9.5 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+        <circle cx="17.8" cy="15.8" r="1.15" fill="${det}"/>
+        <path d="M25 14.5 C28.5 17.5 29.8 23.5 29.2 31.5" fill="none" stroke="${det}" stroke-width="1.15"/>
+        ${base}
+      </g>`;
+    }
+    if (k === 'B') {
+      return `<g stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="22.5" cy="8.8" r="2.1" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+        <path d="M22.5 11 C16.6 14.2 15.2 20.8 16.8 27 L28.2 27 C29.8 20.8 28.4 14.2 22.5 11 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+        <path d="M22.5 15.6 L22.5 22.2 M19.6 18.9 L25.4 18.9" stroke="${det}" stroke-width="1.35"/>
+        <path d="M16 27 L29 27 L28 30.5 C29.2 33 31 34.4 33 35.5 L12 35.5 C14 34.4 15.8 33 17 30.5 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+        <path d="M16.8 30.2 L28.2 30.2" stroke="${det}" stroke-width="1.1"/>
+        ${!isW ? `<path d="M14.5 35.2 L30.5 35.2" stroke="${det}" stroke-width="1"/>` : ''}
+        ${base}
+      </g>`;
+    }
+    if (k === 'Q') {
+      return `<g stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.8 32.5 L9.8 15.8 L16.2 23.2 L15.8 12.2 L20.8 22.4 L22.5 10.8 L24.2 22.4 L29.2 12.2 L28.8 23.2 L35.2 15.8 L32.2 32.5 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+        <circle cx="9.5" cy="14.4" r="1.75" fill="${fill}" stroke="${str}" stroke-width="1.3"/>
+        <circle cx="15.8" cy="10.8" r="1.75" fill="${fill}" stroke="${str}" stroke-width="1.3"/>
+        <circle cx="22.5" cy="9.4" r="1.85" fill="${fill}" stroke="${str}" stroke-width="1.3"/>
+        <circle cx="29.2" cy="10.8" r="1.75" fill="${fill}" stroke="${str}" stroke-width="1.3"/>
+        <circle cx="35.5" cy="14.4" r="1.75" fill="${fill}" stroke="${str}" stroke-width="1.3"/>
+        <path d="M12.5 32.5 Q22.5 30.6 32.5 32.5 L33.2 35.5 L11.8 35.5 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+        ${!isW ? `<path d="M14 32.2 Q22.5 30.8 31 32.2" fill="none" stroke="${det}" stroke-width="1.1"/>` : ''}
+        ${base}
+      </g>`;
+    }
+    return `<g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22.5 6.2 L22.5 13.2 M19.2 9.2 L25.8 9.2" stroke="${str}" stroke-width="2" stroke-linecap="round"/>
+      <path d="M22.5 14 C16.2 12 10.2 16 11.4 23.4 C12.2 28.2 14.5 30.8 14.8 32.5 L30.2 32.5 C30.5 30.8 32.8 28.2 33.6 23.4 C34.8 16 28.8 12 22.5 14 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+      <path d="M22.5 14.5 L22.5 29.8" stroke="${det}" stroke-width="1.2"/>
+      <path d="M13.5 32.5 Q22.5 30.8 31.5 32.5 L32.8 35.5 L12.2 35.5 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+      ${!isW ? `<path d="M15 32.2 Q22.5 30.9 30 32.2" fill="none" stroke="${det}" stroke-width="1.1"/>` : ''}
+      ${base}
+    </g>`;
+  }
+
+  function parseFen(fen) {
+    const b = {};
+    const rows = fen.split('/');
+    for (let r = 0; r < 8; r++) {
+      let c = 0;
+      for (const ch of rows[r]) {
+        if (ch >= '1' && ch <= '8') c += +ch;
+        else { b['abcdefgh'[c] + (8 - r)] = ch; c++; }
+      }
+    }
+    return b;
+  }
+  function applyMove(b, uci, san) {
+    const nb = Object.assign({}, b);
+    const fr = uci.slice(0, 2), to = uci.slice(2, 4);
+    nb[to] = nb[fr]; delete nb[fr];
+    if (san === 'O-O' || san === 'O-O+' || san === 'O-O#') {
+      const rk = fr[1]; nb['f' + rk] = nb['h' + rk]; delete nb['h' + rk];
+    } else if (san === 'O-O-O' || san === 'O-O-O+' || san === 'O-O-O#') {
+      const rk = fr[1]; nb['d' + rk] = nb['a' + rk]; delete nb['a' + rk];
+    }
+    return nb;
+  }
+  function sqXY(sq, flip, sqSz, offX) {
+    const f = sq.charCodeAt(0) - 97, r = parseInt(sq[1], 10) - 1;
+    return [offX + (flip ? (7 - f) : f) * sqSz, (flip ? r : (7 - r)) * sqSz];
+  }
+  function fmtClk(sec) {
+    const s = Math.max(0, sec);
+    const m = Math.floor(s / 60), rem = s - m * 60;
+    return `${m}:${rem < 10 ? '0' : ''}${rem.toFixed(1)}`;
+  }
+
+  function renderBoardSvg(board, flip, hiFrom, hiTo, arrowColor, showCoords, glide) {
+    const sqSz = showCoords ? 40 : 32;
+    const offX = showCoords ? 16 : 0;
+    let s = '';
+    if (arrowColor) {
+      s += `<defs><marker id="arr-${arrowColor.replace('#','')}" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="${arrowColor}"/></marker></defs>`;
+    }
+    if (showCoords) {
+      s += `<rect x="0" y="0" width="336" height="336" fill="#faf9f5"/>`;
+    }
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const dark = (r + c) % 2 === 1;
+        s += `<rect x="${offX + c*sqSz}" y="${r*sqSz}" width="${sqSz}" height="${sqSz}" fill="${dark ? '#d7d3c8' : '#f3f1eb'}"/>`;
+      }
+    }
+    if (showCoords) {
+      s += `<rect x="${offX}" y="0" width="${sqSz*8}" height="${sqSz*8}" fill="none" stroke="var(--rule)"/>`;
+      for (let i = 0; i < 8; i++) {
+        const rk = flip ? (i + 1) : (8 - i);
+        const fl = 'abcdefgh'[flip ? (7 - i) : i];
+        s += `<text x="7.5" y="${i*sqSz + 24}" text-anchor="middle" font-size="12" font-family="var(--sans)" fill="#77746c">${rk}</text>`;
+        s += `<text x="${offX + i*sqSz + 20}" y="333" text-anchor="middle" font-size="12" font-family="var(--sans)" fill="#77746c">${fl}</text>`;
+      }
+    }
+    if (hiFrom) {
+      const [x, y] = sqXY(hiFrom, flip, sqSz, offX);
+      s += `<rect x="${x}" y="${y}" width="${sqSz}" height="${sqSz}" fill="${arrowColor || ACCENT}" opacity="0.22"/>`;
+    }
+    if (hiTo) {
+      const [x, y] = sqXY(hiTo, flip, sqSz, offX);
+      s += `<rect x="${x}" y="${y}" width="${sqSz}" height="${sqSz}" fill="${arrowColor || ACCENT}" opacity="0.34"/>`;
+    }
+    const sc = sqSz / 45;
+    for (const sq in board) {
+      if (glide && sq === glide.from) continue;
+      const [x, y] = sqXY(sq, flip, sqSz, offX);
+      s += `<g transform="translate(${x},${y}) scale(${sc.toFixed(4)})">${pieceSvg(board[sq])}</g>`;
+    }
+    if (glide) {
+      const [x1, y1] = sqXY(glide.from, flip, sqSz, offX);
+      const [x2, y2] = sqXY(glide.to, flip, sqSz, offX);
+      const gx = lerp(x1, x2, glide.u), gy = lerp(y1, y2, glide.u);
+      s += `<g transform="translate(${gx.toFixed(1)},${gy.toFixed(1)}) scale(${sc.toFixed(4)})">${pieceSvg(glide.piece)}</g>`;
+    }
+    if (arrowColor && hiFrom && hiTo) {
+      const [x1, y1] = sqXY(hiFrom, flip, sqSz, offX), [x2, y2] = sqXY(hiTo, flip, sqSz, offX);
+      const half = sqSz / 2, cx1 = x1 + half, cy1 = y1 + half, cx2 = x2 + half, cy2 = y2 + half;
+      const dx = cx2 - cx1, dy = cy2 - cy1, d = Math.hypot(dx, dy) || 1;
+      const ex = cx2 - (dx / d) * 6, ey = cy2 - (dy / d) * 6;
+      s += `<line x1="${cx1}" y1="${cy1}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${arrowColor}" stroke-width="4.2" stroke-linecap="round" opacity="0.82" marker-end="url(#arr-${arrowColor.replace('#','')})"/>`;
+    }
+    return s;
+  }
 
   function onVisibleLoop(el, stepFn) {
     let vis = false, last = 0;
-    const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) last = performance.now(); }, { threshold: 0.1 });
+    const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) last = performance.now(); }, { threshold: 0.08 });
     io.observe(el);
     function tick(now) {
       if (vis) { const dt = Math.min(0.05, (now - last) / 1000); last = now; stepFn(dt); }
@@ -200,18 +581,263 @@
     requestAnimationFrame(tick);
   }
 
-  const GAMES = [
-    { name: 'Amateur (1055)', elo: 1055,
-      t: [7.2,3.68,0.96,1.6,3.12,10.72,8.56,2.96,11.44,15.52,4.32,5.12,8.08,21.44,3.6,4.96,8.4,7.76,20.08,1.68,1.68,6.8,3.76,3.44,2.16,1.51,0.4,1.82,1.71,1.12,2.5,1.34],
-      pred: [1774,1500,1609,1580,1524,1449,1376,1353,1313,1289,1271,1254,1235,1226,1220,1211,1203,1196,1193,1211,1219,1212,1206,1201,1201,1202,1269,1272,1272,1275,1269,1268] },
-    { name: 'Club (1757)', elo: 1757,
-      t: [2.24,0.64,1.68,1.6,1.12,2.4,1.92,3.92,3.68,5.68,1.92,8.16,11.36,1.44,11.6,2.4,2.64,13.12,1.52,2.96,6.64,9.2,4.96,23.28,1.84,5.84,1.28,1.2,3.68,3.68,1.76,4.64,4.88,2.48,1.28,1.04,2.32,0.64,1.68,0.0],
-      pred: [1936,2024,1874,1793,1807,1744,1720,1667,1632,1590,1579,1570,1595,1589,1606,1594,1583,1592,1591,1582,1579,1584,1577,1603,1615,1608,1630,1657,1650,1644,1640,1635,1631,1625,1646,1659,1654,1666,1663,1683] },
-    { name: 'Master (2439)', elo: 2439,
-      t: [0.72,0.32,0.96,0.4,0.4,0.88,0.32,0.88,0.0,1.68,1.12,1.84,1.04,1.68,4.8,11.84,25.44,16.4,22.08,23.12,4.64,0.0,0.72,0.64,0.96,1.76,1.2,0.88,2.8,0.8,0.56,1.52,1.36,1.84,1.36,1.44,2.96,11.12,1.92,3.84,4.16,1.53],
-      pred: [2107,2113,2084,2089,2092,2082,2088,2078,2096,2078,2064,2038,2027,2005,1967,1986,2020,2005,2001,1993,1968,2064,2201,2204,2203,2203,2202,2201,2205,2205,2206,2207,2206,2208,2207,2208,2212,2217,2218,2221,2222,2223] }
-  ];
+  // Precompute all board positions for each of the 3 games
+  const GAMES = DATA.games.map(g => {
+    const boards = [parseFen(START_FEN)];
+    let cur = boards[0];
+    const ownThinks = [];
+    const ownPlyIdx = [];
+    g.plies.forEach((p, idx) => {
+      cur = applyMove(cur, p[0], p[1]);
+      boards.push(cur);
+      const side = idx % 2, mvNo = Math.floor(idx / 2) + 1;
+      if (side === g.side && mvNo >= 2) {
+        ownThinks.push(p[2]);
+        ownPlyIdx.push(idx);
+      }
+    });
+    return Object.assign({}, g, { boards, ownThinks, ownPlyIdx });
+  });
 
+  // =========================================================================
+  // FIG 1: LIVE ANIMATED CHESSBOARD + 5 CLOCK NUMBERS + BOARD FACTS + ELO
+  // =========================================================================
+  let gIdx = 2, ply = 2, gPlay = true, gHidden = false, gAcc = 0, gSlide = 1;
+  function setGame(idx) {
+    gIdx = idx; ply = 3; gAcc = 0; gSlide = 1;
+    document.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.g === idx));
+    drawBoardFig();
+  }
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => setGame(+b.dataset.g));
+  document.getElementById('b-hide').onclick = () => {
+    gHidden = !gHidden;
+    document.getElementById('b-hide').setAttribute('aria-pressed', gHidden);
+    document.getElementById('b-hide').textContent = gHidden ? 'Show board' : 'Hide board';
+    document.getElementById('b-veil').classList.toggle('on', gHidden);
+    document.getElementById('b-facts').classList.toggle('dim', gHidden);
+    document.getElementById('b-facts-note').textContent = gHidden ? 'hidden (clock-only view)' : 'hidden from clock model';
+  };
+  document.getElementById('b-play').onclick = () => {
+    gPlay = !gPlay;
+    document.getElementById('b-play').textContent = gPlay ? 'Pause' : 'Play';
+  };
+  document.getElementById('b-prev').onclick = () => { gPlay = false; gSlide = 1; document.getElementById('b-play').textContent = 'Play'; ply = Math.max(0, ply - 1); drawBoardFig(); };
+  document.getElementById('b-next').onclick = () => { gPlay = false; gSlide = 0; document.getElementById('b-play').textContent = 'Play'; ply = Math.min(GAMES[gIdx].plies.length - 1, ply + 1); drawBoardFig(); };
+
+  function drawBoardOnly() {
+    const g = GAMES[gIdx], flip = g.side === 1, p = g.plies[ply], uci = p[0];
+    const fr = uci.slice(0, 2), to = uci.slice(2, 4);
+    const prevB = g.boards[ply];
+    const glide = (gSlide < 1 && prevB[fr] && p[1].indexOf('O-O') !== 0)
+      ? { from: fr, to, piece: prevB[fr], u: ease(gSlide) }
+      : null;
+    document.getElementById('svg-board').innerHTML = renderBoardSvg(
+      glide ? prevB : g.boards[ply + 1], flip, fr, to, null, true, glide
+    );
+  }
+
+  function drawBoardFig() {
+    const g = GAMES[gIdx];
+    const p = g.plies[ply];
+    const uci = p[0], san = p[1], think = p[2], leg = p[4], cap = p[5], mat = p[6], chk = p[7] || p[8];
+    const mvNo = Math.floor(ply / 2) + 1, turnSide = ply % 2;
+
+    // Clocks for white & black up to current ply
+    let clkW = 180.0, clkB = 180.0;
+    for (let i = 0; i <= ply; i++) {
+      if (i % 2 === 0) clkW = g.plies[i][3]; else clkB = g.plies[i][3];
+    }
+    const myClk = g.side === 0 ? clkW : clkB, oppClk = g.side === 0 ? clkB : clkW;
+    document.getElementById('b-top-lbl').textContent = `${g.side === 0 ? 'Black' : 'White'} · Opp (${g.opp})`;
+    document.getElementById('b-bot-lbl').textContent = `${g.side === 0 ? 'White' : 'Black'} · ${g.name}`;
+    document.getElementById('b-top-clk').textContent = fmtClk(oppClk);
+    document.getElementById('b-bot-clk').textContent = fmtClk(myClk);
+    document.getElementById('b-top-bar').classList.toggle('active', turnSide !== g.side);
+    document.getElementById('b-bot-bar').classList.toggle('active', turnSide === g.side);
+
+    // Render SVG chessboard (with smooth piece glide)
+    drawBoardOnly();
+    document.getElementById('b-mv-lbl').textContent = `${mvNo}.${turnSide === 0 ? ' ' : '..'}${san} · ${think.toFixed(2)} s`;
+
+    // Find latest own move (move >= 2) for the 5 clock numbers & prediction
+    let ownIdx = -1;
+    for (let i = 0; i < g.ownPlyIdx.length; i++) {
+      if (g.ownPlyIdx[i] <= ply) ownIdx = i; else break;
+    }
+    const ownP = ownIdx >= 0 ? g.plies[g.ownPlyIdx[ownIdx]] : g.plies[g.side];
+    const oThink = ownIdx >= 0 ? ownP[2] : 0.0;
+    const oClk = ownP[3];
+    const oMvNo = ownIdx >= 0 ? ownIdx + 2 : 1;
+    const oInst = ownIdx >= 0 && oThink <= 0.15;
+
+    document.getElementById('b-turn-tag').textContent = `Own move #${oMvNo} (${ownP[1]})`;
+    document.getElementById('nf-0').style.width = `${Math.min(100, (Math.sqrt(oThink) / Math.sqrt(26)) * 100).toFixed(1)}%`;
+    document.getElementById('nv-0').textContent = `${oThink.toFixed(2)} s`;
+    document.getElementById('nf-1').style.width = `${Math.min(100, (oThink / 180) * 100 * 6).toFixed(1)}%`;
+    document.getElementById('nv-1').textContent = `${((oThink / 180) * 100).toFixed(1)}%`;
+    document.getElementById('nf-2').style.width = `${Math.max(0, Math.min(100, (oClk / 180) * 100)).toFixed(1)}%`;
+    document.getElementById('nv-2').textContent = `${oClk.toFixed(1)} s`;
+    document.getElementById('nf-3').style.width = oInst ? '100%' : '0%';
+    document.getElementById('nv-3').textContent = oInst ? 'yes' : 'no';
+    document.getElementById('nf-4').style.width = `${Math.min(100, (oMvNo / 50) * 100).toFixed(1)}%`;
+    document.getElementById('nv-4').textContent = `${oMvNo}`;
+
+    // Board facts for current ply
+    const capNames = {0: 'none', 1: 'pawn', 3: 'minor', 5: 'rook', 9: 'queen'};
+    document.getElementById('bf-leg').textContent = `${leg}`;
+    document.getElementById('bf-cap').textContent = capNames[cap] || `${cap}`;
+    document.getElementById('bf-chk').textContent = chk ? 'yes' : 'no';
+    document.getElementById('bf-mat').textContent = `${mat >= 0 ? '+' : ''}${mat}`;
+
+    // Mini timeline + Elo curve
+    const M = g.ownThinks.length, cur = Math.max(0, ownIdx);
+    const lx = 26, lw = 166, cw = lw / M, baseY = 104, maxH = 74;
+    const hFn = t => Math.max(2, Math.min(maxH, (Math.sqrt(t) / Math.sqrt(26)) * maxH));
+    let s = `<text x="${lx}" y="13" font-size="12" font-family="var(--sans)" fill="var(--muted)">Think times (√s)</text>`;
+    [1, 10, 25].forEach(tv => {
+      const y = baseY - hFn(tv);
+      s += `<line x1="${lx}" x2="${lx+lw}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,2"/>`;
+      s += `<text x="${lx-4}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">${tv}</text>`;
+    });
+    for (let j = 0; j < M; j++) {
+      const h = hFn(g.ownThinks[j]), x = lx + j*cw + 0.5, seen = j <= cur && ownIdx >= 0;
+      const fill = seen ? (j === cur ? 'var(--ink)' : ACCENT) : 'var(--rule)';
+      s += `<rect x="${x.toFixed(1)}" y="${(baseY-h).toFixed(1)}" width="${Math.max(1.8, cw-1.4).toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="${fill}" opacity="${seen ? 0.88 : 0.55}"/>`;
+    }
+    s += `<line x1="${lx}" x2="${lx+lw}" y1="${baseY}" y2="${baseY}" stroke="var(--rule)"/>`;
+
+    const rx = 232, rw = 142, ry = 22, rh = 82, lo = 900, hi = 2600;
+    const sx = i => rx + (i / (M - 1)) * rw;
+    const sy = v => ry + rh - ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * rh;
+    s += `<text x="${rx}" y="13" font-size="12" font-family="var(--sans)" fill="var(--muted)">Clock-only Elo</text>`;
+    [1000, 1750, 2500].forEach(v => {
+      s += `<line x1="${rx}" x2="${rx+rw}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,2"/>`;
+      s += `<text x="${rx-4}" y="${(sy(v)+4).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">${v}</text>`;
+    });
+    s += `<line x1="${rx}" x2="${rx+rw}" y1="${sy(g.elo).toFixed(1)}" y2="${sy(g.elo).toFixed(1)}" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3,2"/>`;
+    if (ownIdx >= 0) {
+      const pts = g.pred.slice(0, cur + 1).map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+      s += `<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${pts}"/>`;
+      const pCur = g.pred[cur];
+      s += `<circle cx="${sx(cur).toFixed(1)}" cy="${sy(pCur).toFixed(1)}" r="3.8" fill="var(--ink)"/>`;
+      s += `<text x="${rx+rw}" y="122" text-anchor="end" font-size="12" font-family="ui-monospace,monospace" font-weight="600" fill="var(--ink)">Est. ${pCur} (true ${g.elo})</text>`;
+      document.getElementById('g-est').textContent = `Clock estimate: ${pCur} Elo (true: ${g.elo})`;
+    } else {
+      document.getElementById('g-est').textContent = `Clock estimate: waiting for move 2… (true: ${g.elo})`;
+    }
+    document.getElementById('svg-game').innerHTML = s;
+    document.getElementById('g-move').textContent = `Ply ${ply+1} / ${g.plies.length} · ${g.eco} (${g.res}, ${g.term.toLowerCase()})`;
+  }
+  drawBoardFig();
+  onVisibleLoop(document.getElementById('fig-board'), dt => {
+    if (gSlide < 1) {
+      gSlide = Math.min(1, gSlide + dt / 0.18);
+      drawBoardOnly();
+    }
+    if (!gPlay) return;
+    gAcc += dt;
+    const stepDur = 0.52;
+    if (gAcc >= stepDur) {
+      gAcc = 0;
+      ply = ply >= GAMES[gIdx].plies.length - 1 ? 0 : ply + 1;
+      gSlide = ply === 0 ? 1 : 0;
+      drawBoardFig();
+    }
+  });
+
+  // =========================================================================
+  // FIG 2: REAL EPOCH 0 -> 12 PCA CLOUD (125 UNSEEN GAMES, 5 ELO BANDS)
+  // =========================================================================
+  const TR = DATA.train;
+  const nSnap = TR.ep.length;
+  let trPos = 0, trPlay = true, trHold = 0;
+  document.querySelectorAll('[data-ep]').forEach(b => b.onclick = () => {
+    const targetEp = +b.dataset.ep;
+    const idx = TR.ep.indexOf(targetEp);
+    if (idx >= 0) { trPos = idx; trPlay = false; document.getElementById('tr-play').textContent = 'Play'; drawTrain(); }
+  });
+  document.getElementById('tr-play').onclick = () => {
+    trPlay = !trPlay;
+    document.getElementById('tr-play').textContent = trPlay ? 'Pause' : 'Play';
+  };
+  function drawTrain() {
+    const fIdx = Math.min(nSnap - 1, Math.floor(trPos));
+    const cIdx = Math.min(nSnap - 1, fIdx + 1);
+    const u = ease(trPos - fIdx);
+    const curEp = Math.round(lerp(TR.ep[fIdx], TR.ep[cIdx], u));
+    const curR2 = lerp(TR.r2[fIdx], TR.r2[cIdx], u);
+    const curMae = lerp(TR.mae[fIdx], TR.mae[cIdx], u);
+    const curP200 = lerp(TR.p200[fIdx], TR.p200[cIdx], u);
+
+    document.querySelectorAll('[data-ep]').forEach(b => {
+      const ep = +b.dataset.ep;
+      const active = Math.abs(curEp - ep) <= (ep === 0 || ep === 1 ? 0 : 1);
+      b.setAttribute('aria-pressed', active && curEp === ep);
+    });
+
+    const W = 640, H = 232, px = 14, py = 26, pw = 396, ph = 188;
+    const sx = x => px + ((x + 1.12) / 2.24) * pw;
+    const sy = y => py + ph - ((y + 1.12) / 2.24) * ph;
+    let s = '';
+    s += `<text x="${px}" y="15" font-size="12" font-family="var(--sans)" fill="var(--muted)">125 unseen test games (2D PCA of clock representation)</text>`;
+    s += `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="#faf9f5" stroke="var(--rule)" rx="2"/>`;
+    s += `<line x1="${px}" x2="${px+pw}" y1="${sy(0).toFixed(1)}" y2="${sy(0).toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
+    s += `<line x1="${sx(0).toFixed(1)}" x2="${sx(0).toFixed(1)}" y1="${py}" y2="${py+ph}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
+
+    // Points
+    const A = TR.xy[fIdx], B = TR.xy[cIdx];
+    for (let i = 0; i < A.length; i++) {
+      const x = sx(lerp(A[i][0], B[i][0], u)), y = sy(lerp(A[i][1], B[i][1], u));
+      s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.1" fill="${TIER_COL[TR.tier[i]]}" opacity="0.58"/>`;
+    }
+    // Centroids + crisp pill labels
+    const CA = TR.cents[fIdx], CB = TR.cents[cIdx];
+    const lblDy = [-14, 18, -14, 18, -14];
+    for (let t = 0; t < 5; t++) {
+      const cx = sx(lerp(CA[t][0], CB[t][0], u)), cy = sy(lerp(CA[t][1], CB[t][1], u));
+      s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6" fill="#fff" stroke="${TIER_COL[t]}" stroke-width="2.4"/>`;
+      const ly = Math.max(py + 14, Math.min(py + ph - 6, cy + lblDy[t]));
+      s += `<text x="${cx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="12" font-family="var(--sans)" font-weight="600" fill="${TIER_COL[t]}" stroke="#faf9f5" stroke-width="3" paint-order="stroke">${TR.tiers[t]}</text>`;
+    }
+
+    // Right panel: Val R² curve
+    const rx = 448, rw = 180, ry = 36, rh = 138;
+    const rxFn = ep => rx + (ep / 12) * rw;
+    const ryFn = r2 => ry + rh - (Math.max(0, Math.min(25, r2)) / 25) * rh;
+    s += `<text x="${rx}" y="15" font-size="12" font-family="var(--sans)" fill="var(--muted)">Validation R² (unseen)</text>`;
+    [0, 10, 20].forEach(v => {
+      s += `<line x1="${rx}" x2="${rx+rw}" y1="${ryFn(v).toFixed(1)}" y2="${ryFn(v).toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
+      s += `<text x="${rx-6}" y="${(ryFn(v)+4).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">${v}%</text>`;
+    });
+    const fullPts = TR.ep.map((ep, i) => `${rxFn(ep).toFixed(1)},${ryFn(TR.r2[i]).toFixed(1)}`).join(' ');
+    s += `<polyline fill="none" stroke="var(--rule)" stroke-width="2" points="${fullPts}"/>`;
+    const seenPts = TR.ep.slice(0, fIdx + 1).map((ep, i) => `${rxFn(ep).toFixed(1)},${ryFn(TR.r2[i]).toFixed(1)}`);
+    seenPts.push(`${rxFn(lerp(TR.ep[fIdx], TR.ep[cIdx], u)).toFixed(1)},${ryFn(curR2).toFixed(1)}`);
+    s += `<polyline fill="none" stroke="var(--ink)" stroke-width="2.2" points="${seenPts.join(' ')}"/>`;
+    s += `<circle cx="${rxFn(lerp(TR.ep[fIdx], TR.ep[cIdx], u)).toFixed(1)}" cy="${ryFn(curR2).toFixed(1)}" r="4.4" fill="var(--ink)"/>`;
+    s += `<text x="${rx}" y="${ry+rh+18}" font-size="12" font-family="var(--sans)" fill="var(--muted)">Ep 0</text>`;
+    s += `<text x="${rx+rw}" y="${ry+rh+18}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">Ep 12</text>`;
+    s += `<text x="${rx+rw}" y="${ry+rh+36}" text-anchor="end" font-size="12" font-family="ui-monospace,monospace" font-weight="600" fill="var(--ink)">Pair ≥200: ${curP200.toFixed(1)}%</text>`;
+
+    document.getElementById('svg-train').innerHTML = s;
+    document.getElementById('tr-ep').textContent = `Epoch ${curEp} / 12`;
+    document.getElementById('tr-met').textContent = `Val R²: ${curR2.toFixed(1)}% · Val MAE: ${Math.round(curMae)} Elo`;
+  }
+  drawTrain();
+  onVisibleLoop(document.getElementById('fig-train'), dt => {
+    if (!trPlay) return;
+    if (trPos >= nSnap - 1) {
+      trHold += dt;
+      if (trHold >= 2.2) { trHold = 0; trPos = 0; drawTrain(); }
+      return;
+    }
+    trPos = Math.min(nSnap - 1, trPos + dt * 1.15);
+    drawTrain();
+  });
+
+  // =========================================================================
+  // FIG 3: 5 UNSEEN PLAYERS LOCKING IN (1 -> 20 GAMES)
+  // =========================================================================
   const FIVE = [
     { lbl: 'Player A', elo: 896,
       self: [758,1425,1231,514,1264,1589,1564,942,892,795,937,632,182,1000,788,805,820,797,1319,508],
@@ -229,64 +855,6 @@
       self: [2451,2623,1819,2016,2456,1957,2251,3097,2809,2806,2364,2538,1832,2929,1996,2577,2464,1698,2550,2201],
       both: [2893,2705,2297,2425,2331,1923,1882,3027,2954,2543,2105,3035,2195,3077,2387,2791,2516,2228,2510,2914] }
   ];
-
-  let gIdx = 2, gPlay = true, gStep = 0;
-  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
-    gIdx = +b.dataset.g; gStep = 0;
-    document.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', x === b));
-    drawGame();
-  });
-  document.getElementById('g-play').onclick = () => { gPlay = !gPlay; document.getElementById('g-play').textContent = gPlay ? 'Pause' : 'Play'; };
-  function drawGame() {
-    const g = GAMES[gIdx], M = g.t.length, cur = Math.min(M - 1, Math.floor(gStep));
-    const W = 640, H = 205, lx = 34, lw = 316, cw = lw / M, baseY = 172, maxH = 136;
-    const hFn = t => Math.max(2, Math.min(maxH, (Math.sqrt(t) / Math.sqrt(26)) * maxH));
-    let s = '';
-    s += `<text x="${lx}" y="16" font-size="12" font-family="var(--sans)" fill="var(--muted)">Think time per move (√ scale)</text>`;
-    [1, 10, 25].forEach(tv => {
-      const y = baseY - hFn(tv);
-      s += `<line x1="${lx}" x2="${lx+lw}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
-      s += `<text x="${lx-6}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">${tv}s</text>`;
-    });
-    for (let j = 0; j < M; j++) {
-      const h = hFn(g.t[j]), x = lx + j*cw + 1, seen = j <= cur;
-      const fill = seen ? (j === cur ? 'var(--ink)' : ACCENT) : 'var(--rule)';
-      s += `<rect x="${x.toFixed(1)}" y="${(baseY-h).toFixed(1)}" width="${Math.max(2, cw-2.2).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${fill}" opacity="${seen ? 0.85 : 0.6}"/>`;
-    }
-    s += `<line x1="${lx}" x2="${lx+lw}" y1="${baseY}" y2="${baseY}" stroke="var(--rule)"/>`;
-    const curX = lx + (cur + 0.5)*cw;
-    s += `<line x1="${curX.toFixed(1)}" x2="${curX.toFixed(1)}" y1="26" y2="${baseY+4}" stroke="var(--ink)" stroke-width="1.3"/>`;
-    s += `<text x="${lx}" y="${H-10}" font-size="12" font-family="var(--sans)" fill="var(--muted)">Move 2</text>`;
-    s += `<text x="${lx+lw}" y="${H-10}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">Move ${M+1}</text>`;
-
-    const rx = 404, rw = 226, ry = 32, rh = 140, lo = 900, hi = 2600;
-    const sx = i => rx + (i / (M - 1)) * rw;
-    const sy = v => ry + rh - ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * rh;
-    s += `<text x="${rx}" y="16" font-size="12" font-family="var(--sans)" fill="var(--muted)">Clock-only Elo estimate</text>`;
-    [1000, 1500, 2000, 2500].forEach(v => {
-      s += `<line x1="${rx}" x2="${rx+rw}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
-      s += `<text x="${rx-6}" y="${(sy(v)+4).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">${v}</text>`;
-    });
-    s += `<line x1="${rx}" x2="${rx+rw}" y1="${sy(g.elo).toFixed(1)}" y2="${sy(g.elo).toFixed(1)}" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4,3"/>`;
-    s += `<text x="${rx+rw}" y="${(sy(g.elo)-5).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">True: ${g.elo}</text>`;
-    const pts = g.pred.slice(0, cur + 1).map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
-    s += `<polyline fill="none" stroke="var(--ink)" stroke-width="2.1" points="${pts}"/>`;
-    const pCur = g.pred[cur];
-    s += `<circle cx="${sx(cur).toFixed(1)}" cy="${sy(pCur).toFixed(1)}" r="4.2" fill="var(--ink)"/>`;
-    s += `<text x="${rx+rw}" y="${H-10}" text-anchor="end" font-size="12" font-family="ui-monospace,monospace" font-weight="600" fill="var(--ink)">Est. ${pCur}</text>`;
-
-    document.getElementById('svg-game').innerHTML = s;
-    document.getElementById('g-move').textContent = `Move ${cur+2} of ${M+1} · thought ${g.t[cur].toFixed(2)} s`;
-    document.getElementById('g-est').textContent = `Clock estimate: ${pCur} Elo (true: ${g.elo})`;
-  }
-  drawGame();
-  onVisibleLoop(document.getElementById('fig-game'), dt => {
-    if (!gPlay) return;
-    gStep += dt * 4.5;
-    if (gStep >= GAMES[gIdx].t.length + 10) gStep = 0;
-    drawGame();
-  });
-
   let cMode = 'self', cPlay = true, cK = 1, cAcc = 0;
   document.getElementById('c-self').onclick = () => { cMode = 'self'; document.getElementById('c-self').setAttribute('aria-pressed','true'); document.getElementById('c-both').setAttribute('aria-pressed','false'); drawConv(); };
   document.getElementById('c-both').onclick = () => { cMode = 'both'; document.getElementById('c-both').setAttribute('aria-pressed','true'); document.getElementById('c-self').setAttribute('aria-pressed','false'); drawConv(); };
@@ -332,7 +900,109 @@
     if (cAcc >= 0.45) { cAcc = 0; cK = cK >= 25 ? 1 : cK + 1; drawConv(); }
   });
 
-  const baseT = GAMES[2].t;
+  // =========================================================================
+  // FIG 4: WHERE IN THE GAME THE SIGNAL LIVES (SCANNING PLAYHEAD)
+  // =========================================================================
+  const masterT = GAMES[2].ownThinks; // 42 moves
+  const PHASES = [
+    { lbl: 'Moves 1–15', lo: 0, hi: 14, mov: 24.4, clk: 9.8 },
+    { lbl: 'Moves 16–30', lo: 14, hi: 29, mov: 17.2, clk: 10.9 },
+    { lbl: 'Moves 31–45', lo: 29, hi: 42, mov: 12.6, clk: 8.1 },
+    { lbl: 'Last 15', lo: 27, hi: 42, mov: 7.0, clk: 5.8 }
+  ];
+  const SPEEDS = [
+    { lbl: 'Fast (<1 s)', test: t => t < 1, mov: 17.4, clk: 9.2 },
+    { lbl: 'Medium (1–5 s)', test: t => t >= 1 && t < 5, mov: 24.7, clk: 13.4 },
+    { lbl: 'Slow (≥5 s)', test: t => t >= 5, mov: 18.9, clk: 15.6 }
+  ];
+  let wMode = 'phase', wIdx = 1, wPlay = true, wAcc = 0;
+  document.getElementById('w-phase').onclick = () => {
+    wMode = 'phase'; wIdx = 1; wAcc = 0;
+    document.getElementById('w-phase').setAttribute('aria-pressed', 'true');
+    document.getElementById('w-speed').setAttribute('aria-pressed', 'false');
+    document.getElementById('w-cap').textContent = 'Top strip: real think times across all 42 moves of the unseen 2439 Master game. Bottom: single-game test R² across 15-move windows (n = 2,358 sides with ≥45 moves).';
+    drawWhere();
+  };
+  document.getElementById('w-speed').onclick = () => {
+    wMode = 'speed'; wIdx = 2; wAcc = 0;
+    document.getElementById('w-speed').setAttribute('aria-pressed', 'true');
+    document.getElementById('w-phase').setAttribute('aria-pressed', 'false');
+    document.getElementById('w-cap').textContent = 'The inversion of Healey: slow moves (≥5 s) carry 83% of the full single-game clock signal (15.6% R²), whereas fast autopilot moves (<1 s) carry only 9.2%.';
+    drawWhere();
+  };
+  document.getElementById('w-play').onclick = () => { wPlay = !wPlay; document.getElementById('w-play').textContent = wPlay ? 'Pause' : 'Play'; };
+
+  function drawWhere() {
+    const W = 640, H = 226, pL = 16, pR = 16, stripW = W - pL - pR, n = masterT.length, cw = stripW / n;
+    const baseY = 86, maxH = 56;
+    const hFn = t => Math.max(2, Math.min(maxH, (Math.sqrt(t) / Math.sqrt(26)) * maxH));
+    const items = wMode === 'phase' ? PHASES : SPEEDS;
+    const cur = items[wIdx % items.length];
+
+    let s = '';
+    s += `<text x="${pL}" y="15" font-size="12" font-family="var(--sans)" fill="var(--muted)">Master 2439 · 42 moves · active slice: <tspan fill="var(--ink)" font-weight="600">${cur.lbl}</tspan></text>`;
+    if (wMode === 'phase') {
+      const bx = pL + cur.lo * cw, bw = (cur.hi - cur.lo) * cw;
+      s += `<rect x="${bx.toFixed(1)}" y="24" width="${bw.toFixed(1)}" height="${baseY-24}" fill="${ACCENT}" opacity="0.11" rx="2"/>`;
+    }
+    for (let i = 0; i < n; i++) {
+      const h = hFn(masterT[i]), x = pL + i * cw + 1;
+      const hit = wMode === 'phase' ? (i >= cur.lo && i < cur.hi) : cur.test(masterT[i]);
+      s += `<rect x="${x.toFixed(1)}" y="${(baseY-h).toFixed(1)}" width="${Math.max(2.5, cw-2.4).toFixed(1)}" height="${h.toFixed(1)}" rx="1.2" fill="${hit ? 'var(--ink)' : '#c7c5be'}" opacity="${hit ? 0.92 : 0.45}"/>`;
+    }
+    s += `<line x1="${pL}" x2="${W-pR}" y1="${baseY}" y2="${baseY}" stroke="var(--rule)"/>`;
+
+    // Bottom grouped comparison columns
+    const colW = stripW / items.length, barBase = 200, barMax = 76;
+    // Legend
+    s += `<rect x="${pL}" y="102" width="10" height="10" rx="1.5" fill="#c7c5be"/>`;
+    s += `<text x="${pL+15}" y="111" font-size="12" font-family="var(--sans)" fill="var(--muted)">Moves / board only (R²)</text>`;
+    s += `<rect x="${pL+168}" y="102" width="10" height="10" rx="1.5" fill="${ACCENT}"/>`;
+    s += `<text x="${pL+183}" y="111" font-size="12" font-family="var(--sans)" fill="var(--ink)" font-weight="600">Own clock only (R²)</text>`;
+
+    items.forEach((it, idx) => {
+      const act = idx === (wIdx % items.length);
+      const cx = pL + idx * colW + colW / 2;
+      const hm = (it.mov / 28) * barMax, hc = (it.clk / 28) * barMax;
+      if (act) s += `<rect x="${(cx - colW*0.42).toFixed(1)}" y="118" width="${(colW*0.84).toFixed(1)}" height="102" rx="3" fill="#f7f6f1" stroke="var(--rule)"/>`;
+      s += `<rect x="${(cx - 28).toFixed(1)}" y="${(barBase - hm).toFixed(1)}" width="24" height="${hm.toFixed(1)}" rx="1.5" fill="#c7c5be" opacity="${act ? 0.95 : 0.6}"/>`;
+      s += `<text x="${(cx - 16).toFixed(1)}" y="${(barBase - hm - 5).toFixed(1)}" text-anchor="middle" font-size="12" font-family="ui-monospace,monospace" fill="var(--muted)">${it.mov.toFixed(1)}%</text>`;
+      s += `<rect x="${(cx + 4).toFixed(1)}" y="${(barBase - hc).toFixed(1)}" width="24" height="${hc.toFixed(1)}" rx="1.5" fill="${act ? 'var(--ink)' : ACCENT}" opacity="${act ? 0.95 : 0.65}"/>`;
+      s += `<text x="${(cx + 16).toFixed(1)}" y="${(barBase - hc - 5).toFixed(1)}" text-anchor="middle" font-size="12" font-family="ui-monospace,monospace" font-weight="600" fill="${act ? 'var(--ink)' : ACCENT}">${it.clk.toFixed(1)}%</text>`;
+      s += `<text x="${cx.toFixed(1)}" y="216" text-anchor="middle" font-size="12" font-family="var(--sans)" font-weight="${act ? '600' : '400'}" fill="${act ? 'var(--ink)' : 'var(--muted)'}">${it.lbl}</text>`;
+    });
+    document.getElementById('svg-where').innerHTML = s;
+  }
+  drawWhere();
+  onVisibleLoop(document.getElementById('fig-where'), dt => {
+    if (!wPlay) return;
+    wAcc += dt;
+    if (wAcc >= 1.85) { wAcc = 0; wIdx = (wIdx + 1) % (wMode === 'phase' ? PHASES.length : SPEEDS.length); drawWhere(); }
+  });
+
+  // =========================================================================
+  // FIG 5: FOUR REAL MINI-CHESSBOARDS GALLERY
+  // =========================================================================
+  const mGrid = document.getElementById('moments-grid');
+  const arrowCols = { accent: ACCENT, ink: '#1a1a1a', muted: '#6b6a64', warn: WARN };
+  mGrid.innerHTML = DATA.moments.map(m => {
+    const svg = renderBoardSvg(parseFen(m.fen), m.flip === 1, m.from, m.to, arrowCols[m.tone] || ACCENT, false);
+    return `<div class="ed-mcard">
+      <div class="ed-mhead"><span class="ed-mtag">${m.tag}</span><span class="ed-mwho">${m.who}</span></div>
+      <div class="ed-mbody">
+        <div class="ed-mboard"><svg viewBox="0 0 256 256" role="img" aria-label="${m.mv}">${svg}</svg></div>
+        <div class="ed-mtext">
+          <span class="ed-mmove ${m.tone}">${m.mv} · ${m.t.toFixed(2)} s</span>
+          <div>${m.note}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // =========================================================================
+  // FIG 6: COUNTERFACTUAL PERTURBATION DUAL-STRIP MORPH
+  // =========================================================================
+  const baseT = GAMES[2].ownThinks;
   const meanT = baseT.reduce((a, b) => a + b, 0) / baseT.length;
   const prng = seed => { let x = seed; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; };
   const r1 = prng(2026);
