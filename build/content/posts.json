@@ -5,7 +5,7 @@
     "description": "How accurately can you estimate a chess player's rating if you hide the board completely and only watch the clock?",
     "published": "2026-12-26T22:00:00.000Z",
     "updated": null,
-    "minutes": 7,
+    "minutes": 5,
     "tags": [
       "data-analysis",
       "research",

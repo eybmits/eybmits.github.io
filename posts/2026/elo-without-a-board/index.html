@@ -30,7 +30,7 @@
 </header>
 <div class="wrap">
 <article class="row post">
-<div class="label"><time datetime="2026-12-26T22:00:00.000Z">26 Dec 2026</time><br>7 min read</div>
+<div class="label"><time datetime="2026-12-26T22:00:00.000Z">26 Dec 2026</time><br>5 min read</div>
 <div class="body">
 <h1>Elo Without a Board</h1>
 <p class="lede">How accurately can you estimate a chess player&#x27;s rating if you hide the board completely and only watch the clock?</p>
@@ -125,26 +125,26 @@
 .ed-details pre{margin:12px 0 0;padding:14px 16px;background:#f7f6f2;border:1px solid var(--rule);border-radius:4px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.55;color:var(--ink)}
 </style>
 
-<p>Andrew Healey recently <a href="https://healeycodes.com/fingerprinting-chess-players-by-their-move-timings">showed</a> that you can identify titled chess players solely from the rhythm of their move timings—no board, no pieces, not a single move on screen.</p>
+<p>Andrew Healey recently <a href="https://healeycodes.com/fingerprinting-chess-players-by-their-move-timings">showed</a> that you can identify titled chess players from the rhythm of their move timings alone—no board, no pieces, no moves.</p>
 
-<p>That raises an even simpler question: does the clock only tell you <em>who</em> is playing, or does it also tell you <em>how good</em> they are?</p>
+<p>That raises a second question: does the clock only reveal <em>who</em> is playing, or also <em>how good</em> they are?</p>
 
-<p>To find out without fooling myself, I gathered over <strong>160,000 real Lichess games</strong>, held out a fresh group of players from a later month that the models had never seen, and trained neural networks to guess a player’s rating from their clock alone.</p>
+<p>I trained models on over 160,000 Lichess games, held out players from a later month the models had never seen, and asked them to guess rating from the clock alone.</p>
 
-<div class="glance" aria-label="Headline takeaways after 20 unseen games">
+<div class="glance" aria-label="Headline results after 20 unseen games">
   <div><b>9 in 10</b><span>picks the stronger stranger (200 Elo apart)</span></div>
   <div><b>~180 Elo</b><span>typical error from your clock alone</span></div>
-  <div><b>96%</b><span>right chess tier—or at worst one next to it</span></div>
+  <div><b>96%</b><span>exact chess tier, or one next to it</span></div>
   <div><b>+530 Elo</b><span>clock gap at identical move accuracy</span></div>
 </div>
 
-<p>The short answer is surprising: <strong>the clock knows far more about skill than you would expect—and for the exact opposite reason than fingerprinting.</strong></p>
+<p>The clock reveals far more about skill than I expected—and for the opposite reason than player fingerprinting.</p>
 
 <h2>Turning a game into numbers</h2>
 
-<p>A program does not watch wooden pieces slide across a board. To make a game readable, each move is turned into a handful of numbers. For our clock-only model, a move boils down to just five basic facts: how long the player thought, what fraction of their three minutes that took, how much time remained, whether it was an instant premove, and which move of the game it was.</p>
+<p>A program does not watch pieces move across squares. For the clock model, each move becomes five numbers: how long the player thought, that fraction of three minutes, time remaining, whether it was an instant premove, and the move number.</p>
 
-<p>Click <strong>Hide board</strong> below to see what the model actually sees. Even with every piece covered up, the rhythm of quick reflexes and long middlegame pauses starts separating amateurs from masters move by move.</p>
+<p>Click <em>Hide board</em> below to see what the model gets. Even with every piece covered, the contrast between quick opening moves and longer middlegame pauses starts separating amateurs from masters.</p>
 
 <figure class="ed-fig" id="fig-board">
   <div class="ed-bar">
@@ -214,11 +214,11 @@
   <figcaption class="ed-cap">Real unseen 3-minute blitz games from Lichess. Toggle <em>Hide board</em> to see what the clock model works with while its Elo guess updates move by move underneath.</figcaption>
 </figure>
 
-<h2>How training sorts clocks by strength</h2>
+<h2>Sorting clocks by strength</h2>
 
-<p>To turn forty moves into a single rating guess, our model reads the whole game at once so every move has context. Pausing for 20 seconds in a sharp middlegame means something completely different from hesitating for 10 seconds on move seven.</p>
+<p>A sequence network reads every move of a game together so each pause has context. Spending twenty seconds in a sharp middlegame means something different from hesitating for ten seconds on move seven.</p>
 
-<p>Before training starts, unseen games from beginners and masters sit jumbled together. After twelve passes over earlier games, the model gently pulls unseen clocks apart along a clean strength line—beginner on the left, master on the right.</p>
+<p>Before training, beginners and masters sit jumbled together. Over twelve passes on earlier games, the model pulls unseen clocks apart along a single strength axis.</p>
 
 <figure class="ed-fig" id="fig-train">
   <div class="ed-bar">
@@ -237,11 +237,11 @@
   <figcaption class="ed-cap">125 unseen games (25 per rating band) projected into 2D as the model learns. Ringed dots show each group’s center; the right curve tracks how often the model picks the stronger stranger from just one game.</figcaption>
 </figure>
 
-<h2>From one game to twenty—and the human ceiling</h2>
+<h2>Twenty games</h2>
 
-<p>A single game is noisy: one strange opening or tactical slip throws the guess off by about <strong>250 Elo</strong> on average. Across <strong>twenty games</strong> against twenty different opponents, that noise melts away. Watching only your own clock drops the typical error to around <strong>180 Elo</strong>.</p>
+<p>One game is noisy: an odd opening or quick blunder throws the guess off by ~250 Elo. Over twenty games against twenty different opponents, the noise fades. From your clock alone, the typical error drops to ~180 Elo, and the model picks the stronger of two strangers (200 Elo apart) nine times out of ten.</p>
 
-<p>Allow <strong>both displays of the physical chess clock</strong>—still with zero view of the board—and the error shrinks further to <strong>~140 Elo</strong>, beating a neural network that sees every piece and move on the board. (To be fair, Lichess matches opponents of similar strength, so seeing the opponent’s clock gives a second independent sample of the same rating neighborhood.)</p>
+<p>Watching both sides of the physical chess clock brings the error down to ~140 Elo—outperforming a network that sees every piece on the board. Lichess pairs opponents of similar strength, so the opponent’s clock gives a second reading of the same neighborhood.</p>
 
 <figure class="ed-fig" id="fig-conv">
   <div class="ed-bar">
@@ -254,21 +254,12 @@
   </div>
   <div class="ed-svg-wrap"><svg id="svg-conv" class="ed-wide" viewBox="0 0 640 234"></svg></div>
   <div class="ed-readout"><span id="c-k">Games watched: <strong>1 / 20</strong></span><span id="c-err">Average error across these 5 players: —</span></div>
-  <figcaption class="ed-cap">Each row is a real unseen player. Faint dots are individual games, the dark circle is the running estimate, the shaded bar is the honest 80% range, and the dashed line is their true Lichess rating.</figcaption>
+  <figcaption class="ed-cap">Each row is a real unseen player. Faint dots are individual games, the dark circle is the running estimate, the shaded bar is the 80% range, and the dashed line is their true Lichess rating.</figcaption>
 </figure>
 
-<p>Would watching 100 or 1,000 games make the clock perfect? No. By twenty games, almost all game-to-game noise is already gone. What remains is personality: some 1100-rated blitz players fire off fast openings and premoves like masters while hanging pieces, while some 2400s play slowly and deliberately from move two.</p>
+<p>Twenty games are enough to place a stranger in the right league (exact or one tier off 96% of the time) and give a calibrated 80% rating range. They cannot separate a 1650 from a 1780.</p>
 
-<h2>What 20 games actually buys you, in plain English</h2>
-
-<p>If you hand the clock model <strong>20 games from someone it has never seen</strong>, here is what it can—and cannot—do:</p>
-
-<ul>
-  <li><strong>It puts you in the right league.</strong> Split chess into four familiar tiers—Beginner (<code>&lt;1300</code>), Intermediate (<code>1300–1700</code>), Strong Club (<code>1700–2100</code>), and Expert/Master (<code>2100+</code>). Your clock alone lands in the <strong>exact tier 60% of the time</strong>, and is exact or right next door <strong>96% of the time</strong>. With both clocks, that hits <strong>76% exact</strong> and <strong>99.6% within one tier</strong>.</li>
-  <li><strong>It reliably spots who is stronger.</strong> Given two strangers 200 Elo apart, your clock alone picks the stronger player <strong>9 times out of 10</strong>. With both clocks, it gets <strong>96%</strong> right (and <strong>99%</strong> when they are 400 Elo apart).</li>
-  <li><strong>It gives an honest rating range.</strong> Instead of pretending to guess a single exact number, the model outputs an adaptive <strong>80% confidence band</strong> that narrows for consistent players and widens for erratic ones—roughly <strong>±340 Elo</strong> from your clock alone, tightening to <strong>±220 Elo</strong> with both clocks and <strong>±175 Elo</strong> with the board included.</li>
-  <li><strong>What it cannot do:</strong> It cannot tell a 1650 from a 1780. Two players at identical strength simply have different clock temperaments.</li>
-</ul>
+<p>Even with a thousand games, the clock hits a human ceiling. Some 1100 blitz players fire off fast openings and premoves like masters while hanging pieces; some 2400s play slowly from move two.</p>
 
 <table>
   <thead>
@@ -282,11 +273,11 @@
   </tbody>
 </table>
 
-<h2>Where in the game skill shows up</h2>
+<h2>Where skill lives</h2>
 
-<p>Split a game into stages—or split moves by how long they took—and a clean mirror image of Healey’s finding appears.</p>
+<p>Splitting a game by stage—or by move speed—reverses Healey’s fingerprinting result.</p>
 
-<p>For <strong>board moves</strong>, the opening tells you almost everything; once theory ends, the signal fades fast. For <strong>the clock</strong>, the signal actually <em>peaks in the middlegame</em>, where the hardest decisions happen. And while player fingerprinting depends on quick, sub-second autopilot habits, rating estimation depends on the exact opposite: <strong>long thinks of 5 seconds or more carry over 80% of what the clock knows about your strength.</strong></p>
+<p>Board moves peak in the opening and fade once theory ends. The clock peaks in the middlegame, where the real decisions happen. And while fingerprinting relies on sub-second reflexes, rating lives in the slow moves: thinks of five seconds or longer carry over 80% of what the clock knows.</p>
 
 <figure class="ed-fig" id="fig-where">
   <div class="ed-bar">
@@ -301,9 +292,9 @@
   <figcaption class="ed-cap" id="w-cap">Each bar shows what fraction of a model’s full-game skill signal lives in that slice. Board moves fade steeply after the opening; the clock peaks in the middlegame.</figcaption>
 </figure>
 
-<h2>Four real moments on the board</h2>
+<h2>Four moments on the board</h2>
 
-<p>Put the pieces back next to the clock and the reason becomes obvious. Strong players are not simply faster everywhere—in slower 10-minute games, masters actually think <em>longer</em> in the middlegame than beginners, while beginners resign with nearly five minutes untouched. What separates strong players across every time control is <strong>selectivity</strong>: flying through routine moves so they can invest real thought when the position turns.</p>
+<p>Strong players are not simply faster everywhere. In 10-minute games, masters think longer in the middlegame than beginners, while beginners resign with nearly five minutes untouched. What scales with rating across every time control is selectivity: spending half a second on routine moves so you can spend twenty when the game turns.</p>
 
 <figure class="ed-fig" id="fig-moments">
   <div class="ed-bar">
@@ -313,19 +304,19 @@
   <figcaption class="ed-cap">Four unseen 3-minute Lichess positions shown from the mover’s perspective. Arrows mark the move played; badges show exact thinking time.</figcaption>
 </figure>
 
-<h2>Why the clock beats accuracy scores</h2>
+<h2>Clock rhythm vs. move accuracy</h2>
 
-<p>The biggest surprise came when I tested the clock against Stockfish itself. On a single game, watching <strong>only the clock</strong> predicted rating more accurately than knowing a player’s official <strong>Lichess Accuracy %</strong>.</p>
+<p>On a single game, watching only the clock predicted rating better than knowing a player’s official Lichess Accuracy % from Stockfish.</p>
 
-<p>Even more telling: take players who finish a game with the <em>exact same high Stockfish accuracy</em> (84–90%). Those whose clock rhythm looks sharpest average <strong>2130 Elo</strong>, while those with the weakest clock rhythm average <strong>1600 Elo</strong>—a <strong>+530 Elo gap at identical move quality</strong>.</p>
+<p>Among players who finish a game with the same Stockfish accuracy (84–90%), those with the sharpest clock rhythm average 2130 Elo, while those with the weakest average 1600 Elo—a 530-point gap at identical move quality.</p>
 
-<p>Why? Because skill is not only how accurately you play; it is how cheaply you play accurately. When an opponent suddenly makes a serious mistake, beginners keep moving at roughly the same pace, while strong players immediately hit the brakes—and when masters spend more than five seconds thinking, they blunder nearly four times less often than beginners do.</p>
+<p>Skill is not only how accurately you play, but how cheaply you find good moves. When an opponent blunders, beginners barely change pace while masters immediately slow down—and after thinking for more than five seconds, masters blunder almost four times less often.</p>
 
-<h2>Hiding or faking your rating</h2>
+<h2>Hiding your rating</h2>
 
-<p>Healey showed that adding a tiny random delay of up to 0.3 seconds to every move destroys player fingerprinting, because it masks mouse habits and premoves. On rating estimation, that same random lag barely leaves a mark.</p>
+<p>Adding up to 0.3 seconds of random lag to every move ruins player fingerprinting, because it masks mouse habits and premoves. On rating estimation, that lag barely registers.</p>
 
-<p>To fool the skill model, you have to erase selectivity itself. Take a master’s game, keep the exact same move count and total clock used, and flatten every move to their average pace—and their estimated rating collapses by nearly <strong>600 Elo</strong>.</p>
+<p>To erase skill from the clock, you have to erase selectivity. Take a master’s game, keep the same move count and total time spent, and flatten every move to their average pace: the estimated rating drops by nearly 600 Elo.</p>
 
 <figure class="ed-fig" id="fig-cf">
   <div class="ed-bar">
@@ -341,24 +332,19 @@
   <figcaption class="ed-cap" id="cf-cap"></figcaption>
 </figure>
 
-<h2>Two traps that nearly fooled me</h2>
+<h2>Two traps along the way</h2>
 
-<p>Chess timing data makes it surprisingly easy to overestimate your own model. Two mistakes caught me early:</p>
+<p>On a random train/test split of a monthly Lichess archive, 98% of test games included a player the model had already seen in training. Splitting strictly by calendar month—with zero shared players across training, testing, and the 20-game cohort—removed that leak.</p>
 
-<ul>
-  <li><strong>Hidden player overlap.</strong> On a random train/test split of a monthly Lichess archive, almost every test game (98%) included someone the model had already seen in training. Splitting strictly by calendar month—with zero shared players across train, test, and the 20-game cohort—kept the test honest.</li>
-  <li><strong>The ticking-clock giveaway.</strong> To check whether move order mattered, I shuffled each game’s moves—forgetting that in blitz without increment, remaining clock time only ever counts down. The model quietly sorted the shuffled moves right back into chronological order. Only after hiding remaining clock time did the true ordering signal show up cleanly.</li>
-</ul>
+<p>To test whether move order mattered, I first shuffled each game’s moves—forgetting that in blitz without increment, remaining clock time only ever decreases. The model quietly sorted the shuffled moves back into chronological order. Only after hiding remaining clock time did the true ordering signal appear.</p>
 
-<h2>The bottom line</h2>
+<h2>Attention in real time</h2>
 
-<p>Move timings capture something remarkably human about expertise. Beginners spend roughly equal effort everywhere, hesitate in familiar openings, miss sudden turning points, and leave unused time behind when the game ends. Strong players turn routine decisions into reflexes so they can pour their attention into the three or four moves that decide the game.</p>
+<p>Beginners spread their time evenly, hesitate in familiar openings, miss turning points, and leave minutes unused. Strong players compress routine decisions into reflexes so their attention lands on the three or four positions that decide the game.</p>
 
 <blockquote>
-<p>You can hide who you are behind 300 milliseconds of random lag. You cannot hide how strong you are—as long as your brain still decides which positions deserve half a second and which deserve twenty.</p>
+<p>You can hide who you are behind 300 milliseconds of random lag. You cannot hide how strong you are—as long as you still decide which moves deserve half a second and which deserve twenty.</p>
 </blockquote>
-
-<p>Watch the clock, and you are watching attention allocation in real time.</p>
 
 <details class="ed-details">
   <summary>Technical notes &amp; exact benchmark numbers</summary>
