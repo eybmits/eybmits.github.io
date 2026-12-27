@@ -98,12 +98,12 @@
 .ed-mhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-family:var(--sans);white-space:nowrap}
 .ed-mtag{font-size:13px;font-weight:600;color:var(--ink)}
 .ed-mwho{font-size:12px;color:var(--muted)}
-.ed-mbody{display:grid;grid-template-columns:126px minmax(0,1fr);gap:12px;align-items:center}
+.ed-mbody{display:grid;grid-template-columns:120px minmax(0,1fr);gap:11px;align-items:start}
 @media(max-width:420px){.ed-mbody{grid-template-columns:108px minmax(0,1fr)}}
 .ed-mboard{width:100%;aspect-ratio:1/1;border:1px solid var(--rule);border-radius:2px;overflow:hidden}
 .ed-mboard svg{display:block;width:100%;height:100%}
 .ed-mtext{font-family:var(--sans);font-size:12.5px;line-height:1.48;color:var(--soft)}
-.ed-mmove{display:inline-block;margin-bottom:6px;padding:2px 7px;border-radius:3px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:600;background:#eef3f7;color:#2b5b84}
+.ed-mmove{display:inline-block;margin-bottom:6px;padding:2px 6px;border-radius:3px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:600;white-space:nowrap;background:#eef3f7;color:#2b5b84}
 .ed-mmove.warn{background:#faecec;color:#b33a3a}
 .ed-mmove.ink{background:#ecebe6;color:var(--ink)}
 
@@ -804,7 +804,7 @@ def within_fen_fe(fen_ids, t_a, t_b, b_err10, elo_a, elo_b, clk_a_pre, clk_b_pre
       <div class="ed-mbody">
         <div class="ed-mboard"><svg viewBox="0 0 256 256" role="img" aria-label="${m.mv}">${svg}</svg></div>
         <div class="ed-mtext">
-          <span class="ed-mmove ${m.tone}">${m.mv} · ${m.t.toFixed(2)} s</span>
+          <span class="ed-mmove ${m.tone}">${m.mv} · ${m.t.toFixed(2)}s</span>
           <div>${m.note}</div>
         </div>
       </div>
