@@ -77,15 +77,17 @@ PROJECT_DOCS = [  # cards on /projects/, newest first; the newest three also on 
     {
         'name': 'Paper Arena',
         'date': '2026-12',
-        'tagline': 'a tournament that ranks a draft among 99 ICML papers',
+        'tagline': 'a service for comparing research drafts with 99 ICML papers',
         'url': '/projects/paper-arena/',
-        'kicker': 'Research tool · Python and JavaScript',
-        'summary': ('Where would my draft rank among 99 ICML papers? An AI judge reads two papers at a time '
-                    'and explains its choice. Each result helps pick the next opponent. After 12 matches, '
-                    'I get a private ranking and can check whether the judge flagged the same weakness more than once.'),
+        'kicker': 'Research service · Python and JavaScript',
+        'summary': ('I built Paper Arena to help researchers find the strongest machine learning papers and '
+                    'see how their own drafts compare. To reduce variation between reviewers, the same AI judge '
+                    'compares each pair. A private report shows where a draft ranks among 99 ICML papers and why '
+                    'it won or lost each match.'),
         'open': 'How the ranking works',
         'status': 'Private prototype',
-        'shot': ('/assets/projects/paper-arena.webp', 1656, 966, 'Paper Arena comparing two fictional weather forecasting papers in match seven of twelve'),
+        'shot': ('/assets/projects/paper-arena.webp', 4968, 2898, 'Paper Arena comparing two fictional weather forecasting papers in match seven of twelve'),
+        'thumbnail': ('/assets/projects/paper-arena-preview.webp', 1656, 966),
     },
     {
         'name': 'Fernweh',
@@ -164,8 +166,8 @@ def write(path, text):
         f.write(text)
 
 
-def css_version(filename='site.css'):
-    """Short hash of the stylesheet, so browsers fetch it again whenever it changes."""
+def asset_version(filename='site.css'):
+    """Short content hash so browsers fetch a new copy when an asset changes."""
     import hashlib
     with open(os.path.join(ROOT, 'assets', filename), 'rb') as f:
         return hashlib.sha256(f.read()).hexdigest()[:10]
@@ -200,7 +202,7 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="{NAME}" href="/rss.xml">
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v={css_version()}">
+<link rel="stylesheet" href="/assets/site.css?v={asset_version()}">
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{e(full_title)}">
 <meta property="og:description" content="{e(description)}">
@@ -342,7 +344,7 @@ def build_home(posts):
 ''' + SELECTED_WORK + row('<a href="/research/">Research</a>', home_research(), 'spaced', 'research') \
       + row('<a href="/projects/">Projects</a>', home_projects(), id='projects') \
       + row('<a href="/posts/">Writing</a>', writing + '\n<a class="more" href="/posts/">All writing</a>', id='writing') + CONTACT
-    head = f'<link rel="stylesheet" href="/assets/home-prints.css?v={css_version("home-prints.css")}">\n'
+    head = f'<link rel="stylesheet" href="/assets/home-prints.css?v={asset_version("home-prints.css")}">\n'
     head += f'<script type="application/ld+json">{json.dumps(person)}</script>\n'
     write('index.html', page(NAME, DESCRIPTION, '/', main, extra_head=head, bar=False, wrap_cls='home'))
 
@@ -534,6 +536,8 @@ def build_research():
 
 def project_card(pr):
     src, w, h, alt = pr['shot']
+    if pr.get('thumbnail'):
+        src, w, h = pr['thumbnail']
     links = [f'<a href="{e(pr["url"])}">{e(pr["open"])}</a>']
     if pr.get('code'):
         links.append(f'<a href="{e(pr["code"])}">Code on GitHub</a>')
@@ -565,7 +569,9 @@ def build_projects():
         with open(os.path.join(CONTENT, 'projects', slug + '.html')) as f:
             notes = f.read()
         src, w, h, alt = pr['shot']
-        image = f'<a href="{src}"><img src="{src}" alt="{e(alt)}" width="{w}" height="{h}"></a>'
+        src += '?v=' + asset_version(src.removeprefix('/assets/'))
+        image = (f'<a href="{src}" title="Open full resolution ({w:,} × {h:,})">'
+                 f'<img src="{src}" alt="{e(alt)}" width="{w}" height="{h}"></a>')
         status = f'<br>{e(pr["status"])}' if pr.get('status') else ''
         main = f'''<article class="row post">
 <div class="label"><a href="/projects/">Projects</a>{status}</div>

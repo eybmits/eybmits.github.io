@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
 <title>Paper Arena · Markus Baumann</title>
-<meta name="description" content="Where would my draft rank among 99 ICML papers? An AI judge reads two papers at a time and explains its choice. Each result helps pick the next opponent. After 12 matches, I get a private ranking and can check whether the judge flagged the same weakness more than once.">
+<meta name="description" content="I built Paper Arena to help researchers find the strongest machine learning papers and see how their own drafts compare. To reduce variation between reviewers, the same AI judge compares each pair. A private report shows where a draft ranks among 99 ICML papers and why it won or lost each match.">
 <meta name="author" content="Markus Baumann">
 <link rel="canonical" href="https://markus-baumann.github.io/projects/paper-arena/">
 <link rel="icon" href="/favicon.ico?v=746273c6" sizes="48x48">
@@ -18,9 +18,9 @@
 <link rel="stylesheet" href="/assets/site.css?v=97df156b5a">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Paper Arena · Markus Baumann">
-<meta property="og:description" content="Where would my draft rank among 99 ICML papers? An AI judge reads two papers at a time and explains its choice. Each result helps pick the next opponent. After 12 matches, I get a private ranking and can check whether the judge flagged the same weakness more than once.">
+<meta property="og:description" content="I built Paper Arena to help researchers find the strongest machine learning papers and see how their own drafts compare. To reduce variation between reviewers, the same AI judge compares each pair. A private report shows where a draft ranks among 99 ICML papers and why it won or lost each match.">
 <meta property="og:url" content="https://markus-baumann.github.io/projects/paper-arena/">
-<meta property="og:image" content="https://markus-baumann.github.io/assets/projects/paper-arena.webp">
+<meta property="og:image" content="https://markus-baumann.github.io/assets/projects/paper-arena.webp?v=9e2c032f9c">
 <meta name="twitter:card" content="summary">
 </head>
 <body>
@@ -34,28 +34,32 @@
 <div class="body">
 <h1>Paper Arena</h1>
 <div class="prose">
-<p class="lede">In two simulated runs, each draft won six matches and lost six. How did one finish 14th and the other 78th?</p>
+<p class="lede">Paper Arena is a service for researchers who want to find the strongest machine learning papers and see how their own work compares.</p>
 
-<p>I built Paper Arena to see how a draft of mine would fare against 99 papers from the International Conference on Machine Learning (ICML). In each match, a language model reads two papers and answers the same question.</p>
+<p>Would the same paper fare differently if it landed on another reviewer’s desk? I built Paper Arena to see whether using one AI judge could reduce that source of variation in peer review and make comparisons fairer.</p>
+
+<p>For the first tournament, I chose 99 papers from the International Conference on Machine Learning (ICML). In every match, the same language model reads both papers and answers the same question.</p>
 
 <blockquote>Which paper is the better scientific paper for ICML?</blockquote>
 
-<p>The model picks a winner and explains why. I can go back through the losses and see whether different comparisons point to the same gap in my draft.</p>
+<p>The judge picks a winner and explains why. Researchers can enter a draft for a private run against the leaderboard and look for patterns in the losses. If the judge keeps favoring papers that test against stronger baselines, for example, the author has a concrete experiment to try.</p>
 
 <figure>
-<a href="/assets/projects/paper-arena.webp"><img src="/assets/projects/paper-arena.webp" alt="Paper Arena comparing two fictional weather forecasting papers in match seven of twelve" width="1656" height="966"></a>
+<a href="/assets/projects/paper-arena.webp?v=9e2c032f9c" title="Open full resolution (4,968 × 2,898)"><img src="/assets/projects/paper-arena.webp?v=9e2c032f9c" alt="Paper Arena comparing two fictional weather forecasting papers in match seven of twelve" width="4968" height="2898"></a>
 <figcaption class="meta">A simulated match in the prototype. Both paper titles are fictional.</figcaption>
 </figure>
 
 <h2>How the next opponent changes</h2>
 
-<p>Matching every pair of the 99 papers once would take 4,851 comparisons. I used 520 matches to build a reference leaderboard, then froze those ratings. That lets me try a new draft without running the whole tournament again.</p>
+<p>Matching every pair of the 99 papers once would take 4,851 comparisons. I used 520 matches to build a reference leaderboard, then froze those ratings. That gives every author the same reference point without rerunning the tournament.</p>
 
 <p>A draft starts at 1,500 Elo, near the middle of the field. After each match I estimate its rating from all its results so far, taking into account the strength of its opponents. For most matches, I then pick the closest-rated opponent the draft hasn’t faced yet.</p>
 
 <p>The first opponent ranks 48th. Win, and the next opponent ranks 26th. Lose, and the next one ranks 70th.</p>
 
-<p>I tried two sequences of wins and losses with the same ranking algorithm. Draft A won its first three matches. Draft B lost its first three. Both finished 6–6.</p>
+<h2>Why did two drafts with the same record finish 64 places apart?</h2>
+
+<p>In two simulated runs, each draft won six matches and lost six. Draft A won its first three matches and finished 14th. Draft B lost its first three and finished 78th. Move the slider to see who they faced along the way.</p>
 
 <figure id="placement-example">
   <figcaption>Two simulated runs of 12 matches</figcaption>
@@ -155,9 +159,11 @@
 
 <p>A draft with at least six wins and a top-ten finish goes on to play the champion in a best-of-three series. I swap the reading order for the second game. At 1–1, I raise the model’s reasoning effort from low to medium and keep the question the same.</p>
 
-<h2>What I take from a run</h2>
+<h2>What researchers learn from a run</h2>
 
-<p>Each run ends with a private snapshot of the draft’s rank, its estimated range and the judge’s reasons. The leaderboard goes back to the original 99 papers. The rank tells me how one model judged this draft against this particular field. It can’t tell me whether ICML reviewers would accept it.</p>
+<p>Each author gets a private snapshot of the draft’s Elo rating, its estimated rank range and the judge’s reasons for each decision. The leaderboard returns to the original 99 papers. Authors can compare a revision against the same field and check whether the same criticisms come up again.</p>
+
+<p>Even with the same question every time, the model can favor a particular topic or writing style, and it can change its mind on a second reading. The rank describes this model’s preferences within this group of papers. It can’t predict whether ICML reviewers would accept a submission.</p>
 
 <p class="meta">Paper Arena is an independent research prototype. The app and its source code are private.</p>
 
