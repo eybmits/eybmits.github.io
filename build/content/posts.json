@@ -1,5 +1,18 @@
 [
   {
+    "slug": "lying-with-the-chess-clock",
+    "title": "Lying With the Chess Clock",
+    "description": "Does moving instantly in a bad position make your opponent blunder more\u2014and does pretending to suffer ever make them careless?",
+    "published": "2026-12-27T12:30:00.000Z",
+    "updated": null,
+    "minutes": 5,
+    "tags": [
+      "data-analysis",
+      "research",
+      "writing"
+    ]
+  },
+  {
     "slug": "elo-without-a-board",
     "title": "Elo Without a Board",
     "description": "How accurately can you estimate a chess player's rating if you hide the board completely and only watch the clock?",

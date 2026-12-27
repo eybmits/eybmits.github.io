@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>Lying With the Chess Clock · Markus Baumann</title>
+<meta name="description" content="Does moving instantly in a bad position make your opponent blunder more—and does pretending to suffer ever make them careless?">
+<meta name="author" content="Markus Baumann">
+<link rel="canonical" href="https://markus-baumann.github.io/posts/2026/lying-with-the-chess-clock/">
+<link rel="icon" href="/favicon.ico?v=746273c6" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png?v=746273c6">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=b8cd889c">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="Markus Baumann" href="/rss.xml">
+<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=97df156b5a">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Lying With the Chess Clock · Markus Baumann">
+<meta property="og:description" content="Does moving instantly in a bad position make your opponent blunder more—and does pretending to suffer ever make them careless?">
+<meta property="og:url" content="https://markus-baumann.github.io/posts/2026/lying-with-the-chess-clock/">
+<meta property="og:image" content="https://markus-baumann.github.io/avatar.png">
+<meta name="twitter:card" content="summary">
+</head>
+<body>
+<header class="topnav">
+<a class="back" href="/">← Home</a>
+<nav aria-label="Main"><a href="/projects/">Projects</a><a href="/research/">Research</a><a href="/posts/" aria-current="page">Writing</a><a href="/about/">About</a></nav>
+</header>
+<div class="wrap">
+<article class="row post">
+<div class="label"><time datetime="2026-12-27T12:30:00.000Z">27 Dec 2026</time><br>5 min read</div>
+<div class="body">
+<h1>Lying With the Chess Clock</h1>
+<p class="lede">Does moving instantly in a bad position make your opponent blunder more—and does pretending to suffer ever make them careless?</p>
+<div class="prose">
+<style>
+.ed-fig{margin:2.2em 0 2.3em;padding:20px 0 16px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.ed-bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:14px;font-family:var(--sans);font-size:13px}
+.ed-title{font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.ed-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.ed-btn{background:none;border:0;padding:2px 0;cursor:pointer;font-family:var(--sans);font-size:13px;color:var(--muted);border-bottom:1.5px solid transparent;transition:color .14s,border-color .14s}
+.ed-btn:hover{color:var(--ink)}
+.ed-btn[aria-pressed="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.ed-btn-pill{padding:3px 10px;border:1px solid var(--rule);border-radius:99px;border-bottom:1px solid var(--rule);background:#faf9f5;color:var(--ink)}
+.ed-btn-pill:hover{background:#efeee8}
+.ed-svg-wrap{width:100%}
+.ed-fig svg.ed-wide{display:block;width:100%;height:auto}
+.ed-fig svg text{user-select:none}
+.ed-readout{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:10px;font-family:var(--sans);font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.ed-readout strong{color:var(--ink);font-weight:600}
+.ed-cap{margin:10px 0 0;font-family:var(--sans);font-size:13px;line-height:1.55;color:var(--muted)}
+.prose .glance{padding:22px 0;margin:1.6em 0 1.8em;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.prose tr.hi td{font-weight:600;color:var(--ink)}
+
+/* Fig 1: Chessboard + Vertical Stockfish Eval Bar + Bluff Readout */
+.ed-bgrid{display:grid;grid-template-columns:276px minmax(0,1fr);gap:18px 24px;align-items:start}
+@media(max-width:640px){.ed-bgrid{grid-template-columns:1fr}}
+.ed-board-col{display:flex;flex-direction:column;gap:6px;max-width:280px}
+@media(max-width:640px){.ed-board-col{max-width:304px;margin:0 auto}}
+.ed-clkbar{display:flex;align-items:center;justify-content:space-between;font-family:var(--sans);font-size:12.5px;color:var(--muted);padding:1px 2px 1px 22px}
+.ed-clkbar.me{color:var(--ink);font-weight:600}
+.ed-clktime{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;padding:2px 7px;border-radius:3px;background:#f4f3ee;color:var(--ink);font-size:12.5px}
+.ed-clkbar.active .ed-clktime{background:var(--ink);color:#fff}
+.ed-bpair{display:grid;grid-template-columns:16px minmax(0,1fr);gap:6px;align-items:stretch}
+.ed-evalbar{position:relative;width:16px;border:1px solid var(--rule);border-radius:2px;overflow:hidden;background:#2f2f2c}
+.ed-evalwhite{position:absolute;left:0;right:0;bottom:0;background:#f4f3ee;transition:height .25s ease}
+.ed-evalmid{position:absolute;left:0;right:0;top:50%;height:1px;background:#9a9890;opacity:0.7}
+.ed-bstage{position:relative;width:100%;aspect-ratio:1/1;border:1px solid var(--rule);border-radius:3px;overflow:hidden;background:#faf9f5}
+.ed-bstage svg{display:block;width:100%;height:100%}
+.ed-bnav{display:flex;align-items:center;justify-content:space-between;font-family:var(--sans);font-size:12.5px;color:var(--muted);padding-left:22px;margin-top:2px}
+.ed-step-btns{display:flex;gap:6px}
+.ed-step-btns button{background:#faf9f5;border:1px solid var(--rule);border-radius:3px;padding:2px 8px;cursor:pointer;font-family:var(--sans);font-size:12px;color:var(--ink)}
+.ed-step-btns button:hover{background:#efeee8}
+
+.ed-right-col{display:flex;flex-direction:column;gap:13px;min-width:0}
+.ed-hero-est{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:11px 13px;background:#faf9f5;border:1px solid var(--rule);border-radius:4px;font-family:var(--sans)}
+.ed-hero-est .lbl{font-size:12px;color:var(--muted);display:block}
+.ed-hero-est .val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:21px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25}
+.ed-hero-est .true-box{text-align:right}
+.ed-hero-est .true-val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.ed-badge{display:inline-block;padding:3px 9px;border-radius:3px;font-family:var(--sans);font-size:12.5px;font-weight:600;background:#f2f1ec;color:var(--soft)}
+.ed-badge.accent{background:#e9f0f6;color:#2b5b84}
+.ed-badge.warn{background:#faecec;color:#b33a3a}
+.ed-badge.ink{background:#eae9e3;color:var(--ink)}
+.ed-story{font-family:var(--sans);font-size:13px;line-height:1.52;color:var(--soft);margin:0}
+.ed-kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ed-kcard{background:#faf9f5;border:1px solid var(--rule);border-radius:3px;padding:7px 9px;font-family:var(--sans)}
+.ed-kcard span{display:block;font-size:12px;color:var(--muted)}
+.ed-kcard b{display:block;font-size:13.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:1px}
+.ed-timeline-wrap{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)}
+
+/* Fig 5: Four Mini-Chessboards Gallery */
+.ed-mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:560px){.ed-mgrid{grid-template-columns:1fr}}
+.ed-mcard{display:flex;flex-direction:column;gap:9px;padding:12px;border:1px solid var(--rule);border-radius:4px;background:#fcfcf9}
+.ed-mhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-family:var(--sans);white-space:nowrap}
+.ed-mtag{font-size:13px;font-weight:600;color:var(--ink)}
+.ed-mwho{font-size:12px;color:var(--muted)}
+.ed-mbody{display:grid;grid-template-columns:126px minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:420px){.ed-mbody{grid-template-columns:108px minmax(0,1fr)}}
+.ed-mboard{width:100%;aspect-ratio:1/1;border:1px solid var(--rule);border-radius:2px;overflow:hidden}
+.ed-mboard svg{display:block;width:100%;height:100%}
+.ed-mtext{font-family:var(--sans);font-size:12.5px;line-height:1.48;color:var(--soft)}
+.ed-mmove{display:inline-block;margin-bottom:6px;padding:2px 7px;border-radius:3px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:600;background:#eef3f7;color:#2b5b84}
+.ed-mmove.warn{background:#faecec;color:#b33a3a}
+.ed-mmove.ink{background:#ecebe6;color:var(--ink)}
+
+/* Quiet collapsible footnotes */
+.ed-details{margin:1.2em 0 0;border-top:1px solid var(--rule);padding-top:12px;font-family:var(--sans)}
+.ed-details summary{cursor:pointer;font-size:13.5px;color:var(--muted);user-select:none}
+.ed-details summary:hover{color:var(--ink)}
+.ed-details-body{margin-top:12px;font-size:13.5px;line-height:1.6;color:var(--soft)}
+.ed-details-body p{margin:0 0 10px}
+.ed-details pre{margin:12px 0 0;padding:14px 16px;background:#f7f6f2;border:1px solid var(--rule);border-radius:4px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.55;color:var(--ink)}
+</style>
+
+<p>Chess is supposed to be a game of complete information. Every piece sits in plain sight. The only thing hidden is what your opponent is thinking—and the clock is the closest thing chess has to a poker face.</p>
+
+<p>Players have tried to lie with the clock for decades. Two bluffs come up in almost every blitz hall: the <em>fast bluff</em> (moving instantly in a bad position as if you had it all prepared) and the <em>slow bluff</em> (sitting there visibly suffering so your opponent relaxes and gets careless).</p>
+
+<p>To test whether either bluff works, I analyzed 49,234 Stockfish-annotated Lichess games—2.6 million middlegame and endgame moves across 3-minute blitz and 10-minute rapid—and matched thousands of games that reached the exact same board position at different speeds.</p>
+
+<div class="glance" aria-label="Headline results">
+  <div><b>+8%</b><span>more opponent mistakes after an instant bluff on the same board</span></div>
+  <div><b>2100+</b><span>masters fall for fast bluffs more than beginners</span></div>
+  <div><b>+65%</b><span>longer opponent thinks after a slow pause</span></div>
+  <div><b>0%</b><span>carelessness caused by the slow bluff</span></div>
+</div>
+
+<p>One bluff is real—and works even better against masters than beginners. The other backfires.</p>
+
+<h2>Watching a bluff happen</h2>
+
+<p>Before averaging millions of moves, watch what a clock bluff looks like on the board. Below are three real 3-minute Lichess games between 2100–2470 players, paired with exact hundredth-of-a-second clocks and Stockfish’s live evaluation bar.</p>
+
+<p>In the first game, Black blunders into a +5.0 losing position—and snaps the move out in 1.12 seconds. White mirrors the speed, replies in 1.92 seconds, throws the entire win back to 0.0, and loses the game.</p>
+
+<figure class="ed-fig" id="fig-board">
+  <div class="ed-bar">
+    <span class="ed-title">Three real 3+0 master games: live board, clock, and Stockfish bar</span>
+    <div class="ed-ctrl">
+      <button class="ed-btn" data-g="0" aria-pressed="true">Fast bluff works</button>
+      <button class="ed-btn" data-g="1" aria-pressed="false">Fast bluff caught</button>
+      <button class="ed-btn" data-g="2" aria-pressed="false">Slow pause backfires</button>
+      <button class="ed-btn ed-btn-pill" id="b-jump">Jump to bluff</button>
+      <button class="ed-btn" id="b-play" aria-pressed="false">Pause</button>
+    </div>
+  </div>
+  <div class="ed-bgrid">
+    <div class="ed-board-col">
+      <div class="ed-clkbar" id="b-top-bar"><span id="b-top-lbl">Opponent</span><span class="ed-clktime" id="b-top-clk">3:00.0</span></div>
+      <div class="ed-bpair">
+        <div class="ed-evalbar" aria-label="Stockfish evaluation bar">
+          <div class="ed-evalwhite" id="b-eval-fill" style="height:50%"></div>
+          <div class="ed-evalmid"></div>
+        </div>
+        <div class="ed-bstage">
+          <svg id="svg-board" viewBox="0 0 336 336" role="img" aria-label="Live chess board"></svg>
+        </div>
+      </div>
+      <div class="ed-clkbar me" id="b-bot-bar"><span id="b-bot-lbl">Player</span><span class="ed-clktime" id="b-bot-clk">3:00.0</span></div>
+      <div class="ed-bnav">
+        <span id="b-mv-lbl">Move</span>
+        <div class="ed-step-btns">
+          <button type="button" id="b-prev" aria-label="Previous move">‹ Prev</button>
+          <button type="button" id="b-next" aria-label="Next move">Next ›</button>
+        </div>
+      </div>
+    </div>
+    <div class="ed-right-col">
+      <div class="ed-hero-est">
+        <div>
+          <span class="lbl">Current move &amp; think time</span>
+          <span class="val" id="b-move-big">—</span>
+        </div>
+        <div class="true-box">
+          <span class="lbl">Stockfish eval</span>
+          <span class="true-val" id="b-eval-big">0.0</span>
+        </div>
+      </div>
+      <div><span class="ed-badge" id="b-status">Setup</span></div>
+      <p class="ed-story" id="b-story"></p>
+      <div class="ed-kgrid">
+        <div class="ed-kcard"><span>Bluff move</span><b id="bk-bluff">—</b></div>
+        <div class="ed-kcard"><span>Opponent reply</span><b id="bk-reply">—</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="ed-timeline-wrap">
+    <svg id="svg-game" class="ed-wide" viewBox="0 0 640 132"></svg>
+  </div>
+  <figcaption class="ed-cap">Real 3-minute Lichess games with 0.01 s clocks and server Stockfish evaluations. The vertical bar on the left shows White’s winning chances.</figcaption>
+</figure>
+
+<h2>The complexity trap—and the same-board test</h2>
+
+<p>If you take every losing position in the database and average opponent mistakes by how long the defender thought, you get a misleading answer: slow moves are followed by <em>more</em> opponent blunders than fast moves.</p>
+
+<p>That is a trap. Complicated positions force both players to think longer and make both players blunder more. A quiet, simple position produces fast moves on both sides and fewer mistakes.</p>
+
+<p>To strip position difficulty down to zero, I compared games that reached the exact same board position—identical pieces, identical castling rights, identical best move—where one defender moved instantly and another paused. On those 1,537 repeated losing positions in 3-minute blitz, the curve flips completely.</p>
+
+<figure class="ed-fig" id="fig-trap">
+  <div class="ed-bar">
+    <span class="ed-title">When you are in trouble: opponent mistake rate by your think time</span>
+    <div class="ed-ctrl">
+      <button class="ed-btn" id="t-same" aria-pressed="true">Same board position (1,537 FENs)</button>
+      <button class="ed-btn" id="t-naive" aria-pressed="false">All losing moves (naive trap)</button>
+    </div>
+  </div>
+  <div class="ed-svg-wrap"><svg id="svg-trap" class="ed-wide" viewBox="0 0 640 228"></svg></div>
+  <figcaption class="ed-cap" id="t-cap">Exact same losing board positions in 3+0 blitz (controlling for both players’ ratings and clocks). Moving in 0–1 s raises opponent mistakes from 18.5% to 24–27%; sitting 12 s+ drops them to 16.9%.</figcaption>
+</figure>
+
+<p>On the exact same losing position, moving instantly pushes the opponent’s mistake rate from 18.5% (after a normal 4–6 second think) to 26.7%—an eight-point jump. In balanced positions, moving fast does nothing at all (0.0% change). The fast bluff only bites when there is something on the board to miss.</p>
+
+<p>One surprise stood out when I held the opponent’s own response time fixed on those same boards: nearly the entire effect remained. The fast bluff does not work merely by rushing the opponent’s clock. An instant move acts as a credibility signal—making the opponent assume the move is prepared or safe—while a long pause rings an alarm bell.</p>
+
+<h2>Masters fall for the fast bluff more than beginners</h2>
+
+<p>Across 69,360 quiet middlegame blunders in 3-minute blitz, the fast bluff shows an unexpected gradient across rating levels. Beginners barely respond to it. Strong players fall for it the most.</p>
+
+<p>Below 1300, playing a blunder fast versus slow changes the opponent’s miss rate by less than one percentage point. Above 2100, masters miss the refutation 36.0% of the time after a fast move versus 30.3% after a slow pause—nearly a six-point swing.</p>
+
+<figure class="ed-fig" id="fig-who">
+  <div class="ed-bar">
+    <span class="ed-title">Quiet middlegame blunders: how often opponents miss the punishment</span>
+    <div class="ed-ctrl">
+      <button class="ed-btn" id="w-elo" aria-pressed="true">By opponent rating</button>
+      <button class="ed-btn" id="w-clk" aria-pressed="false">By opponent clock left</button>
+      <button class="ed-btn" id="w-tc" aria-pressed="false">Blitz vs. Rapid</button>
+    </div>
+  </div>
+  <div class="ed-svg-wrap"><svg id="svg-who" class="ed-wide" viewBox="0 0 640 224"></svg></div>
+  <figcaption class="ed-cap" id="w-cap">69,360 quiet middlegame blunders in 3+0 blitz (no capture, no check). Fast move (0–1 s) vs. slow pause (10 s+). Strong players pay attention to your clock—which makes them easier to bluff.</figcaption>
+</figure>
+
+<p>The reason fits human attention. Beginners focus on their own pieces and rarely notice how long you took. A 2200 player treats your clock as information: when you burn twelve seconds, their alarm goes off and they spend 7.2 seconds hunting for the win. When you snap the move out in one second, they relax, reply in 4.1 seconds, and miss the tactic.</p>
+
+<p>The clock breakdown confirms it. When an opponent is already under 45 seconds, they are rushing regardless of your tempo. The fast bluff works best when they still have plenty of time on the clock—and shrinks by more than half in 10-minute rapid, where players have room to double-check anyway.</p>
+
+<h2>Why the slow bluff backfires</h2>
+
+<p>What about the slow bluff—sitting there suffering when you already know your move, hoping your opponent gets overconfident and careless?</p>
+
+<p>Whether you are losing, balanced, or comfortably ahead, the data says the opposite happens. Sitting for 12 seconds or more never makes opponents careless. Because players mirror each other’s pace, a long pause pushes the opponent’s next think up by 40% to 75%—putting them on higher alert while draining your own clock.</p>
+
+<figure class="ed-fig" id="fig-slow">
+  <div class="ed-bar">
+    <span class="ed-title">What happens when you sit for 12+ seconds before moving (3+0 blitz)</span>
+  </div>
+  <div class="ed-svg-wrap"><svg id="svg-slow" class="ed-wide" viewBox="0 0 640 214"></svg></div>
+  <figcaption class="ed-cap">Left: opponent’s next think time jumps across every game state after a slow pause. Right: opponent errors fall after a blunder and stay flat in equal or winning positions—while your own save rate drops from lost clock time.</figcaption>
+</figure>
+
+<p>Even when you are winning and try “playing possum,” your opponent’s error rate does not budge, while burning time on your own blitz clock measurably lowers your chance of converting the game. The slow bluff only survives in folklore because the rare moments where an opponent blunders after a long wait are vivid enough to remember.</p>
+
+<table>
+  <thead>
+    <tr><th>Clock tactic (3+0 blitz)</th><th>Opponent reply speed</th><th>Opponent mistakes</th><th>Verdict</th></tr>
+  </thead>
+  <tbody>
+    <tr class="hi"><td>Fast bluff in trouble (0–1 s)</td><td>Faster (−10% to −40%)</td><td>Higher (+3% to +8%)</td><td>Works—especially vs. 2100+</td></tr>
+    <tr><td>Slow pause in trouble (12 s+)</td><td>Much slower (+65%)</td><td>Lower (−3% to −5%)</td><td>Backfires (rings the alarm)</td></tr>
+    <tr><td>Slow bluff while winning (12 s+)</td><td>Much slower (+60%)</td><td>No change (~0%)</td><td>Backfires (wastes your clock)</td></tr>
+  </tbody>
+</table>
+
+<h2>Four moments on the board</h2>
+
+<p>Each of the four outcomes shows up cleanly in real games between strong players. Notice how quickly the evaluation flips when an opponent mirrors a fast move—and how effortlessly they find the refutation once they stop to think.</p>
+
+<figure class="ed-fig" id="fig-moments">
+  <div class="ed-bar">
+    <span class="ed-title">Four real 3+0 positions: fast bluffs and slow alarms</span>
+  </div>
+  <div class="ed-mgrid" id="moments-grid"></div>
+  <figcaption class="ed-cap">Four unseen 3-minute Lichess games oriented from the bluffer’s side. Arrows show the bluff move; badges show exact 0.01 s think time.</figcaption>
+</figure>
+
+<h2>The poker face in chess</h2>
+
+<p>You cannot bluff your way out of a hopeless position against an opponent who stops to check the board. In 10-minute rapid, or against a disciplined blitz player who ignores your pace, the pieces still decide the game.</p>
+
+<p>In fast chess, though, the clock really does leak confidence—and the better your opponent is, the more closely they listen to it.</p>
+
+<blockquote>
+<p>If you realize you are in trouble, the worst thing you can do is sit there proving it. Move like you meant it—and never pretend to suffer.</p>
+</blockquote>
+
+<details class="ed-details">
+  <summary>Technical notes &amp; exact causal numbers</summary>
+  <div class="ed-details-body">
+    <p><strong>Dataset:</strong> 49,234 rated Stockfish-annotated Lichess games from November 2026 (34,625 <code>3+0</code> blitz with 1,800,930 mid/late move pairs; 14,609 <code>10+0</code> rapid with 807,607 move pairs), excluding bots, tournaments, provisional ratings, and time scrambles under 15 s (3+0) or 30 s (10+0). Move quality is measured via Lichess’s win-probability formula (mistake = ≥10% win-probability drop; blunder = ≥20% drop). Featured showcase games were upgraded to exact <code>0.01 s</code> timestamps via the Lichess API.</p>
+    <p><strong>Exact same-position fixed effects:</strong> Matching games at identical board FENs (<code>N = 102,200</code> across 20,777 FENs in 3+0; <code>36,292</code> across 8,867 FENs in 10+0) and strictly identical <code>(FEN + move)</code> pairs (<code>N = 52,487</code> across 13,953 pairs in 3+0) with quadratic Elo and strictly pre-move clock controls (cluster-robust SEs by FEN): in losing positions (<code>WP_A ≤ 42%</code>), <code>log(1 + t_A)</code> reduces opponent mistakes by <code>−3.75 pp</code> (<code>p = 2.6×10⁻⁴</code>, 1,537 FENs; <code>−3.06 pp</code>, <code>p = 0.0066</code> on exact <code>FEN + move</code>). Dose-response vs. 4–6 s reference (18.5%): <code>0 s = +8.20 pp</code> (<code>p = 1.6×10⁻⁴</code>), <code>1 s = +5.24 pp</code> (<code>p = 0.009</code>), <code>2–3 s = +4.27 pp</code> (<code>p = 0.035</code>), <code>12 s+ = −1.53 pp</code>. Controlling for flexible nonlinear splines of opponent reply time <code>t_B</code> leaves the direct slope intact (<code>−3.87 pp</code>, <code>p = 1.5×10⁻⁴</code>; exact <code>FEN + move</code>: <code>−3.01 pp</code>, <code>p = 0.0073</code>). Balanced positions show zero effect (<code>0.00 pp</code>, <code>p = 0.98</code>).</p>
+    <p><strong>Middlegame LightGBM DML &amp; game outcomes:</strong> Across 69,360 quiet middlegame blunders in 3+0 (<code>a_loss ≥ 15%</code>, non-capture, non-check, opponent ≥10 legal moves), 5-fold game-grouped LightGBM orthogonalization on 12 board, eval, Elo, and strictly pre-move clock controls confirms <code>−2.03 pp</code> per log-second on opponent mistakes (<code>p = 7.1×10⁻¹⁴</code>) and <code>−2.28 pp</code> on defender save rate (<code>p = 1.0×10⁻¹⁷</code>). In <code>10+0</code> rapid (<code>N = 32,978</code>), the mistake slope shrinks to <code>−0.89 pp</code> (<code>p = 0.0076</code>). On winning positions (<code>WP_A 65–90%</code>, slow bluff test), DML mistake shift is <code>+0.34 pp</code> (<code>p = 0.08</code>) in 3+0 and <code>+0.01 pp</code> (<code>p = 0.97</code>) in 10+0, while defender win/save rate falls <code>−3.47 pp</code> (<code>p = 8.9×10⁻⁴¹</code>) in 3+0 and <code>−1.21 pp</code> (<code>p = 4.7×10⁻⁶</code>) in 10+0.</p>
+  </div>
+</details>
+
+<details class="ed-details">
+  <summary>See compressed core code (exact-FEN fixed effects &amp; mediation)</summary>
+<pre><code># Core causal estimator: Exact Same-Position (FEN) Fixed Effects + Mediation
+import math, numpy as np
+
+def cp_to_wp(cp):
+    """Lichess win-probability curve (0..100) from Stockfish centipawns."""
+    return 50.0 + 50.0 * (2.0 / (1.0 + math.exp(-0.00368208 * cp)) - 1.0)
+
+def within_fen_fe(fen_ids, t_a, t_b, b_err10, elo_a, elo_b, clk_a_pre, clk_b_pre):
+    """Compare fast vs. slow moves strictly inside identical chess positions."""
+    _, inv = np.unique(fen_ids, return_inverse=True)
+    G = inv.max() + 1
+    dm = lambda v: v - np.bincount(inv, weights=v, minlength=G)[inv] / np.bincount(inv, minlength=G)[inv]
+
+    lta, ltb = np.log1p(t_a), np.log1p(t_b)
+    ea, eb = (elo_a - 1600) / 400.0, (elo_b - 1600) / 400.0
+    X_ctrl = np.column_stack([dm(ea), dm(ea**2), dm(eb), dm(eb**2), dm(clk_a_pre), dm(clk_b_pre)])
+
+    # 1. Total causal effect of defender's clock speed on opponent mistakes
+    X_tot = np.column_stack([dm(lta), X_ctrl])
+    beta_total = np.linalg.lstsq(X_tot, dm(b_err10), rcond=None)[0][0]
+
+    # 2. Direct psychological effect holding opponent's response time t_B fixed
+    X_med = np.column_stack([dm(lta), X_ctrl, dm(ltb), dm(ltb**2)])
+    beta_direct = np.linalg.lstsq(X_med, dm(b_err10), rcond=None)[0][0]
+
+    # 3. Tempo contagion: how much faster/slower the opponent replies on the same board
+    beta_tempo = np.linalg.lstsq(X_tot, dm(ltb), rcond=None)[0][0]
+    return beta_total, beta_direct, beta_tempo</code></pre>
+</details>
+
+<script>
+(() => {
+  const DATA = {"games":[{"id":"dUbllLPo","name":"Fast bluff works","we":2187,"be":2111,"res":"0-1","eco":"A11","flip":1,"start_ply":22,"bluff_rel":9,"init_fen":"r1bqkb1r/pp1n2p1/2pp1p1n/4p3/2P1PP2/2NP2Pp/PP2N2P/R1BQ1RKB","init_cw":176.59,"init_cb":161.87,"summary":"Black (2111) snaps 16...d5 in 1.12 s, blundering into +5.0. White (2187) mirrors the speed (1.92 s), plays 17. cxd5?, throws away the entire win, and loses.","plies":[["d3d4","d4",1.92,174.67,94,""],["e5d4","exd4",6.08,155.79,214,""],["e2d4","Nxd4",1.12,173.55,236,""],["d7c5","Nc5",0.96,154.83,236,""],["b2b4","b4",1.44,172.11,186,""],["c8g4","Bg4",1.12,153.71,283,""],["d1d2","Qd2",5.92,166.19,79,""],["c5d7","Nd7",5.04,148.67,180,""],["f4f5","f5",8.88,157.31,76,""],["d6d5","d5",1.12,147.55,495,""],["c4d5","cxd5",1.92,155.39,9,""],["f8b4","Bxb4",1.28,146.27,27,""],["d4e6","Ne6",3.52,151.87,6,""],["d8b6","Qb6+",10.96,135.31,24,""],["f1f2","Rf2",0.48,151.39,34,""],["d7e5","Ne5",15.04,120.27,40,""],["a2a3","a3",15.68,135.71,-36,""],["b4a5","Ba5",4.96,115.31,165,""],["e6g7","Nxg7+",13.44,122.27,-92,""],["e8f7","Kf7",1.44,113.87,-91,""]]},{"id":"ym4FBX74","name":"Fast bluff caught","we":2333,"be":2317,"res":"1-0","eco":"A84","flip":0,"start_ply":12,"bluff_rel":9,"init_fen":"rnbqk2r/pp4pp/2pbpn2/3p1p2/2PP4/3BPN2/PP3PPP/RNBQ1RK1","init_cw":169.63,"init_cb":177.55,"summary":"Black (2317) snaps 11...g5 in 1.52 s (+4.8). White (2333) refuses to rush, stops for 20.00 s, plays 12. Bxe4, and wins cleanly.","plies":[["b2b3","b3",1.44,168.19,47,""],["b8d7","Nbd7",0.64,176.91,72,""],["c1b2","Bb2",0.48,167.71,36,""],["f6e4","Ne4",1.28,175.63,41,""],["f3e5","Ne5",4.88,162.83,35,""],["d8f6","Qf6",1.44,174.19,65,""],["f2f4","f4",1.28,161.55,63,""],["f6h6","Qh6",0.8,173.39,101,""],["b1c3","Nc3",8.64,152.91,63,""],["g7g5","g5",1.52,171.87,478,""],["d3e4","Bxe4",20.0,132.91,438,""],["f5e4","fxe4",3.28,168.59,810,""],["f4g5","fxg5",19.04,113.87,698,""],["h6g5","Qxg5",11.12,157.47,636,""],["e5f7","Nf7",1.28,112.59,671,""],["g5e3","Qxe3+",1.36,156.11,752,""],["g1h1","Kh1",1.04,111.55,782,""],["d6h2","Bxh2",43.36,112.75,838,""],["d1h5","Qh5",9.6,101.95,627,""],["h2f4","Bf4",24.08,88.67,1015,""]]},{"id":"3POKVExZ","name":"Slow pause backfires","we":2470,"be":2419,"res":"0-1","eco":"A40","flip":0,"start_ply":22,"bluff_rel":8,"init_fen":"r1bqrnk1/ppp1n1pp/3b1p2/3P3Q/3P3N/2NB4/PP3PPP/R1B2RK1","init_cw":164.27,"init_cb":160.59,"summary":"White (2470) sits suffering for 27.28 s before playing 16. f4 (\u22124.4). Black (2419) hears the alarm, thinks 9.20 s, plays 16...Qxd3, and wins.","plies":[["c1d2","Bd2",8.08,156.19,293,""],["c8d7","Bd7",8.64,151.95,264,""],["f1e1","Rfe1",7.28,148.91,243,""],["d8c8","Qc8",1.44,150.51,259,""],["h2h3","h3",18.64,130.27,192,""],["d7h3","Bxh3",5.84,144.67,167,""],["g2h3","gxh3",3.44,126.83,-98,""],["c8h3","Qxh3",0.0,144.67,-112,""],["f2f4","f4",27.28,99.55,-441,""],["h3d3","Qxd3",9.2,135.47,-437,""],["a1d1","Rad1",29.12,70.43,-445,""],["d3g3","Qg3+",11.76,123.71,-404,""],["h4g2","Ng2",1.92,68.51,-406,""],["g3g6","Qg6",8.8,114.91,-421,""],["h5f3","Qf3",3.12,65.39,-514,""],["e7f5","Nf5",3.52,111.39,-531,""],["d2e3","Be3",3.52,61.87,-528,""],["f5h4","Nh4",5.76,105.63,-550,""],["f3h3","Qh3",8.48,53.39,-556,""],["h4g2","Nxg2",2.64,102.99,-529,""]]}],"moments":[{"tag":"Fast bluff swindle","who":"1882 vs. 1887","mv":"14...Nc5","t":0.0,"fen":"1r1qk2r/3nbppp/B3pn2/1p6/8/P3B3/1P3PPP/RN1QNRK1","from":"d7","to":"c5","flip":1,"note":"Premoves 14...Nc5 in 0.00 s (+4.2 for White). White snaps 15. Bxc5? in 1.52 s, drops to \u22123.6, and loses.","tone":"accent"},{"tag":"Master fooled","who":"2111 vs. 2187","mv":"16...d5","t":1.12,"fen":"r2qkb1r/pp1n2p1/2pp1p1n/5P2/1PPNP1b1/2N3Pp/P2Q3P/R1B2RKB","from":"d6","to":"d5","flip":1,"note":"Snaps 16...d5 in 1.12 s (+5.0 for White). White mirrors the pace (1.92 s), plays 17. cxd5? to 0.0, and loses.","tone":"accent"},{"tag":"Fast bluff caught","who":"2317 vs. 2333","mv":"11...g5","t":1.52,"fen":"r1b1k2r/pp1n2pp/2pbp2q/3pNp2/2PPnP2/1PNBP3/PB4PP/R2Q1RK1","from":"g7","to":"g5","flip":0,"note":"Snaps 11...g5 in 1.52 s (+4.8). White refuses to rush, thinks 20.00 s, plays 12. Bxe4, and wins.","tone":"ink"},{"tag":"Slow pause alarm","who":"2470 vs. 2419","mv":"16. f4","t":27.28,"fen":"r3rnk1/ppp1n1pp/3b1p2/3P3Q/3P3N/2NB3q/PP1B1P2/R3R1K1","from":"f2","to":"f4","flip":0,"note":"Sits suffering 27.28 s on 16. f4 (\u22124.4). Black wakes up, thinks 9.20 s, plays 16...Qxd3, and wins.","tone":"warn"}]};
+  const ease = t => t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2;
+  const lerp = (a, b, t) => a + (b - a)*t;
+  const ACCENT = '#2b5b84', WARN = '#b33a3a', STONE = '#c7c5be';
+  const cpToWp = cp => 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
+
+  // Original minimalist geometric Staunton SVG pieces (0..45 viewBox)
+  function pieceSvg(ch) {
+    const isW = ch === ch.toUpperCase(), k = ch.toUpperCase();
+    const fill = isW ? '#ffffff' : '#232323', str = '#1a1a1a', det = isW ? '#1a1a1a' : '#e8e6df';
+    const sw = isW ? '1.65' : '1.35';
+    const base = `<path d="M11 35.5 L34 35.5 L34.8 39 L10.2 39 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    if (k === 'P') {
+      return `<g stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="22.5" cy="14.5" r="4.6" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+        <path d="M18 20.5 Q22.5 19 27 20.5 L25.8 23.2 C26.8 28.4 29.8 32.5 32 35.5 L13 35.5 C15.2 32.5 18.2 28.4 19.2 23.2 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+        ${!isW ? `<path d="M14.5 35.2 L30.5 35.2" stroke="${det}" stroke-width="1"/>` : ''}${base}</g>`;
+    }
+    if (k === 'R') {
+      return `<g stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.5 10.5 L16.8 10.5 L16.8 14 L20.2 14 L20.2 10.5 L24.8 10.5 L24.8 14 L28.2 14 L28.2 10.5 L32.5 10.5 L32.5 17.5 L29.5 19.5 L29.5 32.5 L32 35.5 L13 35.5 L15.5 32.5 L15.5 19.5 L12.5 17.5 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+        <path d="M15.5 19.5 L29.5 19.5 M15.5 32.5 L29.5 32.5" stroke="${det}" stroke-width="1.15"/>${base}</g>`;
+    }
+    if (k === 'N') {
+      return `<g stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 9.5 L24.2 12 C30.5 13.5 33.6 20.5 32.8 35.5 L12.5 35.5 C13.5 29.5 18.5 26 20.2 21.8 L15.5 23.5 C12.4 24.1 10.8 22.1 11.6 19.5 L16.2 13.8 C17.8 11.8 19.3 10.4 21 9.5 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+        <circle cx="17.8" cy="15.8" r="1.15" fill="${det}"/>
+        <path d="M25 14.5 C28.5 17.5 29.8 23.5 29.2 31.5" fill="none" stroke="${det}" stroke-width="1.15"/>${base}</g>`;
+    }
+    if (k === 'B') {
+      return `<g stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="22.5" cy="8.8" r="2.1" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+        <path d="M22.5 11 C16.6 14.2 15.2 20.8 16.8 27 L28.2 27 C29.8 20.8 28.4 14.2 22.5 11 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+        <path d="M22.5 15.6 L22.5 22.2 M19.6 18.9 L25.4 18.9" stroke="${det}" stroke-width="1.35"/>
+        <path d="M16 27 L29 27 L28 30.5 C29.2 33 31 34.4 33 35.5 L12 35.5 C14 34.4 15.8 33 17 30.5 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+        <path d="M16.8 30.2 L28.2 30.2" stroke="${det}" stroke-width="1.1"/>
+        ${!isW ? `<path d="M14.5 35.2 L30.5 35.2" stroke="${det}" stroke-width="1"/>` : ''}${base}</g>`;
+    }
+    if (k === 'Q') {
+      return `<g stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12.8 32.5 L9.8 15.8 L16.2 23.2 L15.8 12.2 L20.8 22.4 L22.5 10.8 L24.2 22.4 L29.2 12.2 L28.8 23.2 L35.2 15.8 L32.2 32.5 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+        <circle cx="9.5" cy="14.4" r="1.75" fill="${fill}" stroke="${str}" stroke-width="1.3"/>
+        <circle cx="15.8" cy="10.8" r="1.75" fill="${fill}" stroke="${str}" stroke-width="1.3"/>
+        <circle cx="22.5" cy="9.4" r="1.85" fill="${fill}" stroke="${str}" stroke-width="1.3"/>
+        <circle cx="29.2" cy="10.8" r="1.75" fill="${fill}" stroke="${str}" stroke-width="1.3"/>
+        <circle cx="35.5" cy="14.4" r="1.75" fill="${fill}" stroke="${str}" stroke-width="1.3"/>
+        <path d="M12.5 32.5 Q22.5 30.6 32.5 32.5 L33.2 35.5 L11.8 35.5 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+        ${!isW ? `<path d="M14 32.2 Q22.5 30.8 31 32.2" fill="none" stroke="${det}" stroke-width="1.1"/>` : ''}${base}</g>`;
+    }
+    return `<g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22.5 6.2 L22.5 13.2 M19.2 9.2 L25.8 9.2" stroke="${str}" stroke-width="2" stroke-linecap="round"/>
+      <path d="M22.5 14 C16.2 12 10.2 16 11.4 23.4 C12.2 28.2 14.5 30.8 14.8 32.5 L30.2 32.5 C30.5 30.8 32.8 28.2 33.6 23.4 C34.8 16 28.8 12 22.5 14 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+      <path d="M22.5 14.5 L22.5 29.8" stroke="${det}" stroke-width="1.2"/>
+      <path d="M13.5 32.5 Q22.5 30.8 31.5 32.5 L32.8 35.5 L12.2 35.5 Z" fill="${fill}" stroke="${str}" stroke-width="${sw}"/>
+      ${!isW ? `<path d="M15 32.2 Q22.5 30.9 30 32.2" fill="none" stroke="${det}" stroke-width="1.1"/>` : ''}${base}</g>`;
+  }
+
+  function parseFen(fen) {
+    const b = {}, rows = fen.split('/');
+    for (let r = 0; r < 8; r++) {
+      let c = 0;
+      for (const ch of rows[r]) {
+        if (ch >= '1' && ch <= '8') c += +ch;
+        else { b['abcdefgh'[c] + (8 - r)] = ch; c++; }
+      }
+    }
+    return b;
+  }
+  function applyMove(b, uci, san) {
+    const nb = Object.assign({}, b);
+    const fr = uci.slice(0, 2), to = uci.slice(2, 4);
+    nb[to] = nb[fr]; delete nb[fr];
+    if (san.indexOf('O-O-O') === 0) { const rk = fr[1]; nb['d' + rk] = nb['a' + rk]; delete nb['a' + rk]; }
+    else if (san.indexOf('O-O') === 0) { const rk = fr[1]; nb['f' + rk] = nb['h' + rk]; delete nb['h' + rk]; }
+    return nb;
+  }
+  function sqXY(sq, flip, sqSz, offX) {
+    const f = sq.charCodeAt(0) - 97, r = parseInt(sq[1], 10) - 1;
+    return [offX + (flip ? (7 - f) : f) * sqSz, (flip ? r : (7 - r)) * sqSz];
+  }
+  function fmtClk(sec) {
+    const s = Math.max(0, sec), m = Math.floor(s / 60), rem = s - m * 60;
+    return `${m}:${rem < 10 ? '0' : ''}${rem.toFixed(1)}`;
+  }
+  function fmtEv(cp) {
+    const v = cp / 100;
+    return `${v >= 0 ? '+' : ''}${v.toFixed(1)}`;
+  }
+
+  function renderBoardSvg(board, flip, hiFrom, hiTo, arrowColor, showCoords, glide) {
+    const sqSz = showCoords ? 40 : 32, offX = showCoords ? 16 : 0;
+    let s = '';
+    if (arrowColor) {
+      s += `<defs><marker id="arr-${arrowColor.replace('#','')}" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="${arrowColor}"/></marker></defs>`;
+    }
+    if (showCoords) s += `<rect x="0" y="0" width="336" height="336" fill="#faf9f5"/>`;
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const dark = (r + c) % 2 === 1;
+        s += `<rect x="${offX + c*sqSz}" y="${r*sqSz}" width="${sqSz}" height="${sqSz}" fill="${dark ? '#d7d3c8' : '#f3f1eb'}"/>`;
+      }
+    }
+    if (showCoords) {
+      s += `<rect x="${offX}" y="0" width="${sqSz*8}" height="${sqSz*8}" fill="none" stroke="var(--rule)"/>`;
+      for (let i = 0; i < 8; i++) {
+        const rk = flip ? (i + 1) : (8 - i), fl = 'abcdefgh'[flip ? (7 - i) : i];
+        s += `<text x="7.5" y="${i*sqSz + 24}" text-anchor="middle" font-size="12" font-family="var(--sans)" fill="#77746c">${rk}</text>`;
+        s += `<text x="${offX + i*sqSz + 20}" y="333" text-anchor="middle" font-size="12" font-family="var(--sans)" fill="#77746c">${fl}</text>`;
+      }
+    }
+    if (hiFrom) { const [x, y] = sqXY(hiFrom, flip, sqSz, offX); s += `<rect x="${x}" y="${y}" width="${sqSz}" height="${sqSz}" fill="${arrowColor || ACCENT}" opacity="0.22"/>`; }
+    if (hiTo) { const [x, y] = sqXY(hiTo, flip, sqSz, offX); s += `<rect x="${x}" y="${y}" width="${sqSz}" height="${sqSz}" fill="${arrowColor || ACCENT}" opacity="0.34"/>`; }
+    const sc = sqSz / 45;
+    for (const sq in board) {
+      if (glide && sq === glide.from) continue;
+      const [x, y] = sqXY(sq, flip, sqSz, offX);
+      s += `<g transform="translate(${x},${y}) scale(${sc.toFixed(4)})">${pieceSvg(board[sq])}</g>`;
+    }
+    if (glide) {
+      const [x1, y1] = sqXY(glide.from, flip, sqSz, offX), [x2, y2] = sqXY(glide.to, flip, sqSz, offX);
+      s += `<g transform="translate(${lerp(x1,x2,glide.u).toFixed(1)},${lerp(y1,y2,glide.u).toFixed(1)}) scale(${sc.toFixed(4)})">${pieceSvg(glide.piece)}</g>`;
+    }
+    if (arrowColor && hiFrom && hiTo) {
+      const [x1, y1] = sqXY(hiFrom, flip, sqSz, offX), [x2, y2] = sqXY(hiTo, flip, sqSz, offX);
+      const h = sqSz / 2, cx1 = x1 + h, cy1 = y1 + h, cx2 = x2 + h, cy2 = y2 + h;
+      const dx = cx2 - cx1, dy = cy2 - cy1, d = Math.hypot(dx, dy) || 1;
+      s += `<line x1="${cx1}" y1="${cy1}" x2="${(cx2-(dx/d)*6).toFixed(1)}" y2="${(cy2-(dy/d)*6).toFixed(1)}" stroke="${arrowColor}" stroke-width="4.2" stroke-linecap="round" opacity="0.82" marker-end="url(#arr-${arrowColor.replace('#','')})"/>`;
+    }
+    return s;
+  }
+
+  function onVisibleLoop(el, stepFn) {
+    let vis = false, last = 0;
+    const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) last = performance.now(); }, { threshold: 0.08 });
+    io.observe(el);
+    function tick(now) {
+      if (vis) { const dt = Math.min(0.05, (now - last) / 1000); last = now; stepFn(dt); }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  const GAMES = DATA.games.map(g => {
+    const boards = [parseFen(g.init_fen)];
+    let cur = boards[0];
+    g.plies.forEach(p => { cur = applyMove(cur, p[0], p[1]); boards.push(cur); });
+    return Object.assign({}, g, { boards });
+  });
+
+  // =========================================================================
+  // FIG 1: LIVE CHESSBOARD + STOCKFISH EVAL BAR + BLUFF SPOTLIGHT
+  // =========================================================================
+  let gIdx = 0, ply = 6, gPlay = true, gAcc = 0, gSlide = 1;
+  function setGame(idx) {
+    gIdx = idx; ply = Math.max(0, GAMES[idx].bluff_rel - 2); gAcc = 0; gSlide = 1;
+    document.querySelectorAll('[data-g]').forEach(x => x.setAttribute('aria-pressed', +x.dataset.g === idx));
+    drawBoardFig();
+  }
+  document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => setGame(+b.dataset.g));
+  document.getElementById('b-jump').onclick = () => { ply = GAMES[gIdx].bluff_rel; gSlide = 0; gAcc = 0; drawBoardFig(); };
+  document.getElementById('b-play').onclick = () => { gPlay = !gPlay; document.getElementById('b-play').textContent = gPlay ? 'Pause' : 'Play'; };
+  document.getElementById('b-prev').onclick = () => { gPlay = false; gSlide = 1; document.getElementById('b-play').textContent = 'Play'; ply = Math.max(0, ply - 1); drawBoardFig(); };
+  document.getElementById('b-next').onclick = () => { gPlay = false; gSlide = 0; document.getElementById('b-play').textContent = 'Play'; ply = Math.min(GAMES[gIdx].plies.length - 1, ply + 1); drawBoardFig(); };
+
+  function drawBoardOnly() {
+    const g = GAMES[gIdx], flip = g.flip === 1, p = g.plies[ply], uci = p[0];
+    const fr = uci.slice(0, 2), to = uci.slice(2, 4), prevB = g.boards[ply];
+    const hiCol = ply === g.bluff_rel ? (gIdx === 2 ? WARN : ACCENT) : (ply === g.bluff_rel + 1 ? (gIdx === 0 ? WARN : '#1a1a1a') : null);
+    const glide = (gSlide < 1 && prevB[fr] && p[1].indexOf('O-O') !== 0)
+      ? { from: fr, to, piece: prevB[fr], u: ease(gSlide) } : null;
+    document.getElementById('svg-board').innerHTML = renderBoardSvg(
+      glide ? prevB : g.boards[ply + 1], flip, fr, to, hiCol, true, glide
+    );
+  }
+
+  function drawBoardFig() {
+    const g = GAMES[gIdx], flip = g.flip === 1, p = g.plies[ply];
+    const absPly = g.start_ply + ply, turnSide = absPly % 2, mvNo = Math.floor(absPly / 2) + 1;
+    const san = p[1], think = p[2], ev = p[4];
+
+    let cw = g.init_cw, cb = g.init_cb;
+    for (let i = 0; i <= ply; i++) {
+      if ((g.start_ply + i) % 2 === 0) cw = g.plies[i][3]; else cb = g.plies[i][3];
+    }
+    const topSide = flip ? 0 : 1, botSide = flip ? 1 : 0;
+    document.getElementById('b-top-lbl').textContent = `${topSide === 0 ? 'White' : 'Black'} (${topSide === 0 ? g.we : g.be})`;
+    document.getElementById('b-bot-lbl').textContent = `${botSide === 0 ? 'White' : 'Black'} (${botSide === 0 ? g.we : g.be})`;
+    document.getElementById('b-top-clk').textContent = fmtClk(topSide === 0 ? cw : cb);
+    document.getElementById('b-bot-clk').textContent = fmtClk(botSide === 0 ? cw : cb);
+    document.getElementById('b-top-bar').classList.toggle('active', turnSide === topSide);
+    document.getElementById('b-bot-bar').classList.toggle('active', turnSide === botSide);
+
+    // Stockfish eval bar (bottom fill = White if not flipped, or show White share cleanly)
+    const wpW = cpToWp(ev);
+    const fillPct = flip ? (100 - wpW) : wpW;
+    const fillEl = document.getElementById('b-eval-fill');
+    fillEl.style.height = `${Math.max(4, Math.min(96, fillPct)).toFixed(1)}%`;
+    fillEl.style.background = flip ? '#2f2f2c' : '#f4f3ee';
+    fillEl.parentElement.style.background = flip ? '#f4f3ee' : '#2f2f2c';
+
+    drawBoardOnly();
+    const mvTxt = `${mvNo}.${turnSide === 0 ? ' ' : '..'}${san}`;
+    document.getElementById('b-mv-lbl').textContent = `${mvTxt} · ${think.toFixed(2)} s`;
+    document.getElementById('b-move-big').textContent = `${mvTxt} · ${think.toFixed(2)} s`;
+    document.getElementById('b-eval-big').textContent = fmtEv(ev);
+
+    const bp = g.plies[g.bluff_rel], rp = g.plies[g.bluff_rel + 1];
+    const bAbs = g.start_ply + g.bluff_rel, rAbs = bAbs + 1;
+    const bMv = `${Math.floor(bAbs/2)+1}.${bAbs%2===0?' ':'..'}${bp[1]}`;
+    const rMv = `${Math.floor(rAbs/2)+1}.${rAbs%2===0?' ':'..'}${rp[1]}`;
+    document.getElementById('bk-bluff').textContent = `${bMv} (${bp[2].toFixed(2)} s)`;
+    document.getElementById('bk-reply').textContent = `${rMv} (${rp[2].toFixed(2)} s)`;
+    document.getElementById('b-story').textContent = g.summary;
+
+    const st = document.getElementById('b-status');
+    st.className = 'ed-badge';
+    if (ply < g.bluff_rel) { st.textContent = 'Building the position'; }
+    else if (ply === g.bluff_rel) {
+      st.textContent = gIdx === 2 ? `Slow pause (${bp[2].toFixed(2)} s) — rings the alarm` : `Fast bluff (${bp[2].toFixed(2)} s) in a lost spot`;
+      st.classList.add(gIdx === 2 ? 'warn' : 'accent');
+    } else if (ply === g.bluff_rel + 1) {
+      st.textContent = gIdx === 0 ? `Opponent mirrors speed (${rp[2].toFixed(2)} s) — throws win` : `Opponent stops (${rp[2].toFixed(2)} s) — finds punishment`;
+      st.classList.add(gIdx === 0 ? 'warn' : 'ink');
+    } else {
+      st.textContent = `Aftermath · final result ${g.res}`;
+    }
+
+    // Timeline SVG underneath: left = think times around the bluff, right = White win probability curve
+    const N = g.plies.length, lx = 34, lw = 286, cwBar = lw / N, baseY = 104, maxH = 74;
+    const hFn = t => Math.max(2, Math.min(maxH, (Math.sqrt(t) / Math.sqrt(30)) * maxH));
+    let s = `<text x="${lx}" y="14" font-size="12" font-family="var(--sans)" fill="var(--muted)">Think time per move (both sides)</text>`;
+    [1, 10, 25].forEach(tv => {
+      const y = baseY - hFn(tv);
+      s += `<line x1="${lx}" x2="${lx+lw}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
+      s += `<text x="${lx-6}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">${tv}s</text>`;
+    });
+    for (let j = 0; j < N; j++) {
+      const h = hFn(g.plies[j][2]), x = lx + j*cwBar + 1, seen = j <= ply;
+      let fill = seen ? STONE : '#e8e7e1';
+      if (j === g.bluff_rel) fill = gIdx === 2 ? WARN : ACCENT;
+      else if (j === g.bluff_rel + 1) fill = gIdx === 0 ? WARN : '#1a1a1a';
+      else if (j === ply) fill = '#1a1a1a';
+      s += `<rect x="${x.toFixed(1)}" y="${(baseY-h).toFixed(1)}" width="${Math.max(3, cwBar-2.4).toFixed(1)}" height="${h.toFixed(1)}" rx="1.2" fill="${fill}" opacity="${seen ? 0.92 : 0.45}"/>`;
+    }
+    s += `<line x1="${lx}" x2="${lx+lw}" y1="${baseY}" y2="${baseY}" stroke="var(--rule)"/>`;
+    const bxMark = lx + (g.bluff_rel + 0.5)*cwBar;
+    s += `<text x="${bxMark.toFixed(1)}" y="124" text-anchor="middle" font-size="12" font-family="var(--sans)" font-weight="600" fill="${gIdx===2?WARN:ACCENT}">bluff</text>`;
+
+    // Right: Stockfish win probability % for White
+    const rx = 382, rw = 248, ry = 24, rh = 80;
+    const sx = i => rx + (i / (N - 1)) * rw;
+    const sy = wp => ry + rh - (wp / 100) * rh;
+    s += `<text x="${rx}" y="14" font-size="12" font-family="var(--sans)" fill="var(--muted)">Stockfish winning chances (White)</text>`;
+    [0, 50, 100].forEach(v => {
+      s += `<line x1="${rx}" x2="${rx+rw}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
+      s += `<text x="${rx-6}" y="${(sy(v)+4).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">${v}%</text>`;
+    });
+    const bxLine = sx(g.bluff_rel);
+    s += `<line x1="${bxLine.toFixed(1)}" x2="${bxLine.toFixed(1)}" y1="${ry}" y2="${ry+rh}" stroke="${gIdx===2?WARN:ACCENT}" stroke-dasharray="3,2" opacity="0.7"/>`;
+    const allPts = g.plies.map((pp, i) => `${sx(i).toFixed(1)},${sy(cpToWp(pp[4])).toFixed(1)}`).join(' ');
+    s += `<polyline fill="none" stroke="var(--rule)" stroke-width="1.6" points="${allPts}"/>`;
+    const seenPts = g.plies.slice(0, ply + 1).map((pp, i) => `${sx(i).toFixed(1)},${sy(cpToWp(pp[4])).toFixed(1)}`).join(' ');
+    s += `<polyline fill="none" stroke="var(--ink)" stroke-width="2.2" points="${seenPts}"/>`;
+    s += `<circle cx="${sx(ply).toFixed(1)}" cy="${sy(cpToWp(ev)).toFixed(1)}" r="4.2" fill="var(--ink)"/>`;
+    s += `<text x="${bxLine.toFixed(1)}" y="124" text-anchor="middle" font-size="12" font-family="var(--sans)" font-weight="600" fill="${gIdx===2?WARN:ACCENT}">${bMv}</text>`;
+    document.getElementById('svg-game').innerHTML = s;
+  }
+  drawBoardFig();
+  onVisibleLoop(document.getElementById('fig-board'), dt => {
+    if (gSlide < 1) { gSlide = Math.min(1, gSlide + dt / 0.18); drawBoardOnly(); }
+    if (!gPlay) return;
+    gAcc += dt;
+    const pauseHere = (ply === GAMES[gIdx].bluff_rel || ply === GAMES[gIdx].bluff_rel + 1) ? 1.55 : 0.68;
+    if (gAcc >= pauseHere) {
+      gAcc = 0;
+      ply = ply >= GAMES[gIdx].plies.length - 1 ? Math.max(0, GAMES[gIdx].bluff_rel - 3) : ply + 1;
+      gSlide = 0;
+      drawBoardFig();
+    }
+  });
+
+  // =========================================================================
+  // FIG 2: COMPLEXITY TRAP (NAIVE) vs. EXACT SAME-BOARD TEST (MORPHING BARS!)
+  // =========================================================================
+  const BINS_TRAP = ['0 s', '1 s', '2–3 s', '4–6 s', '7–11 s', '12 s+'];
+  // Exact verified numbers from bluff_causal_audit.json (3+0 Blitz losing positions):
+  const SAME_BOARD = { err: [26.7, 23.7, 22.7, 18.5, 19.3, 16.9], tb: [3.18, 3.10, 3.52, 3.40, 3.90, 4.76] };
+  const NAIVE_TRAP = { err: [20.6, 20.6, 23.0, 24.2, 25.3, 24.2], tb: [3.85, 3.85, 4.18, 4.87, 5.44, 6.23] };
+  let tMode = 'same', tFrom = [...SAME_BOARD.err], tCur = [...SAME_BOARD.err], tTbFrom = [...SAME_BOARD.tb], tTbCur = [...SAME_BOARD.tb], tProg = 1;
+
+  function setTrap(mode) {
+    tMode = mode; tFrom = [...tCur]; tTbFrom = [...tTbCur]; tProg = 0;
+    document.getElementById('t-same').setAttribute('aria-pressed', mode === 'same');
+    document.getElementById('t-naive').setAttribute('aria-pressed', mode === 'naive');
+    document.getElementById('t-cap').textContent = mode === 'same'
+      ? 'Exact same losing board positions in 3+0 blitz (1,537 repeated FENs, controlling for ratings and clocks). Moving in 0–1 s raises opponent mistakes from 18.5% to 24–27%; sitting 12 s+ drops them to 16.9%.'
+      : 'Unadjusted average across all 145,992 losing moves in 3+0 blitz. Slow moves appear to cause more errors only because complicated positions make both players think longer and blunder more.';
+    drawTrap();
+  }
+  document.getElementById('t-same').onclick = () => setTrap('same');
+  document.getElementById('t-naive').onclick = () => setTrap('naive');
+
+  function drawTrap() {
+    const tgt = tMode === 'same' ? SAME_BOARD : NAIVE_TRAP;
+    const u = ease(Math.min(1, tProg));
+    for (let i = 0; i < 6; i++) {
+      tCur[i] = lerp(tFrom[i], tgt.err[i], u);
+      tTbCur[i] = lerp(tTbFrom[i], tgt.tb[i], u);
+    }
+    const W = 640, pL = 44, pR = 24, pT = 36, baseY = 178, maxH = 132, maxV = 30;
+    const colW = (W - pL - pR) / 6;
+    let s = '';
+    s += `<text x="${pL}" y="16" font-size="12" font-family="var(--sans)" fill="var(--muted)">Opponent mistake rate after your move (≥10% win-probability drop)</text>`;
+    [10, 20, 30].forEach(v => {
+      const y = baseY - (v / maxV) * maxH;
+      s += `<line x1="${pL}" x2="${W-pR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
+      s += `<text x="${pL-8}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">${v}%</text>`;
+    });
+    s += `<line x1="${pL}" x2="${W-pR}" y1="${baseY}" y2="${baseY}" stroke="var(--rule)"/>`;
+
+    for (let i = 0; i < 6; i++) {
+      const cx = pL + i * colW + colW / 2, bw = 46, h = (tCur[i] / maxV) * maxH;
+      const fill = tMode === 'same' ? (i <= 1 ? ACCENT : (i === 5 ? WARN : STONE)) : STONE;
+      const op = tMode === 'same' ? (i <= 1 || i === 5 ? 0.9 : 0.65) : 0.75;
+      s += `<rect x="${(cx - bw/2).toFixed(1)}" y="${(baseY - h).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="2" fill="${fill}" opacity="${op}"/>`;
+      s += `<text x="${cx.toFixed(1)}" y="${(baseY - h - 7).toFixed(1)}" text-anchor="middle" font-size="12.5" font-family="ui-monospace,monospace" font-weight="600" fill="${tMode==='same'&&i<=1?ACCENT:(tMode==='same'&&i===5?WARN:'var(--ink)')}">${tCur[i].toFixed(1)}%</text>`;
+      s += `<text x="${cx.toFixed(1)}" y="${baseY + 18}" text-anchor="middle" font-size="12" font-family="var(--sans)" font-weight="${i<=1||i===5?'600':'400'}" fill="var(--ink)">${BINS_TRAP[i]}</text>`;
+      s += `<text x="${cx.toFixed(1)}" y="${baseY + 35}" text-anchor="middle" font-size="12" font-family="var(--sans)" fill="var(--muted)">opp ${tTbCur[i].toFixed(1)}s</text>`;
+    }
+    document.getElementById('svg-trap').innerHTML = s;
+  }
+  drawTrap();
+  onVisibleLoop(document.getElementById('fig-trap'), dt => {
+    if (tProg < 1) { tProg = Math.min(1, tProg + dt * 2.4); drawTrap(); }
+  });
+
+  // =========================================================================
+  // FIG 3: WHO FALLS FOR THE FAST BLUFF? (RATING / CLOCK / BLITZ VS RAPID)
+  // =========================================================================
+  const WHO_DATA = {
+    elo: {
+      cap: '69,360 quiet middlegame blunders in 3+0 blitz (no capture, no check). Fast move (0–1 s) vs. slow pause (10 s+). Strong players watch your clock—which makes them easier to bluff.',
+      items: [
+        { lbl: 'Under 1300', fast: 44.4, slow: 43.4, gap: '+1.0%' },
+        { lbl: '1300–1700', fast: 44.6, slow: 41.5, gap: '+3.1%' },
+        { lbl: '1700–2100', fast: 41.4, slow: 38.8, gap: '+2.6%' },
+        { lbl: '2100+ masters', fast: 36.0, slow: 30.3, gap: '+5.7%', hi: true }
+      ]
+    },
+    clk: {
+      cap: 'By how much time the opponent still has left in 3+0 blitz. Under 45 seconds, opponents rush either way. With over 100 seconds left, a slow pause wakes them up while a fast bluff keeps them on autopilot.',
+      items: [
+        { lbl: 'Low (<45 s)', fast: 39.7, slow: 39.5, gap: '+0.2%' },
+        { lbl: 'Mid (45–100 s)', fast: 38.2, slow: 36.1, gap: '+2.1%' },
+        { lbl: 'Plenty (>100 s)', fast: 42.1, slow: 38.1, gap: '+4.1%', hi: true }
+      ]
+    },
+    tc: {
+      cap: '3-minute blitz (69,360 quiet blunders) vs. 10-minute rapid (32,978 quiet blunders). When opponents have 10 minutes to double-check the board, the fast-bluff gap shrinks sharply.',
+      items: [
+        { lbl: '3+0 Blitz (all)', fast: 41.1, slow: 38.0, gap: '+3.1%', hi: true },
+        { lbl: '3+0 Blitz (2100+)', fast: 36.0, slow: 30.3, gap: '+5.7%', hi: true },
+        { lbl: '10+0 Rapid (all)', fast: 40.4, slow: 39.0, gap: '+1.4%' },
+        { lbl: '10+0 Rapid (2100+)', fast: 30.9, slow: 30.6, gap: '+0.3%' }
+      ]
+    }
+  };
+  let wKey = 'elo';
+  ['elo', 'clk', 'tc'].forEach(k => {
+    document.getElementById('w-' + k).onclick = () => {
+      wKey = k;
+      ['elo', 'clk', 'tc'].forEach(x => document.getElementById('w-' + x).setAttribute('aria-pressed', x === k));
+      document.getElementById('w-cap').textContent = WHO_DATA[k].cap;
+      drawWho();
+    };
+  });
+  function drawWho() {
+    const items = WHO_DATA[wKey].items;
+    const W = 640, pL = 44, pR = 20, baseY = 188, maxH = 126, maxV = 52;
+    const colW = (W - pL - pR) / items.length;
+    let s = '';
+    s += `<rect x="${pL}" y="8" width="10" height="10" rx="1.5" fill="${ACCENT}"/>`;
+    s += `<text x="${pL+15}" y="17" font-size="12" font-family="var(--sans)" fill="var(--ink)" font-weight="600">After fast bluff (0–1 s)</text>`;
+    s += `<rect x="${pL+176}" y="8" width="10" height="10" rx="1.5" fill="${STONE}"/>`;
+    s += `<text x="${pL+191}" y="17" font-size="12" font-family="var(--sans)" fill="var(--muted)">After slow pause (10 s+)</text>`;
+
+    [20, 35, 50].forEach(v => {
+      const y = baseY - (v / maxV) * maxH;
+      s += `<line x1="${pL}" x2="${W-pR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="2,3"/>`;
+      s += `<text x="${pL-8}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--muted)">${v}%</text>`;
+    });
+    s += `<line x1="${pL}" x2="${W-pR}" y1="${baseY}" y2="${baseY}" stroke="var(--rule)"/>`;
+
+    items.forEach((it, idx) => {
+      const cx = pL + idx * colW + colW / 2;
+      const hf = (it.fast / maxV) * maxH, hs = (it.slow / maxV) * maxH;
+      if (it.hi) s += `<rect x="${(cx - colW*0.44).toFixed(1)}" y="34" width="${(colW*0.88).toFixed(1)}" height="184" rx="4" fill="#faf9f5" stroke="var(--rule)"/>`;
+      s += `<rect x="${(cx - 32).toFixed(1)}" y="${(baseY - hf).toFixed(1)}" width="28" height="${hf.toFixed(1)}" rx="1.8" fill="${ACCENT}" opacity="${it.hi ? 0.94 : 0.78}"/>`;
+      s += `<text x="${(cx - 18).toFixed(1)}" y="${(baseY - hf - 6).toFixed(1)}" text-anchor="middle" font-size="12" font-family="ui-monospace,monospace" font-weight="600" fill="${ACCENT}">${it.fast.toFixed(1)}%</text>`;
+      s += `<rect x="${(cx + 4).toFixed(1)}" y="${(baseY - hs).toFixed(1)}" width="28" height="${hs.toFixed(1)}" rx="1.8" fill="${STONE}" opacity="0.88"/>`;
+      s += `<text x="${(cx + 18).toFixed(1)}" y="${(baseY - hs - 6).toFixed(1)}" text-anchor="middle" font-size="12" font-family="ui-monospace,monospace" fill="var(--muted)">${it.slow.toFixed(1)}%</text>`;
+      s += `<text x="${cx.toFixed(1)}" y="50" text-anchor="middle" font-size="12" font-family="ui-monospace,monospace" font-weight="600" fill="${it.hi ? ACCENT : 'var(--muted)'}">${it.gap}</text>`;
+      s += `<text x="${cx.toFixed(1)}" y="208" text-anchor="middle" font-size="12" font-family="var(--sans)" font-weight="${it.hi ? '600' : '400'}" fill="${it.hi ? 'var(--ink)' : 'var(--muted)'}">${it.lbl}</text>`;
+    });
+    document.getElementById('svg-who').innerHTML = s;
+  }
+  drawWho();
+
+  // =========================================================================
+  // FIG 4: WHY THE SLOW BLUFF BACKFIRES (2-PANEL: OPP THINK TIME + OUTCOME)
+  // =========================================================================
+  function drawSlow() {
+    const W = 640;
+    const states = [
+      { lbl: 'After blunder', fastT: 4.0, slowT: 6.7, errD: -5.0, errTxt: '−5.0% opp errors', savD: -2.3, savTxt: '−2.3% save rate' },
+      { lbl: 'Balanced', fastT: 3.3, slowT: 6.1, errD: 0.0, errTxt: '0.0% opp errors', savD: -3.0, savTxt: '−3.0% save rate' },
+      { lbl: 'Winning (possum)', fastT: 3.8, slowT: 6.5, errD: 0.3, errTxt: '+0.3% opp errors', savD: -3.5, savTxt: '−3.5% win rate' }
+    ];
+    let s = '';
+    // Left panel: Opponent next think time (fast vs slow pause)
+    const lx = 124, lw = 168;
+    s += `<text x="8" y="16" font-size="12" font-family="var(--sans)" font-weight="600" fill="var(--ink)">1. Opponent’s next think time</text>`;
+    s += `<rect x="8" y="26" width="9" height="9" rx="1.5" fill="${STONE}"/><text x="21" y="34" font-size="12" font-family="var(--sans)" fill="var(--muted)">After fast move</text>`;
+    s += `<rect x="128" y="26" width="9" height="9" rx="1.5" fill="var(--ink)"/><text x="141" y="34" font-size="12" font-family="var(--sans)" fill="var(--ink)">After 12 s+ pause</text>`;
+    states.forEach((st, i) => {
+      const y = 66 + i * 52;
+      const wF = (st.fastT / 8.5) * lw, wS = (st.slowT / 8.5) * lw;
+      s += `<text x="${lx - 10}" y="${y + 13}" text-anchor="end" font-size="12" font-family="var(--sans)" fill="var(--ink)">${st.lbl}</text>`;
+      s += `<rect x="${lx}" y="${y - 4}" width="${wF.toFixed(1)}" height="11" rx="1.5" fill="${STONE}"/>`;
+      s += `<text x="${(lx + wF + 5).toFixed(1)}" y="${y + 5}" font-size="12" font-family="ui-monospace,monospace" fill="var(--muted)">${st.fastT.toFixed(1)}s</text>`;
+      s += `<rect x="${lx}" y="${y + 11}" width="${wS.toFixed(1)}" height="11" rx="1.5" fill="var(--ink)"/>`;
+      s += `<text x="${(lx + wS + 5).toFixed(1)}" y="${y + 20}" font-size="12" font-family="ui-monospace,monospace" font-weight="600" fill="var(--ink)">${st.slowT.toFixed(1)}s</text>`;
+    });
+
+    // Divider
+    s += `<line x1="342" x2="342" y1="10" y2="202" stroke="var(--rule)"/>`;
+
+    // Right panel: Effect of sitting slow (opponent errors vs your own save/win rate)
+    const rx0 = 492, rScale = 15; // pixels per percentage point
+    s += `<text x="358" y="16" font-size="12" font-family="var(--sans)" font-weight="600" fill="var(--ink)">2. Effect of sitting slow</text>`;
+    s += `<rect x="358" y="26" width="9" height="9" rx="1.5" fill="${ACCENT}"/><text x="371" y="34" font-size="12" font-family="var(--sans)" fill="var(--muted)">Opp mistakes</text>`;
+    s += `<rect x="468" y="26" width="9" height="9" rx="1.5" fill="${WARN}"/><text x="481" y="34" font-size="12" font-family="var(--sans)" fill="var(--muted)">Your win/save rate</text>`;
+    s += `<line x1="${rx0}" x2="${rx0}" y1="48" y2="196" stroke="var(--rule)" stroke-width="1.4"/>`;
+    s += `<text x="${rx0}" y="209" text-anchor="middle" font-size="12" font-family="var(--sans)" fill="var(--muted)">0% (no effect)</text>`;
+
+    states.forEach((st, i) => {
+      const y = 66 + i * 52;
+      const we = Math.abs(st.errD) * rScale, ws = Math.abs(st.savD) * rScale;
+      const xe = st.errD < 0 ? rx0 - we : rx0;
+      const xs = st.savD < 0 ? rx0 - ws : rx0;
+      s += `<rect x="${xe.toFixed(1)}" y="${y - 4}" width="${Math.max(3, we).toFixed(1)}" height="11" rx="1.5" fill="${ACCENT}" opacity="0.85"/>`;
+      s += `<text x="${(rx0 + 8).toFixed(1)}" y="${y + 5}" font-size="12" font-family="ui-monospace,monospace" fill="${st.errD < -1 ? ACCENT : 'var(--muted)'}">${st.errTxt}</text>`;
+      s += `<rect x="${xs.toFixed(1)}" y="${y + 11}" width="${Math.max(3, ws).toFixed(1)}" height="11" rx="1.5" fill="${WARN}" opacity="0.88"/>`;
+      s += `<text x="${(rx0 + 8).toFixed(1)}" y="${y + 20}" font-size="12" font-family="ui-monospace,monospace" font-weight="600" fill="${WARN}">${st.savTxt}</text>`;
+    });
+    document.getElementById('svg-slow').innerHTML = s;
+  }
+  drawSlow();
+
+  // =========================================================================
+  // FIG 5: FOUR REAL MINI-CHESSBOARDS GALLERY
+  // =========================================================================
+  const mGrid = document.getElementById('moments-grid');
+  const arrowCols = { accent: ACCENT, ink: '#1a1a1a', warn: WARN };
+  mGrid.innerHTML = DATA.moments.map(m => {
+    const svg = renderBoardSvg(parseFen(m.fen), m.flip === 1, m.from, m.to, arrowCols[m.tone] || ACCENT, false);
+    return `<div class="ed-mcard">
+      <div class="ed-mhead"><span class="ed-mtag">${m.tag}</span><span class="ed-mwho">${m.who}</span></div>
+      <div class="ed-mbody">
+        <div class="ed-mboard"><svg viewBox="0 0 256 256" role="img" aria-label="${m.mv}">${svg}</svg></div>
+        <div class="ed-mtext">
+          <span class="ed-mmove ${m.tone}">${m.mv} · ${m.t.toFixed(2)} s</span>
+          <div>${m.note}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+})();
+</script>
+</div>
+<nav class="pager"><a href="/posts/">← All writing</a></nav>
+</div>
+</article>
+
+</div>
+</body>
+</html>
