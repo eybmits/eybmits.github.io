@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-25",
+  "as_of": "2026-12-27",
   "papers": {
     "hidden-matching": {
       "count": 1,
@@ -12,9 +12,9 @@
       "by_year": {}
     },
     "clock": {
-      "count": 1,
+      "count": 2,
       "by_year": {
-        "2026": 1
+        "2026": 2
       }
     },
     "measurement-allocation": {
@@ -22,9 +22,9 @@
       "by_year": {}
     },
     "memory-ceiling": {
-      "count": 2,
+      "count": 3,
       "by_year": {
-        "2026": 2
+        "2026": 3
       }
     },
     "same-spectrum": {
