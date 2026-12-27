@@ -75,7 +75,7 @@
 .ed-right-col{display:flex;flex-direction:column;gap:13px;min-width:0}
 .ed-hero-est{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:11px 13px;background:#faf9f5;border:1px solid var(--rule);border-radius:4px;font-family:var(--sans)}
 .ed-hero-est .lbl{font-size:12px;color:var(--muted);display:block}
-.ed-hero-est .val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:21px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25}
+.ed-hero-est .val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:18.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap}
 .ed-hero-est .true-box{text-align:right}
 .ed-hero-est .true-val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .ed-badge{display:inline-block;padding:3px 9px;border-radius:3px;font-family:var(--sans);font-size:12.5px;font-weight:600;background:#f2f1ec;color:var(--soft)}
@@ -86,7 +86,7 @@
 .ed-kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ed-kcard{background:#faf9f5;border:1px solid var(--rule);border-radius:3px;padding:7px 9px;font-family:var(--sans)}
 .ed-kcard span{display:block;font-size:12px;color:var(--muted)}
-.ed-kcard b{display:block;font-size:13.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:1px}
+.ed-kcard b{display:block;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;color:var(--ink);margin-top:1px;white-space:nowrap}
 .ed-timeline-wrap{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule)}
 
 /* Fig 6: Four Mini-Chessboards Gallery */
@@ -555,16 +555,16 @@ def fixed_effects_bluff(inv_a, inv_b, n_a, n_b, t_a, t_b, b_err10, X_controls):
 
     drawBoardOnly();
     const mvTxt = `${mvNo}.${turnSide === 0 ? ' ' : '..'}${san}`;
-    document.getElementById('b-mv-lbl').textContent = `${mvTxt} · ${think.toFixed(2)} s`;
-    document.getElementById('b-move-big').textContent = `${mvTxt} · ${think.toFixed(2)} s`;
+    document.getElementById('b-mv-lbl').textContent = `${mvTxt} · ${think.toFixed(2)}s`;
+    document.getElementById('b-move-big').textContent = `${mvTxt} · ${think.toFixed(2)}s`;
     document.getElementById('b-eval-big').textContent = fmtEv(ev);
 
     const bp = g.plies[g.bluff_rel], rp = g.plies[g.bluff_rel + 1];
     const bAbs = g.start_ply + g.bluff_rel, rAbs = bAbs + 1;
     const bMv = `${Math.floor(bAbs/2)+1}.${bAbs%2===0?' ':'..'}${bp[1]}`;
     const rMv = `${Math.floor(rAbs/2)+1}.${rAbs%2===0?' ':'..'}${rp[1]}`;
-    document.getElementById('bk-bluff').textContent = `${bMv} (${bp[2].toFixed(2)} s)`;
-    document.getElementById('bk-reply').textContent = `${rMv} (${rp[2].toFixed(2)} s)`;
+    document.getElementById('bk-bluff').textContent = `${bMv} (${bp[2].toFixed(2)}s)`;
+    document.getElementById('bk-reply').textContent = `${rMv} (${rp[2].toFixed(2)}s)`;
     document.getElementById('b-story').textContent = g.summary;
 
     const st = document.getElementById('b-status');
