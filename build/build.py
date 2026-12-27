@@ -81,10 +81,9 @@ PROJECT_DOCS = [  # cards on /projects/, newest first; the newest three also on 
         'url': '/projects/paper-arena/',
         'kicker': 'Research service · Python and JavaScript',
         'summary': ('I built Paper Arena to help researchers find the strongest machine learning papers and '
-                    'see how their own drafts compare. To reduce variation between reviewers, the same AI judge '
-                    'compares each pair. A private report shows where a draft ranks among 99 ICML papers and why '
-                    'it won or lost each match.'),
-        'open': 'How the ranking works',
+                    'compare their own drafts with 99 ICML papers. One AI judge answers the same question in every match. '
+                    'Replay two simulated runs to see why two drafts with six wins each finished 64 places apart.'),
+        'open': 'Explore Paper Arena',
         'status': 'Private prototype',
         'shot': ('/assets/projects/paper-arena.webp', 4968, 2898, 'Paper Arena comparing two fictional weather forecasting papers in match seven of twelve'),
         'thumbnail': ('/assets/projects/paper-arena-preview.webp', 1656, 966),
@@ -570,8 +569,13 @@ def build_projects():
             notes = f.read()
         src, w, h, alt = pr['shot']
         src += '?v=' + asset_version(src.removeprefix('/assets/'))
+        responsive = ''
+        if pr.get('thumbnail'):
+            preview, pw, _ = pr['thumbnail']
+            responsive = (f' srcset="{preview} {pw}w, {src} {w}w"'
+                          ' sizes="(max-width: 640px) calc(100vw - 44px), 608px"')
         image = (f'<a href="{src}" title="Open full resolution ({w:,} × {h:,})">'
-                 f'<img src="{src}" alt="{e(alt)}" width="{w}" height="{h}"></a>')
+                 f'<img src="{src}"{responsive} alt="{e(alt)}" width="{w}" height="{h}"></a>')
         status = f'<br>{e(pr["status"])}' if pr.get('status') else ''
         main = f'''<article class="row post">
 <div class="label"><a href="/projects/">Projects</a>{status}</div>
