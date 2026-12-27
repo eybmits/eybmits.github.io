@@ -77,7 +77,7 @@ PROJECT_DOCS = [  # cards on /projects/, newest first; the newest three also on 
     {
         'name': 'Paper Arena',
         'date': '2026-12',
-        'tagline': 'a service for comparing research drafts with 99 ICML papers',
+        'tagline': 'Compare a research draft with 99 ICML papers',
         'url': '/projects/paper-arena/',
         'kicker': 'Research service · Python and JavaScript',
         'summary': ('I built Paper Arena to help researchers find the strongest machine learning papers and '
@@ -91,7 +91,7 @@ PROJECT_DOCS = [  # cards on /projects/, newest first; the newest three also on 
     {
         'name': 'Fernweh',
         'date': '2026-12',
-        'tagline': 'a road-trip atlas of Germany\u2019s 10,000 best places',
+        'tagline': 'A road-trip atlas of Germany\u2019s 10,000 best places',
         'url': 'https://eybmits.github.io/fernweh-germany/',
         'code': 'https://github.com/eybmits/fernweh-germany',
         'kicker': 'Web app \u00b7 React, TypeScript and Leaflet',
@@ -118,7 +118,7 @@ PROJECT_DOCS = [  # cards on /projects/, newest first; the newest three also on 
     {
         'name': 'QRC learning platform',
         'date': '2026-02',
-        'tagline': 'a five-part course on quantum reservoir computing, with spaced repetition',
+        'tagline': 'A five-part course on quantum reservoir computing, with spaced repetition',
         'url': 'https://eybmits.github.io/qrc-learning-platform/',
         'code': 'https://github.com/eybmits/qrc-learning-platform',
         'kicker': 'Learning platform · Next.js and TypeScript',
@@ -271,17 +271,21 @@ def home_status(p):
     return p['venue']
 
 
+def home_item(url, title, meta_html, award=''):
+    award_html = f'\n<div class="meta"><span class="award">{e(award)}</span></div>' if award else ''
+    return f'''<div class="item">
+<a class="strong" href="{e(url)}">{e(title)}</a>{award_html}
+<div class="meta">{meta_html}</div>
+</div>'''
+
+
 def home_paper(p):
     others = [a for a in p['authors'] if a != ME]
     who = ('with ' + (', '.join(others[:-1]) + ' and ' if len(others) > 1 else '') + others[-1]) if others else ''
     links = p['links']
     meta = [e(x) for x in (who, home_status(p)) if x]
     meta += [f'<a href="{e(links[k])}">{label}</a>' for k, label in (('arxiv', 'arXiv'), ('paper', 'paper'), ('code', 'code')) if links.get(k)]
-    award = f'\n<div class="meta"><span class="award">{e(p["award"])}</span></div>' if p['award'] else ''
-    return f'''<div class="item">
-<a class="strong" href="{e(paper_url(p))}">{e(p['title'])}</a>{award}
-<div class="meta">{' \u00b7 '.join(meta)}</div>
-</div>'''
+    return home_item(paper_url(p), p['title'], ' · '.join(meta), p['award'])
 
 
 def home_research():
@@ -293,13 +297,13 @@ def home_research():
 
 def home_projects():
     newest = sorted(PROJECT_DOCS, key=lambda pr: pr['date'], reverse=True)[:HOME_COUNT]
-    return '\n'.join(f'<div class="line"><span><a href="{e(pr["url"])}">{e(pr["name"])}</a> <span class="muted">\u2014 {e(pr["tagline"])}</span></span></div>'
-                     for pr in newest) + '\n<a class="more" href="/projects/">All projects</a>'
+    items = [home_item(pr['url'], pr['name'], e(pr['tagline'])) for pr in newest]
+    return '\n'.join(items) + '\n<a class="more" href="/projects/">All projects</a>'
 
 
 def build_home(posts):
     writing = '\n'.join(
-        f'<div class="line"><a href="{p["url"]}">{e(p["title"])}</a><span class="meta">{p["date"].year}</span></div>'
+        home_item(p['url'], p['title'], ' · '.join(post_meta(p)))
         for p in posts[:HOME_COUNT])
     person = {
         '@context': 'https://schema.org', '@type': 'Person', '@id': SITE + '/#person', 'name': NAME,
@@ -367,10 +371,15 @@ def build_posts_index(posts):
     write('posts/index.html', page('Writing', 'All writing by Markus Baumann.', '/posts/', main))
 
 
-def build_post(p, posts):
+def post_meta(p):
     meta = [f'<time datetime="{p["published"]}">{nice_date(p["date"])}</time>']
     if p.get('minutes'):
         meta.append(f'{p["minutes"]} min read')
+    return meta
+
+
+def build_post(p, posts):
+    meta = post_meta(p)
     if p.get('updated'):
         u = datetime.fromisoformat(p['updated'].replace('Z', '+00:00'))
         meta.append(f'Updated {nice_date(u)}')
