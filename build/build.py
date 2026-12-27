@@ -7,6 +7,7 @@ Content lives in build/content/:
   posts.json          one entry per post (slug, title, description, published, ...);
                       "lede": false keeps the description off the post page itself
   posts/<slug>.html   the post body as HTML
+  projects/<slug>.html  optional project notes linked from PROJECT_DOCS
   about.html          the About page body as HTML
 To add a post: write posts/<slug>.html, add its entry to posts.json, run this script.
 Everything the script writes is plain static HTML; no other tooling is needed.
@@ -73,6 +74,19 @@ SELECTED_WORK = f'''<section id="work" class="selected">
 '''
 
 PROJECT_DOCS = [  # cards on /projects/, newest first; the newest three also on the homepage
+    {
+        'name': 'Paper Arena',
+        'date': '2026-12',
+        'tagline': 'a tournament that ranks a draft among 99 ICML papers',
+        'url': '/projects/paper-arena/',
+        'kicker': 'Research tool · Python and JavaScript',
+        'summary': ('Where would my draft rank among 99 ICML papers? An AI judge reads two papers at a time '
+                    'and explains its choice. Each result helps pick the next opponent. After 12 matches, '
+                    'I get a private ranking and can check whether the judge flagged the same weakness more than once.'),
+        'open': 'How the ranking works',
+        'status': 'Private prototype',
+        'shot': ('/assets/projects/paper-arena.webp', 1656, 966, 'Paper Arena comparing two fictional weather forecasting papers in match seven of twelve'),
+    },
     {
         'name': 'Fernweh',
         'date': '2026-12',
@@ -162,7 +176,7 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
     full_title = NAME if title == NAME else f'{title} · {NAME}'
     links = []
     for label, href in NAV:
-        here = path == href or (href == '/posts/' and path.startswith('/posts/'))
+        here = path == href or (href in ('/posts/', '/projects/') and path.startswith(href))
         links.append(f'<a href="{href}"' + (' aria-current="page"' if here else '') + f'>{label}</a>')
     back = '' if path == '/' else '<a class="back" href="/">← Home</a>\n'
     nav = f'''<header class="topnav">
@@ -520,23 +534,51 @@ def build_research():
 
 def project_card(pr):
     src, w, h, alt = pr['shot']
+    links = [f'<a href="{e(pr["url"])}">{e(pr["open"])}</a>']
+    if pr.get('code'):
+        links.append(f'<a href="{e(pr["code"])}">Code on GitHub</a>')
+    if pr.get('status'):
+        links.append(e(pr['status']))
     return f'''<article class="feature project">
 <div class="feature-text">
 <div class="kicker">{e(pr['kicker'])}</div>
 <h3><a href="{e(pr['url'])}">{e(pr['name'])}</a></h3>
 <p>{e(pr['summary'])}</p>
-<div class="meta"><a href="{e(pr['url'])}">{e(pr['open'])}</a> \u00b7 <a href="{e(pr['code'])}">Code on GitHub</a></div>
+<div class="meta">{' · '.join(links)}</div>
 </div>
 <div class="feature-fig"><img src="{src}" alt="{e(alt)}" width="{w}" height="{h}" loading="lazy"></div>
 </article>'''
 
 
+def project_notes():
+    return [pr for pr in PROJECT_DOCS if pr['url'].startswith('/projects/')]
+
+
 def build_projects():
     cards = '\n'.join(project_card(pr) for pr in sorted(PROJECT_DOCS, key=lambda pr: pr['date'], reverse=True))
-    main = hero('Projects', 'Real-world projects I\u2019ve built, documented here: what each one does, how it works and where to find the code.') \
+    main = hero('Projects', 'Apps and experiments I’ve built, with screenshots, notes on how they work and links to the code where it’s public.') \
         + row('Apps', f'<div class="cards">\n{cards}\n</div>', 'last')
-    write('projects/index.html', page('Projects', 'Real-world projects by Markus Baumann, documented with screenshots and code.',
+    write('projects/index.html', page('Projects', 'Apps and research projects by Markus Baumann, with screenshots and notes on how they work.',
                                       '/projects/', main, wrap_cls='wide'))
+    for pr in project_notes():
+        slug = pr['url'].strip('/').split('/')[-1]
+        with open(os.path.join(CONTENT, 'projects', slug + '.html')) as f:
+            notes = f.read()
+        src, w, h, alt = pr['shot']
+        image = f'<a href="{src}"><img src="{src}" alt="{e(alt)}" width="{w}" height="{h}"></a>'
+        status = f'<br>{e(pr["status"])}' if pr.get('status') else ''
+        main = f'''<article class="row post">
+<div class="label"><a href="/projects/">Projects</a>{status}</div>
+<div class="body">
+<h1>{e(pr['name'])}</h1>
+<div class="prose">
+{notes.replace('<!--SCREENSHOT-->', image)}
+</div>
+<nav class="pager"><a href="/projects/">← All projects</a></nav>
+</div>
+</article>
+'''
+        write(pr['url'].strip('/') + '/index.html', page(pr['name'], pr['summary'], pr['url'], main, og_image=src))
 
 
 def build_404():
@@ -574,7 +616,7 @@ def build_feeds(posts):
                     for p in posts)
     write('rss.xml', f'''<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{NAME}</title><description>{e(DESCRIPTION)}</description><link>{SITE}/</link><lastBuildDate>{format_datetime(now)}</lastBuildDate>{items}</channel></rss>
 ''')
-    urls = ['/', '/research/', '/projects/', '/about/', '/posts/'] + [p['url'] for p in posts]
+    urls = ['/', '/research/', '/projects/', '/about/', '/posts/'] + [pr['url'] for pr in project_notes()] + [p['url'] for p in posts]
     write('sitemap-0.xml', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
           + ''.join(f'<url><loc>{SITE}{u}</loc></url>' for u in urls) + '</urlset>\n')
     md = '# All Posts\n\n' + ''.join(f'- {nice_date(p["date"])}: [{p["title"]}]({p["url"]})\n' for p in posts) + '\n---\n\n[Back to Home](/index.md)\n'

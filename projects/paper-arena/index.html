@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>Paper Arena · Markus Baumann</title>
+<meta name="description" content="Where would my draft rank among 99 ICML papers? An AI judge reads two papers at a time and explains its choice. Each result helps pick the next opponent. After 12 matches, I get a private ranking and can check whether the judge flagged the same weakness more than once.">
+<meta name="author" content="Markus Baumann">
+<link rel="canonical" href="https://markus-baumann.github.io/projects/paper-arena/">
+<link rel="icon" href="/favicon.ico?v=746273c6" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png?v=746273c6">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=b8cd889c">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="Markus Baumann" href="/rss.xml">
+<link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=97df156b5a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Paper Arena · Markus Baumann">
+<meta property="og:description" content="Where would my draft rank among 99 ICML papers? An AI judge reads two papers at a time and explains its choice. Each result helps pick the next opponent. After 12 matches, I get a private ranking and can check whether the judge flagged the same weakness more than once.">
+<meta property="og:url" content="https://markus-baumann.github.io/projects/paper-arena/">
+<meta property="og:image" content="https://markus-baumann.github.io/assets/projects/paper-arena.webp">
+<meta name="twitter:card" content="summary">
+</head>
+<body>
+<header class="topnav">
+<a class="back" href="/">← Home</a>
+<nav aria-label="Main"><a href="/projects/" aria-current="page">Projects</a><a href="/research/">Research</a><a href="/posts/">Writing</a><a href="/about/">About</a></nav>
+</header>
+<div class="wrap">
+<article class="row post">
+<div class="label"><a href="/projects/">Projects</a><br>Private prototype</div>
+<div class="body">
+<h1>Paper Arena</h1>
+<div class="prose">
+<p class="lede">In two simulated runs, each draft won six matches and lost six. How did one finish 14th and the other 78th?</p>
+
+<p>I built Paper Arena to see how a draft of mine would fare against 99 papers from the International Conference on Machine Learning (ICML). In each match, a language model reads two papers and answers the same question.</p>
+
+<blockquote>Which paper is the better scientific paper for ICML?</blockquote>
+
+<p>The model picks a winner and explains why. I can go back through the losses and see whether different comparisons point to the same gap in my draft.</p>
+
+<figure>
+<a href="/assets/projects/paper-arena.webp"><img src="/assets/projects/paper-arena.webp" alt="Paper Arena comparing two fictional weather forecasting papers in match seven of twelve" width="1656" height="966"></a>
+<figcaption class="meta">A simulated match in the prototype. Both paper titles are fictional.</figcaption>
+</figure>
+
+<h2>How the next opponent changes</h2>
+
+<p>Matching every pair of the 99 papers once would take 4,851 comparisons. I used 520 matches to build a reference leaderboard, then froze those ratings. That lets me try a new draft without running the whole tournament again.</p>
+
+<p>A draft starts at 1,500 Elo, near the middle of the field. After each match I estimate its rating from all its results so far, taking into account the strength of its opponents. For most matches, I then pick the closest-rated opponent the draft hasn’t faced yet.</p>
+
+<p>The first opponent ranks 48th. Win, and the next opponent ranks 26th. Lose, and the next one ranks 70th.</p>
+
+<p>I tried two sequences of wins and losses with the same ranking algorithm. Draft A won its first three matches. Draft B lost its first three. Both finished 6–6.</p>
+
+<figure id="placement-example">
+  <figcaption>Two simulated runs of 12 matches</figcaption>
+  <div class="pa-chart" hidden>
+    <svg viewBox="0 0 550 218" role="img" aria-label="Rank after each match, with first place at the top. Draft A ends at rank 14, Draft B at rank 78."></svg>
+    <div class="pa-key"><span>● Win</span><span>○ Loss</span></div>
+    <div class="pa-control">
+      <label for="pa-match">Match <output for="pa-match">12</output> of 12</label>
+      <input id="pa-match" type="range" min="1" max="12" value="12" step="1">
+    </div>
+    <div class="pa-readout" aria-live="polite" aria-atomic="true"></div>
+  </div>
+  <p class="meta">I chose the wins and losses for this example. Paper Arena picked the opponents and calculated both ranks.</p>
+</figure>
+
+<style>
+#placement-example{border-block:1px solid var(--rule);padding:20px 0;margin:28px 0;font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums}
+#placement-example figcaption{font-size:15px;font-weight:600}
+#placement-example svg{display:block;width:100%;margin:12px 0 8px;overflow:visible}
+#placement-example .pa-key{display:flex;justify-content:center;gap:15px;font-size:13px;color:var(--muted);margin-bottom:10px}
+#placement-example svg text{font:15px var(--sans);fill:var(--muted)}
+#placement-example .pa-control{display:flex;align-items:center;gap:18px;border-block:1px solid var(--rule);padding:8px 0}
+#placement-example label{min-width:106px;font-weight:500}
+#placement-example input{display:block;min-width:0;flex:1;height:30px;margin:0;accent-color:#254fc7;cursor:pointer}
+#placement-example .pa-readout{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;margin-top:14px}
+#placement-example .pa-readout b{display:block;font-weight:600}
+#placement-example .pa-readout span{display:block;color:var(--soft);font-size:13px}
+#placement-example .meta{margin:14px 0 0;font-size:13px}
+@media(max-width:480px){
+  #placement-example .pa-readout{grid-template-columns:1fr}
+  #placement-example .pa-readout span{display:inline}
+  #placement-example .pa-readout span+span::before{content:' · '}
+  #placement-example svg text{font-size:18px}
+}
+</style>
+<script>
+(() => {
+  // Opponent rank, result and draft rank after each simulated match.
+  const paths = [
+    {name: 'Draft A', color: '#254fc7', steps: [[48,1,26],[26,1,15],[14,1,9],[8,0,14],[13,1,9],[9,0,14],[12,1,9],[10,0,14],[11,1,9],[7,0,12],[2,0,14],[3,0,14]]},
+    {name: 'Draft B', color: '#a94b12', steps: [[48,0,71],[70,0,84],[83,0,92],[92,1,85],[85,0,92],[91,1,88],[87,0,92],[90,1,88],[86,0,91],[89,1,88],[88,1,85],[2,1,78]]}
+  ];
+  const figure = document.getElementById('placement-example');
+  const chart = figure.querySelector('svg');
+  const slider = figure.querySelector('input');
+  const x = i => 62 + 41*i;
+  const y = rank => 13 + (rank-1)*1.75;
+  function shape(tag, attrs, label) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k,v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (label) node.textContent = label;
+    chart.append(node);
+    return node;
+  }
+  for (const rank of [1,25,50,75,100]) {
+    shape('line', {x1:x(0),x2:x(11),y1:y(rank),y2:y(rank),stroke:'#e3e3de'});
+    shape('text', {x:44, y:y(rank)+5, 'text-anchor':'end'}, '#'+rank);
+  }
+  for (let i=0; i<12; ++i) shape('text', {x:x(i),y:212,'text-anchor':'middle'}, String(i+1));
+  const marker = shape('line',{y1:6,y2:190,stroke:'#77776f','stroke-dasharray':'3 4'});
+  paths.forEach(({color,steps},n) => {
+    const points = steps.map((step,i) => x(i)+','+y(step[2])).join(' ');
+    shape('polyline',{points,stroke:color,fill:'none','stroke-width':2.6,'stroke-linejoin':'round'});
+    steps.forEach(([,win,rank],i) => {
+      shape('circle',{cx:x(i),cy:y(rank),r:4.2,stroke:color,fill:win?color:'white','stroke-width':2});
+    });
+    const label = shape('text',{x:x(11)+16,y:y(steps[11][2])+5}, n?'B':'A');
+    label.style.fill = color;
+    label.style.fontWeight = '600';
+  });
+  const selected = paths.map(p => shape('circle',{r:8.5,stroke:p.color,fill:'none','stroke-width':2}));
+  function update() {
+    const i = Number(slider.value)-1;
+    figure.querySelector('output').value = i+1;
+    marker.setAttribute('x1',x(i));
+    marker.setAttribute('x2',x(i));
+    const details = paths.map(({name,color,steps},n) => {
+      const [opponent,win,rank] = steps[i];
+      const wins = steps.slice(0,i+1).reduce((sum,s) => sum+s[1],0);
+      selected[n].setAttribute('cx',x(i));
+      selected[n].setAttribute('cy',y(rank));
+      return '<div><b style="color:'+color+'">'+name+' · #'+rank+'</b><span>' +
+        (win?'Won':'Lost')+' against #'+opponent+'</span><span>Record '+wins+'–'+(i+1-wins)+'</span></div>';
+    });
+    figure.querySelector('.pa-readout').innerHTML = details.join('');
+    slider.setAttribute('aria-valuetext','Match '+(i+1)+' of 12');
+  }
+  slider.addEventListener('input',update);
+  update();
+  figure.querySelector('.pa-chart').hidden = false;
+})();
+</script>
+
+<p>By match four, A was playing the paper ranked 8th and B was playing the one ranked 92nd. Across all 12 matches, A’s opponents averaged 1,841 Elo and B’s averaged 1,314. Winning half the time against stronger opponents gave A the higher rating.</p>
+
+<p>There’s a catch. An early mistake by the judge can change the rest of the schedule. I reserve the last placement match for the strongest remaining opponent other than the champion. Even after three opening losses, B got to play the paper ranked 2nd.</p>
+
+<p>A draft with at least six wins and a top-ten finish goes on to play the champion in a best-of-three series. I swap the reading order for the second game. At 1–1, I raise the model’s reasoning effort from low to medium and keep the question the same.</p>
+
+<h2>What I take from a run</h2>
+
+<p>Each run ends with a private snapshot of the draft’s rank, its estimated range and the judge’s reasons. The leaderboard goes back to the original 99 papers. The rank tells me how one model judged this draft against this particular field. It can’t tell me whether ICML reviewers would accept it.</p>
+
+<p class="meta">Paper Arena is an independent research prototype. The app and its source code are private.</p>
+
+</div>
+<nav class="pager"><a href="/projects/">← All projects</a></nav>
+</div>
+</article>
+
+</div>
+</body>
+</html>
