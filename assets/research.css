@@ -1,0 +1,26 @@
+.overview .label { font: 500 21px/1.2 var(--serif); color: var(--ink) }
+.overview .body { container: metrics / inline-size; gap: 18px }
+.glance-wrap { align-items: center; gap: 24px }
+.glance { display: grid; grid-template-columns: repeat(4, 1fr); flex: 1 1 430px; gap: 18px }
+.glance div { gap: 6px }
+.glance b { font-size: 39px; line-height: 1.06; letter-spacing: -1px }
+.glance span { font-size: 12px; color: #545652 }
+.cites { min-width: 132px; text-align: center; font-size: 11px; font-variant-numeric: tabular-nums }
+.cy-plot, .cy-years { justify-content: center; gap: 10px; border: 0 }
+.cy-plot { height: 60px }
+.cy, .cy-years span { width: 46px }
+.cy { border-bottom: 1px solid #d2d7e5; padding-bottom: 2px }
+.cy b { font: inherit; margin-bottom: 3px }
+.cy i { width: 26px; min-height: 0; height: calc(var(--f) * 38px); background: #2546ba; border-radius: 3px 3px 0 0 }
+.cy-years { padding-top: 3px }
+.cites figcaption { margin-top: 6px }
+.sources { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font: 12px/1.5 var(--sans); color: var(--muted) }
+.sources a { color: inherit }
+@container metrics (max-width: 590px) {
+  .glance-wrap { justify-content: center; gap: 16px }
+  .glance { flex-basis: 100%; text-align: center }
+}
+@container metrics (max-width: 430px) {
+  .glance { grid-template-columns: repeat(2, 1fr) }
+  .glance b { font-size: 36px }
+}

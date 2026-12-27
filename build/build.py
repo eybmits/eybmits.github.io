@@ -528,11 +528,12 @@ def build_research():
     h_index = sum(n > i for i, n in enumerate(counts))
     since = min(datetime.fromisoformat(p['date']).year for p in papers)
     by_year = {y: sum(p['cited']['by_year'].get(str(y), 0) for p in papers) for y in range(since, as_of.year + 1)}
-    numbers = glance([(len(papers), 'papers'), (sum(counts), 'citations'), (h_index, 'h-index'), (len(first), 'as first author')])
+    numbers = glance([(len(papers), 'Papers'), (sum(counts), 'Citations'), (h_index, 'h-index'), (len(first), 'First author')])
     per_year = cites_by_year(by_year)
-    note = (f'<div class="more">Citations from <a href="{OPENALEX}">OpenAlex</a>, {nice_date(as_of)} \u00b7 '
-            f'<a href="{SCHOLAR}" rel="me">Google Scholar</a></div>')
-    rows = row('At a glance', f'<div class="glance-wrap">\n<div>\n{numbers}\n{note}\n</div>\n{per_year}</div>')
+    note = (f'<div class="sources"><span><a href="{OPENALEX}">OpenAlex</a> &nbsp; · &nbsp; '
+            f'<time datetime="{as_of.date()}">{nice_date(as_of)}</time></span>'
+            f'<a href="{SCHOLAR}" rel="me">Google Scholar <span aria-hidden="true">↗</span></a></div>')
+    rows = row('At a glance', f'<div class="glance-wrap">{numbers}{per_year}</div>{note}', 'overview')
     lp = latest_if_new(papers)
     if lp:
         rows += row('Newest', latest_card(lp))
@@ -540,7 +541,8 @@ def build_research():
     rows += row('Co-author', '<div class="cards">\n' + '\n'.join(paper_card(p) for p in co) + '\n</div>', 'last')
     main = hero('Research', 'All my papers in quantum computation, information theory and physics, each with a short summary and links to the paper and its code.') + rows
     write('research/index.html', page('Research', 'All papers by Markus Baumann in quantum computation, information theory and physics, with summaries, code and data.',
-                                      '/research/', main, wrap_cls='wide'))
+                                      '/research/', main, wrap_cls='wide',
+                                      extra_head=f'<link rel="stylesheet" href="/assets/research.css?v={asset_version("research.css")}">'))
 
 
 def project_card(pr):
