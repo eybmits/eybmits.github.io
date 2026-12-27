@@ -77,7 +77,8 @@ PROJECT_DOCS = [  # cards on /projects/, newest first; the newest three also on 
     {
         'name': 'Paper Arena',
         'date': '2026-12',
-        'tagline': 'Compare a research draft with 99 ICML papers',
+        'tagline': 'Compare a research draft with 99 ICML papers. Watch a simulated submission climb the ranks.',
+        'replay': 'arena-replay.html',
         'url': '/projects/paper-arena/',
         'kicker': 'Research service · Python and JavaScript',
         'summary': ('I built Paper Arena to help researchers find the strongest machine learning papers and '
@@ -297,7 +298,13 @@ def home_research():
 
 def home_projects():
     newest = sorted(PROJECT_DOCS, key=lambda pr: pr['date'], reverse=True)[:HOME_COUNT]
-    items = [home_item(pr['url'], pr['name'], e(pr['tagline'])) for pr in newest]
+    items = []
+    for pr in newest:
+        item = home_item(pr['url'], pr['name'], e(pr['tagline']))
+        if pr.get('replay'):
+            with open(os.path.join(CONTENT, pr['replay'])) as f:
+                item += f.read()
+        items.append(item)
     return '\n'.join(items) + '\n<a class="more" href="/projects/">All projects</a>'
 
 
