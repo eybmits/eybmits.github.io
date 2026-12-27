@@ -22,7 +22,7 @@
 <meta property="og:url" content="https://markus-baumann.github.io/">
 <meta property="og:image" content="https://markus-baumann.github.io/avatar.png">
 <meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="/assets/home-prints.css?v=b9f31f922a">
+<link rel="stylesheet" href="/assets/home-prints.css?v=c352df5680">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "@id": "https://markus-baumann.github.io/#person", "name": "Markus Baumann", "url": "https://markus-baumann.github.io/", "image": "https://markus-baumann.github.io/avatar.png", "jobTitle": "Researcher", "affiliation": {"@type": "Organization", "name": "LMU Munich / QAR-Lab"}, "sameAs": ["https://github.com/eybmits", "https://scholar.google.com/citations?hl=en&user=gjjgrw0AAAAJ", "https://www.ifi.lmu.de/mvs/de/team/kontaktseite/markus-baumann-eb504667.html", "https://qarlab.de/en/"]}</script>
 </head>
 <body>
@@ -91,70 +91,8 @@
 <div class="body">
 <div class="item">
 <a class="strong" href="/projects/paper-arena/">Paper Arena</a>
-<div class="meta">Compare a research draft with 99 ICML papers. Watch a simulated submission climb the ranks.</div>
-</div><figure class="arena-replay">
-  <video width="1920" height="1080" muted playsinline controls preload="none"
-         poster="/assets/projects/arena-climb.webp" src="/assets/projects/arena-climb.mp4"
-         aria-label="Simulated paper placement. Three opening wins take the draft to ninth place. It finishes fourteenth with six wins and six losses."></video>
-  <figcaption>
-    <div class="arena-controls" hidden>
-      <button type="button">Play</button>
-      <input type="range" min="0" max="21" step="0.1" value="0" aria-label="Video position in seconds">
-    </div>
-    <a href="/projects/paper-arena/#placement-example">Explore the matches →</a>
-  </figcaption>
-</figure>
-<script>
-(() => {
-  const panel = document.querySelector('.arena-replay');
-  const film = panel.querySelector('video');
-  const button = panel.querySelector('button');
-  const seek = panel.querySelector('input');
-  if (!film.canPlayType('video/mp4') || !window.IntersectionObserver) return;
-  film.addEventListener('error',() => {
-    panel.querySelector('.arena-controls').hidden = true;
-    film.controls = true;
-  });
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let auto = !motion.matches && !navigator.connection?.saveData;
-  function refresh() {
-    button.textContent = film.ended ? 'Replay' : film.paused ? 'Play' : 'Pause';
-    seek.value = film.currentTime;
-  }
-  function play() {
-    film.play().catch(refresh);
-  }
-  function toggle() {
-    auto = false;
-    if (film.paused) play();
-    else film.pause();
-  }
-  button.addEventListener('click',toggle);
-  film.addEventListener('click',toggle);
-  for (const event of ['timeupdate','play','pause','ended']) film.addEventListener(event,refresh);
-  seek.addEventListener('input',() => {
-    auto = false;
-    const time = Number(seek.value);
-    film.pause();
-    if (film.readyState) film.currentTime = time;
-    else {
-      film.addEventListener('loadedmetadata',() => { film.currentTime = time },{once:true});
-      film.load();
-    }
-  });
-  const visibility = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) film.pause();
-    else if (auto && entry.intersectionRatio >= .55 && !film.ended) play();
-  },{threshold:[0,.55]});
-  visibility.observe(film);
-  motion.addEventListener?.('change',() => {
-    if (motion.matches) { auto = false; film.pause() }
-  });
-  film.controls = false;
-  panel.querySelector('.arena-controls').hidden = false;
-})();
-</script>
-
+<div class="meta">Compare a research draft with 99 ICML papers</div>
+</div>
 <div class="item">
 <a class="strong" href="https://eybmits.github.io/fernweh-germany/">Fernweh</a>
 <div class="meta">A road-trip atlas of Germany’s 10,000 best places</div>
@@ -171,7 +109,7 @@
 <div class="body">
 <div class="item">
 <a class="strong" href="/posts/2026/lying-with-the-chess-clock/">Lying With the Chess Clock</a>
-<div class="meta"><time datetime="2026-12-27T12:30:00.000Z">27 Dec 2026</time> · 6 min read</div>
+<div class="meta"><time datetime="2026-12-27T12:30:00.000Z">27 Dec 2026</time> · 7 min read</div>
 </div>
 <div class="item">
 <a class="strong" href="/posts/2026/elo-without-a-board/">Elo Without a Board</a>

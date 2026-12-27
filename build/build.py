@@ -77,7 +77,7 @@ PROJECT_DOCS = [  # cards on /projects/, newest first; the newest three also on 
     {
         'name': 'Paper Arena',
         'date': '2026-12',
-        'tagline': 'Compare a research draft with 99 ICML papers. Watch a simulated submission climb the ranks.',
+        'tagline': 'Compare a research draft with 99 ICML papers',
         'replay': 'arena-replay.html',
         'url': '/projects/paper-arena/',
         'kicker': 'Research service · Python and JavaScript',
@@ -298,13 +298,7 @@ def home_research():
 
 def home_projects():
     newest = sorted(PROJECT_DOCS, key=lambda pr: pr['date'], reverse=True)[:HOME_COUNT]
-    items = []
-    for pr in newest:
-        item = home_item(pr['url'], pr['name'], e(pr['tagline']))
-        if pr.get('replay'):
-            with open(os.path.join(CONTENT, pr['replay'])) as f:
-                item += f.read()
-        items.append(item)
+    items = [home_item(pr['url'], pr['name'], e(pr['tagline'])) for pr in newest]
     return '\n'.join(items) + '\n<a class="more" href="/projects/">All projects</a>'
 
 
@@ -583,6 +577,9 @@ def build_projects():
         slug = pr['url'].strip('/').split('/')[-1]
         with open(os.path.join(CONTENT, 'projects', slug + '.html')) as f:
             notes = f.read()
+        if pr.get('replay'):
+            with open(os.path.join(CONTENT, pr['replay'])) as f:
+                notes = notes.replace('<!--REPLAY-->', f.read())
         src, w, h, alt = pr['shot']
         src += '?v=' + asset_version(src.removeprefix('/assets/'))
         responsive = ''
