@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
 <title>Speedrunning Germany: Train vs. Car · Markus Baumann</title>
-<meta name="description" content="How fast can you visit all 16 German state capitals by Deutsche Bahn once real delays count—and can an ICE even keep up with the Autobahn?">
+<meta name="description" content="How fast can you visit all 16 German state capitals by Deutsche Bahn once real delays count—and what is the optimal route and strategy by train vs. car?">
 <meta name="author" content="Markus Baumann">
 <link rel="canonical" href="https://markus-baumann.github.io/posts/2026/speedrunning-germany/">
 <link rel="icon" href="/favicon.ico?v=746273c6" sizes="48x48">
@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="/assets/site.css?v=97df156b5a">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Speedrunning Germany: Train vs. Car · Markus Baumann">
-<meta property="og:description" content="How fast can you visit all 16 German state capitals by Deutsche Bahn once real delays count—and can an ICE even keep up with the Autobahn?">
+<meta property="og:description" content="How fast can you visit all 16 German state capitals by Deutsche Bahn once real delays count—and what is the optimal route and strategy by train vs. car?">
 <meta property="og:url" content="https://markus-baumann.github.io/posts/2026/speedrunning-germany/">
 <meta property="og:image" content="https://markus-baumann.github.io/avatar.png">
 <meta name="twitter:card" content="summary">
@@ -30,10 +30,10 @@
 </header>
 <div class="wrap">
 <article class="row post">
-<div class="label"><time datetime="2026-12-29T00:30:00.000Z">29 Dec 2026</time><br>5 min read</div>
+<div class="label"><time datetime="2026-12-29T00:30:00.000Z">29 Dec 2026</time><br>4 min read</div>
 <div class="body">
 <h1>Speedrunning Germany: Train vs. Car</h1>
-<p class="lede">How fast can you visit all 16 German state capitals by Deutsche Bahn once real delays count—and can an ICE even keep up with the Autobahn?</p>
+<p class="lede">How fast can you visit all 16 German state capitals by Deutsche Bahn once real delays count—and what is the optimal route and strategy by train vs. car?</p>
 <div class="prose">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
@@ -203,6 +203,18 @@
   border:2.5px solid #fff;box-shadow:0 0 0 4px rgba(184,82,51,0.30),0 3px 10px rgba(24,36,30,0.35);
 }
 
+/* Side-by-Side Optimal Route & Strategy Playbook */
+.pb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:1.5em 0 1.9em;font-family:var(--sans)}
+@media(max-width:600px){.pb-grid{grid-template-columns:1fr}}
+.pb-card{background:var(--fw-card);border:1px solid rgba(24,36,30,0.11);border-radius:14px;padding:16px 17px;display:flex;flex-direction:column;gap:10px}
+.pb-head{display:flex;flex-direction:column;gap:3px;padding-bottom:9px;border-bottom:1px solid rgba(24,36,30,0.09)}
+.pb-tag{font-family:var(--fw-mono);font-size:10.5px;font-weight:700;letter-spacing:.10em;text-transform:uppercase}
+.pb-time{font-family:var(--fw-mono);font-size:14.5px;font-weight:700;color:var(--fw-ink);font-variant-numeric:tabular-nums}
+.pb-route{font-size:12px;line-height:1.52;color:var(--soft);background:rgba(24,36,30,0.035);padding:8px 10px;border-radius:8px;margin:0}
+.pb-route strong{color:var(--fw-ink)}
+.pb-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:13px;line-height:1.45;color:var(--soft)}
+.pb-list li strong{color:var(--fw-ink)}
+
 /* Collapsible Technical Notes */
 .ed-details{margin:1.25em 0 0;border-top:1px solid var(--rule);padding-top:12px;font-family:var(--sans)}
 .ed-details summary{cursor:pointer;font-size:13.5px;color:var(--muted);user-select:none}
@@ -282,17 +294,17 @@
   </details>
 </figure>
 
-<h2>The big picture: Autobahn vs. Deutsche Bahn</h2>
+<h2>Car vs. Train: why the Autobahn wins almost every matchup</h2>
 
-<p>Put every way of crossing Germany on one axis and the hierarchy is unmistakable. On the Autobahn, the exact shortest loop through all 16 <em>Hauptbahnhöfe</em>—<strong>Dresden → Erfurt → Magdeburg → Potsdam → Berlin → Schwerin → Kiel → Hamburg → Bremen → Hannover → Düsseldorf → Wiesbaden → Mainz → Saarbrücken → Stuttgart → München</strong>—is just <strong>2,386 km</strong>. A two-driver relay clears it in <strong>28.4 hours</strong> at 160 km/h (<strong>27.8 h</strong> on Sunday) or <strong>29.5 hours</strong> at 130 km/h. Even a fast-charging <strong>800V EV</strong> stopping seven times across the route’s 103 Autobahn chargers finishes in <strong>31.5 hours</strong>—still ahead of DB’s zero-delay paper schedule.</p>
+<p>Put every way of crossing all 16 capitals on one axis and the gap is stark. A two-driver car relay clears the country in <strong>28.4 hours</strong> at 160 km/h (<strong>27.8 h</strong> on Sunday) or <strong>29.5 hours</strong> at 130 km/h. Even a fast-charging <strong>800V EV</strong> stopping seven times across the route’s 103 Autobahn chargers finishes in <strong>31.5 hours</strong>—still faster than DB Navigator’s zero-delay timetable (<strong>32.4 h</strong>), and <strong>12 hours faster</strong> than typical real DB (<strong>43.8 h</strong>).</p>
 
-<p>Three surprises stand out in the numbers. First, a <strong>130 km/h <em>Tempolimit</em> barely slows you down</strong>: 44% of the route already has posted limits or city approaches, so once 56 directional <em>Baustellen</em>, daytime traffic, and one extra fuel stop count, capping at 130 km/h costs only <strong>+62 minutes</strong> across the whole country. Second, <strong>solo human sleep is the great equalizer</strong>: a solo driver stopping for seven hours of sleep still finishes in <strong>39.2 hours</strong> with almost zero variance, and Deutsche Bahn only wins outright against <strong>strict EU professional driving-rest laws (54.1 h)</strong>, because trains keep moving while you rest. Third, on a <strong>Deutschlandticket</strong>, regional trains are far more punctual than ICEs (82% vs. 54%), yet ~30 hourly transfers still add a <strong>+11.7-hour delay tax</strong> (48.3 h → <strong>60.0 h</strong>).</p>
+<p>Three surprises sharpen the contrast. First, <strong>a 130 km/h <em>Tempolimit</em> barely slows you down</strong>: 44% of the route already has posted limits or city approaches, so once 56 directional <em>Baustellen</em>, daytime traffic, and one extra fuel stop count, capping at 130 km/h costs just <strong>+62 minutes</strong> across all 16 capitals. Second, <strong>solo human sleep is the great equalizer</strong>: a solo driver taking a 7-hour sleep stop still finishes in <strong>39.2 hours</strong> (or <strong>36.5 h</strong> with an evening launch) with a tiny 3.3-hour spread vs. DB’s 13+ hours; Deutsche Bahn only beats a car under <strong>strict EU professional rest laws (54.1 h)</strong>, because trains keep moving while you rest. Third, on a <strong>Deutschlandticket</strong>, regional trains are far more punctual than ICEs (82% vs. 54%), yet ~30 hourly transfers still balloon 48.3 h planned into <strong>60.0 h</strong> actual.</p>
 
 <figure class="ed-fig" id="fig-car">
   <div class="ed-bar">
-    <span class="ed-title">Every way to visit all 16 state capitals</span>
+    <span class="ed-title">Car vs. Train across all 16 state capitals</span>
     <div class="ed-ctrl">
-      <button class="ed-btn" data-car="regimes" aria-pressed="true">Car vs. Train</button>
+      <button class="ed-btn" data-car="regimes" aria-pressed="true">Every regime</button>
       <button class="ed-btn" data-car="tempo" aria-pressed="false">Tempolimit 130 &amp; OSM limits</button>
     </div>
   </div>
@@ -300,61 +312,69 @@
   <figcaption class="ed-cap" id="car-cap"></figcaption>
 </figure>
 
-<h2>The night flip: why 02:00 AM breaks trains and frees cars</h2>
+<h2>The optimal route and strategy—by car vs. by train</h2>
 
-<p>The single sharpest structural contrast between rail and road happens after midnight. Between <strong>00:30 and 05:00</strong>, German rail service collapses by <strong>94%</strong> right as long-distance delays peak at <strong>26 minutes</strong> (up from 7 minutes at 06:00 AM). Start a train speedrun at a normal morning hour (06:00–10:00) and six hours of ordinary delays push your Day 2 finish straight past midnight into a second night hole—blowing your trip up to <strong>47 hours</strong>. Leave <strong>before dawn (02:00–04:00)</strong> instead, and you gain ten hours of daylight runway on Day 2 while riding peak morning punctuality.</p>
+<p>Because roads form a perimeter mesh while ICEs run on hub-and-spoke corridors, the winning route—and the winning clock—look completely different in each mode. By car, the exact shortest and fastest route is a single clean loop (<strong>2,386 km</strong>) starting in Dresden or München. By train, you ride ~3,400 km of high-speed spokes and your real adversary isn’t distance—it’s Germany’s <strong>00:30–05:00 night hole</strong> (when rail stops drop 94% and delays peak at 26 min) and the <strong>Rhine–Ruhr delay belt</strong> (where 1 in 3 transfers breaks).</p>
 
-<p>The Autobahn does the exact opposite: overnight traffic volume drops by more than 90%, turning 00:00–05:00 into the fastest stretch of the day. That is why a 2-driver car stays flat at 29–30 hours regardless of departure time—and why a solo driver who leaves at <strong>18:00–20:00</strong>, clears Berlin, Hamburg, and Rhine–Ruhr overnight, and sleeps during daytime traffic shaves 2.6 hours off a morning start (<strong>36.5 h</strong>). Geography flips too: by rail, starting in <strong>Düsseldorf</strong> (or <strong>Schwerin</strong>) beats central hubs like Hamburg or Stuttgart by nearly six hours because you escape Germany’s worst delay belt—Rhine–Ruhr—on a fresh zero-delay clock. And on <strong>weekends</strong>, DB looks 1.5 hours slower on paper (34.0 h) yet finishes <strong>~1.5 hours faster in reality (41.1 h)</strong> thanks to lighter tracks.</p>
+<div class="pb-grid" aria-label="Optimal Car vs Train playbooks">
+  <div class="pb-card">
+    <div class="pb-head">
+      <span class="pb-tag" style="color:var(--fw-ocean)">Optimal Car Playbook</span>
+      <span class="pb-time">28–30 h team · 36.5 h solo</span>
+    </div>
+    <p class="pb-route"><strong>Exact loop (2,386 km):</strong> Dresden → Erfurt → Magdeburg → Potsdam → Berlin → Schwerin → Kiel → Hamburg → Bremen → Hannover → Düsseldorf → Wiesbaden → Mainz → Saarbrücken → Stuttgart → München <em>(or exact reverse)</em>.</p>
+    <ul class="pb-list">
+      <li><strong>Start at the ends:</strong> Dresden or München saves ~2.2 h over central hubs like Mainz or Wiesbaden.</li>
+      <li><strong>Use the night boost:</strong> Overnight Autobahn flow drops &gt;90%. Solo drivers should leave at <strong>18:00–20:00</strong>, clear Berlin, Hamburg &amp; Ruhr overnight, and sleep during daytime traffic (<strong>36.5 h</strong> vs. 39.1 h).</li>
+      <li><strong>Best day:</strong> <strong>Sunday</strong>—the truck ban trims another ~30–40 min off daytime stretches.</li>
+      <li><strong>Cruise at 130 km/h:</strong> Pushing 160 km/h on unrestricted sections saves only 62 min on a weekday and burns an extra fuel stop.</li>
+    </ul>
+  </div>
+
+  <div class="pb-card">
+    <div class="pb-head">
+      <span class="pb-tag" style="color:var(--fw-terra)">Optimal Train Playbook</span>
+      <span class="pb-time">41 h median · 33 h best day</span>
+    </div>
+    <p class="pb-route"><strong>High-speed spine (~3,400 km):</strong> Start in <strong>Düsseldorf</strong> or <strong>Schwerin</strong>, link north/east spurs once (Kiel–Hamburg–Bremen / Berlin–Potsdam–Magdeburg–Dresden), and jump north–south via the Frankfurt–München–Erfurt ICE corridor.</p>
+    <ul class="pb-list">
+      <li><strong>Escape Rhine–Ruhr first:</strong> Starting in Düsseldorf (42.6 h) or Schwerin (43.0 h) beats Stuttgart, Erfurt, or Hamburg by ~6 h by clearing Germany’s worst delay belt on a fresh clock.</li>
+      <li><strong>Leave pre-dawn (02:00–04:00):</strong> Lands Day 2 in early afternoon with 10 h of daylight runway before Night Hole #2—doubling sub-40 h odds to <strong>40%</strong> (vs. 47 h for 06:00–10:00 starts).</li>
+      <li><strong>Best day:</strong> <strong>Saturday / Sunday</strong>—looks 1.5 h slower on paper (34.0 h) yet finishes ~1.5 h faster in reality (41.1 h).</li>
+      <li><strong>Asymmetric buffers:</strong> Pad <strong>15 min</strong> after ICE/IC (28% miss rate), keep regional transfers at <strong>6 min</strong> (14%), and pack light (needing 10 min adds +6.5 h).</li>
+    </ul>
+  </div>
+</div>
 
 <figure class="ed-fig" id="fig-clock">
   <div class="ed-bar">
-    <span class="ed-title">When you leave changes everything—on rail, not on the Autobahn</span>
+    <span class="ed-title">Why the clock and bottlenecks flip between road and rail</span>
     <div class="ed-ctrl">
       <button class="ed-btn" data-clock="clock" aria-pressed="true">Departure hour: Car vs. DB</button>
-      <button class="ed-btn" data-clock="diurnal" aria-pressed="false">DB’s 24-hour drift (166M stops)</button>
+      <button class="ed-btn" data-clock="diurnal" aria-pressed="false">DB’s 24-hour drift</button>
+      <button class="ed-btn" data-clock="hubs" aria-pressed="false">Deadliest rail hubs</button>
     </div>
   </div>
   <div class="ed-svg-wrap"><svg id="svg-clock" class="ed-wide" viewBox="0 0 620 264"></svg></div>
   <figcaption class="ed-cap" id="clock-cap"></figcaption>
 </figure>
 
-<h2>Why train delays snowball</h2>
-
-<p>Across <strong>4,581 individual transfers</strong> in our 210 tight-plan rail replays, exactly <strong>one in five (20.1%) breaks</strong>—28% after an ICE/IC versus 14% after a regional train—with <strong>Stuttgart, Düsseldorf, Hannover, and Magdeburg</strong> claiming over a third of all transfers that pass through them. Yet <strong>2.3%</strong> of transfers were caught only because the <em>outgoing</em> train was also late (the <strong>DB Rescue Paradox</strong>, hitting 6.6% at Mannheim).</p>
-
-<p>That mutual lateness is a symptom of something bigger: German rail disruptions travel in correlated corridor waves. Comparing real September 2026 days against an exact independent-delay permutation null reveals that naive Monte Carlo models underestimate the 90th-percentile worst tail by <strong>7.5 hours</strong> (49.9 h real vs. 42.4 h independent). It also explains why live re-routing alone barely moves the needle (−12 min median): once a regional meltdown hits, alternate rail routes run into the same hourly headways and midnight gap. The only strategy that consistently helps on rail is combining a <strong>pre-dawn launch</strong> with <strong>asymmetric buffers</strong> (15 minutes after ICEs, 6 minutes after regional trains)—cutting the median to <strong>41.0 h</strong> and doubling sub-40-hour runs to <strong>40%</strong>.</p>
-
-<figure class="ed-fig" id="fig-traps">
-  <div class="ed-bar">
-    <span class="ed-title">Where transfers break, why days correlate &amp; what actually helps</span>
-    <div class="ed-ctrl">
-      <button class="ed-btn" data-traps="hubs" aria-pressed="true">Deadliest hubs</button>
-      <button class="ed-btn" data-traps="perm" aria-pressed="false">Real vs. independent null</button>
-      <button class="ed-btn" data-traps="predawn" aria-pressed="false">Pre-dawn &amp; buffers</button>
-    </div>
-  </div>
-  <div class="ed-svg-wrap"><svg id="svg-traps" class="ed-wide" viewBox="0 0 620 256"></svg></div>
-  <figcaption class="ed-cap" id="traps-cap"></figcaption>
-</figure>
-
 <h2>The bottom line</h2>
 
 <table>
   <thead>
-    <tr><th>Mode / strategy (all 16 capitals)</th><th>Median</th><th>90th pct</th><th>Takeaway</th></tr>
+    <tr><th>Mode &amp; strategy (all 16 capitals)</th><th>Median</th><th>90th pct</th><th>Verdict</th></tr>
   </thead>
   <tbody>
     <tr class="hi"><td>Car · 2 drivers (130 km/h Autobahn)</td><td>29.5 h</td><td>30.6 h</td><td>2,386 km; 160 km/h saves just 62 min</td></tr>
-    <tr><td>Car · 2 drivers 800V EV (7 charges)</td><td>31.5 h</td><td>32.5 h</td><td>Beats DB’s zero-delay paper schedule</td></tr>
-    <tr><td>Train · DB zero-delay / Time traveler</td><td>32.4 / 34.1 h</td><td>34.2 / 36.1 h</td><td>85% of DB’s delay tax is uncertainty</td></tr>
-    <tr class="hi"><td>Car · Solo safe driver (+7 h sleep)</td><td>39.2 h</td><td>40.8 h</td><td>36.5 h w/ evening start; 3.3 h spread</td></tr>
-    <tr><td>Train · Best causal (pre-dawn 15/6m)</td><td>41.0 h</td><td>50.7 h</td><td>40% under 40 h; DUS/SCH gives 47.8 h P90</td></tr>
-    <tr><td>Train · DB Navigator optimist (6m)</td><td>43.8 h</td><td>50.3 h</td><td>1 in 5 transfers breaks (+11.4 h tax)</td></tr>
+    <tr><td>Car · 2 drivers 800V EV (7 charges)</td><td>31.5 h</td><td>32.5 h</td><td>Still beats DB’s zero-delay paper schedule</td></tr>
+    <tr><td>Train · DB promise / Time traveler</td><td>32.4 / 34.1 h</td><td>34.2 / 36.1 h</td><td>85% of DB’s delay tax is uncertainty</td></tr>
+    <tr class="hi"><td>Car · Solo safe driver (+7 h sleep)</td><td>39.2 h</td><td>40.8 h</td><td>36.5 h w/ evening start; tiny 3.3 h spread</td></tr>
+    <tr><td>Train · Optimal causal (pre-dawn 15/6m)</td><td>41.0 h</td><td>50.7 h</td><td>40% under 40 h; DUS/SCH gives 47.8 h P90</td></tr>
+    <tr><td>Train · Typical DB Navigator (6m)</td><td>43.8 h</td><td>50.3 h</td><td>1 in 5 transfers breaks; +11.4 h delay tax</td></tr>
     <tr><td>Train · Deutschlandticket only</td><td>60.0 h</td><td>66.5 h</td><td>~30 hourly transfers; +11.7 h delay tax</td></tr>
   </tbody>
 </table>
-
-<p>If all you care about is the stopwatch, take a car: two drivers finish Germany in <strong>28 to 30 hours</strong> (31.5 h in an EV), and even one solo driver taking a full night’s sleep finishes in <strong>36.5 to 39 hours</strong> with almost none of rail’s tail risk. If you take the train anyway, pack light for 6-minute sprints, start on a <strong>Saturday at 02:00–04:00 AM</strong> in <strong>Düsseldorf or Schwerin</strong>, pad only your ICE connections—and budget <strong>41 to 44 hours</strong>, not 32.</p>
 
 <blockquote>
 <p>Deutsche Bahn doesn’t lose to the Autobahn because ICEs are slow. It loses because rail adds 1,000 kilometers of hub detours—and because one missed connection can strand you in Germany’s 00:30–05:00 night hole while the Autobahn outside runs wide open at 130 km/h.</p>
@@ -969,7 +989,7 @@ window.__SPEEDRUN_DATA__ = {"capitals":[{"idx":0,"code":"BER","city":"Berlin","s
   drawFigCar('regimes');
 
   // =========================================================================
-  // FIG 3: THE NIGHT FLIP — DEPARTURE HOUR & DIURNAL DRIFT (2 TABS)
+  // FIG 3: WHY STRATEGY FLIPS — DEPARTURE CLOCK, 24H DRIFT & DEADLIEST HUBS
   // =========================================================================
   function drawFigClock(tab) {
     const svg = document.getElementById('svg-clock');
@@ -1012,8 +1032,8 @@ window.__SPEEDRUN_DATA__ = {"capitals":[{"idx":0,"code":"BER","city":"Berlin","s
       </g>`;
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       svg.innerHTML = s;
-      cap.textContent = 'Total duration by departure hour. Morning train starts (06\u201310h) land near midnight on Day 2 and get pushed into Night Hole #2 (47h). Cars stay flat at 29\u201330h—and solo drivers save 2.6h by driving through empty night Autobahns and sleeping by day.';
-    } else {
+      cap.textContent = 'Total elapsed time by departure hour. Normal morning train starts (06\u201310h) get pushed into a second overnight gap (47h); pre-dawn launches (02\u201304h) dodge it. Cars stay flat at 29\u201330h—and solo drivers save 2.6h by launching at 18:00\u201320:00 and sleeping by day.';
+    } else if (tab === 'diurnal') {
       const dc = NET.diurnal_curve;
       const padL = 44, padR = 18, padT = 28, padB = 36;
       const xOf = h => padL + (h / 23) * (W - padL - padR);
@@ -1041,22 +1061,8 @@ window.__SPEEDRUN_DATA__ = {"capitals":[{"idx":0,"code":"BER","city":"Berlin","s
       s += `<text x="${W-padR}" y="14" text-anchor="end" font-size="11.5" font-family="var(--sans)" fill="${OCEAN}">Bars: German rail stops/hr (\u221294% at 03h)</text>`;
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       svg.innerHTML = s;
-      cap.textContent = 'Measured across all 166.0 million rail stops (Dec 2025\u2013Nov 2026). Long-distance delay triples from 7.3 min at 06:00 (75.7% punctual) to 26.0 min at 02:00 (36.9% punctual) right as train frequency collapses by 94%.';
-    }
-  }
-  document.querySelectorAll('[data-clock]').forEach(b => {
-    b.onclick = () => { document.querySelectorAll('[data-clock]').forEach(x => x.setAttribute('aria-pressed', x === b)); drawFigClock(b.dataset.clock); };
-  });
-  drawFigClock('clock');
-
-  // =========================================================================
-  // FIG 4: WHY DELAYS SNOWBALL — HUBS, CORRELATION & PRE-DAWN (3 TABS)
-  // =========================================================================
-  function drawFigTraps(tab) {
-    const svg = document.getElementById('svg-traps');
-    const cap = document.getElementById('traps-cap');
-    const W = 620, H = 256;
-    if (tab === 'hubs') {
+      cap.textContent = 'Measured across all 166.0 million rail stops (Dec 2025\u2013Nov 2026). Long-distance delay triples from 7.3 min at 06:00 to 26.0 min at 02:00 right as train service collapses by 94%—while Autobahn traffic drops >90%.';
+    } else {
       const hubs = SUM.hub_autopsy.slice(0, 8);
       const padL = 166, padR = 96, padT = 26, padB = 32;
       const maxM = 40;
@@ -1080,78 +1086,13 @@ window.__SPEEDRUN_DATA__ = {"capitals":[{"idx":0,"code":"BER","city":"Berlin","s
       s += `<text x="${padL}" y="14" font-size="11" font-family="var(--sans)" fill="#666660">Bars = % transfers missed \u00b7 Green dot = % rescued by late train</text>`;
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       svg.innerHTML = s;
-      cap.textContent = `Top 8 transfer bottlenecks across ${SUM.transfer_summary.total_transfers.toLocaleString()} real speedrun transfers (210 days). Overall, 20.1% break (28.0% after ICE/IC vs. 14.0% after regional), while 2.3% are rescued only because the next train is late too.`;
-    } else if (tab === 'perm') {
-      const pn = SUM.permutation_null;
-      const metrics = [
-        { lbl: 'Median finish', r: pn.real_med_h, s: pn.shuf_med_h },
-        { lbl: '90th pct (worst tail)', r: pn.real_p90_h, s: pn.shuf_p90_h },
-        { lbl: 'Spread (IQR)', r: pn.real_iqr_h, s: pn.shuf_iqr_h },
-      ];
-      const padL = 44, padR = 18, padT = 32, padB = 38;
-      const maxV = 56;
-      const yOf = v => padT + (1 - v / maxV) * (H - padT - padB);
-      let s = '';
-      for (let v = 0; v <= 50; v += 10) {
-        const y = yOf(v);
-        s += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="#eceae3"/>`;
-        s += `<text x="${padL-8}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11" font-family="var(--fw-mono)" fill="#666660">${v}h</text>`;
-      }
-      const gw = (W - padL - padR) / metrics.length;
-      metrics.forEach((m, i) => {
-        const cx = padL + gw * (i + 0.5), y0 = yOf(0);
-        const yr = yOf(m.r), ys = yOf(m.s);
-        s += `<rect x="${(cx-42).toFixed(1)}" y="${yr.toFixed(1)}" width="38" height="${(y0-yr).toFixed(1)}" rx="3" fill="${TERRA}"/>`;
-        s += `<text x="${(cx-23).toFixed(1)}" y="${(yr-6).toFixed(1)}" text-anchor="middle" font-size="11.5" font-family="var(--fw-mono)" font-weight="600" fill="${TERRA}">${m.r.toFixed(1)}h</text>`;
-        s += `<rect x="${(cx+4).toFixed(1)}" y="${ys.toFixed(1)}" width="38" height="${(y0-ys).toFixed(1)}" rx="3" fill="${STONE}"/>`;
-        s += `<text x="${(cx+23).toFixed(1)}" y="${(ys-6).toFixed(1)}" text-anchor="middle" font-size="11.5" font-family="var(--fw-mono)" font-weight="600" fill="#555">${m.s.toFixed(1)}h</text>`;
-        s += `<text x="${cx.toFixed(1)}" y="${H-padB+19}" text-anchor="middle" font-size="12" font-family="var(--sans)" fill="${INK}">${m.lbl}</text>`;
-      });
-      s += `<g font-family="var(--sans)" font-size="11.5">
-        <rect x="${padL}" y="7" width="11" height="11" rx="2" fill="${TERRA}"/><text x="${padL+16}" y="16" fill="${INK}">Real correlated DB days (Sep 2026)</text>
-        <rect x="${padL+242}" y="7" width="11" height="11" rx="2" fill="${STONE}"/><text x="${padL+258}" y="16" fill="#555">Independent-delay null</text>
-      </g>`;
-      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      svg.innerHTML = s;
-      cap.textContent = 'Real September 2026 days vs. an exact marginal-preserving independent-delay null (88 runs). Naive Monte Carlo misses corridor-wide disruption waves and underestimates the 90th-percentile tail by 7.5 hours.';
-    } else {
-      const nl = DATA.night_launch;
-      const rows = [
-        { lbl: 'Pre-dawn 02\u201304h (6m)',     med: nl.predawn_b6.med,      p90: nl.predawn_b6.p90,      u40: nl.predawn_b6.u40,      col: TERRA, hi: true },
-        { lbl: 'Pre-dawn 02\u201304h (15/6m)',  med: nl.predawn_asym15.med,  p90: nl.predawn_asym15.p90,  u40: nl.predawn_asym15.u40,  col: SAGE,  hi: true },
-        { lbl: 'DUS/SCH pre-dawn (15/6m)',      med: nl.dus_sch_predawn.med, p90: nl.dus_sch_predawn.p90, u40: nl.dus_sch_predawn.u40, col: OCEAN, hi: true },
-        { lbl: 'Late-night 21\u201323h (15/6m)',med: nl.night22_asym15.med,  p90: nl.night22_asym15.p90,  u40: nl.night22_asym15.u40,  col: INK },
-        { lbl: 'DB Navigator Fixed (6m)',       med: nl.fixed_b6.med,        p90: nl.fixed_b6.p90,        u40: nl.fixed_b6.u40,        col: WARN },
-      ];
-      const padL = 180, padR = 98, padT = 26, padB = 34;
-      const minH = 36, maxH = 54;
-      const xOf = hr => padL + ((hr - minH) / (maxH - minH)) * (W - padL - padR);
-      let s = '';
-      for (let h = 36; h <= 54; h += 3) {
-        const x = xOf(h);
-        s += `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${H-padB}" stroke="#eceae3"/>`;
-        s += `<text x="${x.toFixed(1)}" y="${H-padB+17}" text-anchor="middle" font-size="11" font-family="var(--fw-mono)" fill="#666660">${h}h</text>`;
-      }
-      const rh = (H - padT - padB) / rows.length;
-      rows.forEach((r, i) => {
-        const y = padT + rh * (i + 0.5);
-        const xm = xOf(r.med), xp = xOf(Math.min(maxH, r.p90));
-        s += `<text x="${padL-9}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11.5" font-family="var(--sans)" font-weight="${r.hi?'600':'400'}" fill="${INK}">${r.lbl}</text>`;
-        s += `<line x1="${xm.toFixed(1)}" y1="${y.toFixed(1)}" x2="${xp.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${r.col}" stroke-width="2.5" opacity="0.5"/>`;
-        s += `<circle cx="${xm.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${r.col}" stroke="#fff" stroke-width="1.3"/>`;
-        s += `<circle cx="${xp.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="#fff" stroke="${r.col}" stroke-width="1.8"/>`;
-        s += `<text x="${(xp+7).toFixed(1)}" y="${(y+4).toFixed(1)}" font-size="11" font-family="var(--fw-mono)" font-weight="600" fill="${r.col}">${r.med.toFixed(1)}h \u00b7 ${r.u40.toFixed(0)}%</text>`;
-      });
-      s += `<text x="${padL}" y="14" font-size="11" font-family="var(--sans)" fill="#666660">Dot = median \u00b7 ring = P90 \u00b7 right label = median &amp; % under 40h</text>`;
-      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      svg.innerHTML = s;
-      cap.textContent = '60-day stratified test across all 12 months. Launching before dawn (02:00\u201304:00) cuts median time to 41h and doubles sub-40h completions (40%); starting in D\u00fcsseldorf or Schwerin gives the tightest P90 tail (47.8h).';
+      cap.textContent = `Top 8 rail transfer traps across ${SUM.transfer_summary.total_transfers.toLocaleString()} real transfers (210 days). Overall, 20.1% break (28% after ICE vs. 14% after regional), while 2.3% are rescued only because the outgoing train is late too.`;
     }
   }
-  document.querySelectorAll('[data-traps]').forEach(b => {
-    b.onclick = () => { document.querySelectorAll('[data-traps]').forEach(x => x.setAttribute('aria-pressed', x === b)); drawFigTraps(b.dataset.traps); };
+  document.querySelectorAll('[data-clock]').forEach(b => {
+    b.onclick = () => { document.querySelectorAll('[data-clock]').forEach(x => x.setAttribute('aria-pressed', x === b)); drawFigClock(b.dataset.clock); };
   });
-  drawFigTraps('hubs');
+  drawFigClock('clock');
 })();
 </script>
 </div>
