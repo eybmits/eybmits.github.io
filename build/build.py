@@ -40,6 +40,12 @@ LINKS = [  # order as shown on the site
 # Posts taken off the site; their old URLs forward to the writing index.
 REMOVED_POSTS = ['2026/what-2073-reddit-brain-fog-threads-reveal', '2026/longevity-logbook', '2026/brainfog-decision-tree-mvp', '2026/current-stack-and-workflow', '2026/how-i-build-products', '2026/welcome-to-my-new-site']
 
+# Posts moved to Projects; their old URLs forward directly to the new project page.
+MOVED_POSTS = {
+    '2026/the-emptiest-spot-in-germany': '/projects/the-emptiest-spot-in-germany/',
+    '2026/speedrunning-germany': '/projects/speedrunning-germany/',
+}
+
 # Entries per homepage section. Research pins one paper before the other recent papers.
 HOME_COUNT = 3
 HOME_PINNED_PAPER = 'clock'
@@ -74,6 +80,32 @@ SELECTED_WORK = f'''<section id="work" class="selected">
 '''
 
 PROJECT_DOCS = [  # cards on /projects/, newest first; the newest three also on the homepage
+    {
+        'name': 'The Emptiest Spot in Germany',
+        'date': '2026-12-29',
+        'tagline': 'Finding the point furthest from everything on a map\u2014and driving there',
+        'lede': 'Which point in Germany is furthest from everything drawn on a map\u2014and where can you actually drive to take a photo?',
+        'url': '/projects/the-emptiest-spot-in-germany/',
+        'kicker': 'Geospatial analysis · C99, Python and Leaflet',
+        'summary': ('We rasterized 21.5 million OpenStreetMap nodes and 65.7 million ways onto an exact 25 m grid '
+                    'covering all 357,167 km² of Germany, solved every top void to 1 cm precision, cross-checked '
+                    'official BKG maps and satellite imagery, and mapped the legal driving routes to photograph them.'),
+        'open': 'Explore the atlas',
+        'shot': ('/assets/projects/emptiest-spot.webp', 1200, 800, 'Germany 25-meter emptiness heatmap with a kissing-circle inset of Oschersleben on official BKG and satellite maps'),
+    },
+    {
+        'name': 'Speedrunning Germany: Train vs. Car',
+        'date': '2026-12-28',
+        'tagline': 'Visiting all 16 German state capitals by Autobahn vs. Deutsche Bahn',
+        'lede': 'Visiting all 16 German state capitals: real Deutsche Bahn delays vs. the Autobahn, and the optimal route and strategy for each.',
+        'url': '/projects/speedrunning-germany/',
+        'kicker': 'Routing & simulation · C99, Python and Leaflet',
+        'summary': ('Visiting all 16 German state capitals in one continuous run: exact timetable optimization '
+                    'over real Deutsche Bahn delay data versus the optimal Autobahn loop with live roadworks, '
+                    'plus interactive route replays and strategy breakdowns.'),
+        'open': 'Explore the speedrun',
+        'shot': ('/assets/projects/speedrunning-germany.webp', 1200, 800, 'Map of Germany comparing the 28.4-hour Autobahn loop and 41.0-hour Deutsche Bahn rail route through all 16 state capitals'),
+    },
     {
         'name': 'Paper Arena',
         'date': '2026-12',
@@ -592,11 +624,12 @@ def build_projects():
         image = (f'<a href="{src}" title="Open full resolution ({w:,} × {h:,})">'
                  f'<img src="{src}"{responsive} alt="{e(alt)}" width="{w}" height="{h}"></a>')
         status = f'<br>{e(pr["status"])}' if pr.get('status') else ''
+        lede = f'<p class="lede">{e(pr["lede"])}</p>\n' if pr.get('lede') else ''
         main = f'''<article class="row post">
 <div class="label"><a href="/projects/">Projects</a>{status}</div>
 <div class="body">
 <h1>{e(pr['name'])}</h1>
-<div class="prose">
+{lede}<div class="prose">
 {notes.replace('<!--SCREENSHOT-->', image)}
 </div>
 <nav class="pager"><a href="/projects/">← All projects</a></nav>
@@ -633,6 +666,8 @@ def build_redirects():
     for t in targets:
         write(t, REDIRECT.format(to='/posts/'))
     write('stats/index.html', REDIRECT.format(to='/research/'))  # the Stats page was folded into Research
+    for slug, to in MOVED_POSTS.items():
+        write(f'posts/{slug}/index.html', REDIRECT.format(to=to))
 
 
 def build_feeds(posts):
