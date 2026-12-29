@@ -81,6 +81,19 @@ SELECTED_WORK = f'''<section id="work" class="selected">
 
 PROJECT_DOCS = [  # cards on /projects/, newest first; the newest three also on the homepage
     {
+        'name': 'The Most Average Town in Germany',
+        'date': '2026-12-29',
+        'tagline': 'Which of Germany\u2019s 10,625 towns sits closest to the national average\u2014and what is there when you go?',
+        'lede': 'Which of Germany\u2019s 10,625 municipalities sits closest to the national average in age, size, weather, and election results\u2014and what is there when you go?',
+        'url': '/projects/the-most-average-town-in-germany/',
+        'kicker': 'Data atlas · Python, Canvas and Leaflet',
+        'summary': ('We merged four official German datasets across all 10,625 municipalities—Zensus 2022 age, '
+                    'Destatis population and area, DWD 1991–2020 climate grids, and 2025 federal election results '
+                    'with mail-in reallocation—to find Germany\u2019s most average town and inspect it on the ground.'),
+        'open': 'Explore the atlas',
+        'shot': ('/assets/projects/most-average-town.webp', 1200, 800, 'Map of Germany showing all 10,625 municipalities scored by averageness with Bad Schwalbach ranked #1'),
+    },
+    {
         'name': 'The Emptiest Spot in Germany',
         'date': '2026-12-29',
         'tagline': 'Finding the point furthest from everything on a map\u2014and driving there',
