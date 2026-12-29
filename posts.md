@@ -1,5 +1,6 @@
 # All Posts
 
+- 29 Dec 2026: [Speedrunning Germany: Train vs. Car](/posts/2026/speedrunning-germany/)
 - 27 Dec 2026: [Lying With the Chess Clock](/posts/2026/lying-with-the-chess-clock/)
 - 26 Dec 2026: [Elo Without a Board](/posts/2026/elo-without-a-board/)
 - 6 Mar 2026: [Every Solution Starts With a Guess](/posts/2026/every-solution-starts-with-a-guess/)

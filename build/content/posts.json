@@ -1,5 +1,18 @@
 [
   {
+    "slug": "speedrunning-germany",
+    "title": "Speedrunning Germany: Train vs. Car",
+    "description": "How fast can you visit all 16 German state capitals by Deutsche Bahn once real delays count\u2014and can an ICE even keep up with the Autobahn?",
+    "published": "2026-12-29T00:30:00.000Z",
+    "updated": null,
+    "minutes": 5,
+    "tags": [
+      "data-analysis",
+      "research",
+      "writing"
+    ]
+  },
+  {
     "slug": "lying-with-the-chess-clock",
     "title": "Lying With the Chess Clock",
     "description": "Does moving instantly in a bad position make your opponent blunder more\u2014and does pretending to suffer ever make them careless?",
