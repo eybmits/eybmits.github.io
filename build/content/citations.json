@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-27",
+  "as_of": "2026-12-29",
   "papers": {
     "hidden-matching": {
       "count": 1,
@@ -56,8 +56,10 @@
       "by_year": {}
     },
     "symmetry-ansatz": {
-      "count": 0,
-      "by_year": {}
+      "count": 1,
+      "by_year": {
+        "2026": 1
+      }
     },
     "operating-band": {
       "count": 1,
