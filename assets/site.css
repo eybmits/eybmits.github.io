@@ -3,19 +3,12 @@
 @font-face{font-family:Inter;src:url(/assets/fonts/inter.woff2) format("woff2");font-weight:400 600;font-style:normal;font-display:swap}
 
 :root{
-  color-scheme:light dark;
+  color-scheme:only light;
   --canvas:#fff;--ink:#1a1a1a;--soft:#3a3a3a;--muted:#64645f;--rule:#e3e3de;--under:#c9c9c4;
   --subtle:#f5f5f2;--research:#2546ba;--projects:#b14a16;--writing:#127261;
   --live:#3f9a5c;--now:#277345;--gold:#805000;--gold-bg:#fff5da;
   --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--serif:Newsreader,Georgia,serif;
   --caption:400 13px/1.55 var(--sans);--meta:400 14px/1.55 var(--sans);
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    --canvas:#191a19;--ink:#f3f2ef;--soft:#d9dad5;--muted:#b6b7b2;--rule:#40423e;--under:#63655f;
-    --subtle:#262824;--research:#99b8ff;--projects:#ffad7d;--writing:#83dcca;
-    --live:#65d890;--now:#7add9e;--gold:#ffd588;--gold-bg:#42351f;
-  }
 }
 body{--accent:var(--ink)}
 [data-section="research"],#research,.selected,.topnav [href="/research/"]{--accent:var(--research)}
@@ -335,21 +328,5 @@ a.more,.item>.strong,.feature :is(h2,h3) a{
   .endnote{padding:20px 0 26px}
 }
 @media print{
-  :root{color-scheme:light}
   .reading-progress,.endnote,.related{display:none}
-}
-
-/* Preserve the printed palette of scientific figures and embedded interactives. */
-@media screen and (prefers-color-scheme:dark){
-  .feature:not(.project) .feature-fig img{background:#fff;mix-blend-mode:normal;border-radius:5px}
-  .selected .feature-fig img{padding:10px}
-  .portrait{background:white}
-  .prose :is(.fw-shell,.trip-card,.pb-card,.ed-fig,.arena-replay,#placement-example){
-    color-scheme:light;--ink:#1a1a1a;--soft:#3a3a3a;--muted:#60605b;--rule:#deded8;
-    --under:#c9c9c4;--accent:#2546ba;color:var(--ink)
-  }
-  .prose :is(.ed-fig,.arena-replay,#placement-example){background:#fafaf8;border-radius:8px}
-  .prose :is(.ed-fig,#placement-example){padding-inline:clamp(10px,2vw,18px)}
-  .prose .ed-details pre{background:var(--subtle)}
-  .prose>.glance{--fw-ocean:#8cc9df;--fw-terra:#ffab88;--fw-sage:#8fd7ae;--fw-slate:#b4c6de}
 }

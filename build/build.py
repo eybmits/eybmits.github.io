@@ -245,8 +245,7 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191a19">
+<meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
 <title>{e(full_title)}</title>
