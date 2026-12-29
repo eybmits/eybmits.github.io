@@ -73,7 +73,14 @@ SELECTED_WORK = f'''<section id="work" class="selected">
 <div class="feature-text">
 <div class="kicker">Paper · IEEE QAI 2026</div>
 <h3><a href="https://arxiv.org/abs/2607.01187">Exploiting Symmetry in Quantum Reservoir Computing</a></h3>
-<div class="award">Best Paper Award, ranked #1 of all papers</div>
+<div class="award">
+<svg aria-hidden="true" width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+<path d="M5 11 3 19l6-3 6 3-2-8"/>
+<circle cx="9" cy="7" r="6" fill="#ffedb9"/>
+<path d="m9 3.2 1.1 2.4 2.7.3-2 1.9.5 2.6L9 9.1l-2.3 1.3.5-2.6-2-1.9 2.7-.3Z" fill="currentColor" stroke="none"/>
+</svg>
+<span>Best Paper Award · 1st&nbsp;Place</span>
+</div>
 <p>An analysis of symmetry in quantum reservoir computing. When the encoding, the circuit and the readout all respect the symmetry of the data, the reservoir forecasts better: in noisy simulation, on IBM hardware and on real weather data.</p>
 <div class="meta">with M. Poppel, T. Gabor, M. Zorn, C. Linnhoff-Popien and J. Stein · <a href="https://arxiv.org/abs/2607.01187">arXiv</a> · <a href="https://github.com/eybmits/qrc-symmetry">code</a></div>
 </div>
