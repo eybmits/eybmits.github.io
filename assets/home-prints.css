@@ -134,7 +134,7 @@
 }
 .branch[open] summary::after { background-size: 100% 1px, 0 0 }
 .branch .topic { font: 500 12px/17px var(--sans); color: var(--tone) }
-.branch .topic::before {
+.branch .topic::before, .branch .topic::after {
   content: "";
   position: absolute;
   top: 19px;
@@ -143,8 +143,10 @@
   height: 7px;
   background: currentColor;
   border-radius: 50%;
+  pointer-events: none;
   z-index: 1;
 }
+.branch .topic::after { opacity: 0 }
 .branch .subject { font: 500 18px/1.22 var(--serif) }
 .branch .detail {
   display: block;
@@ -162,4 +164,56 @@
 @media (prefers-reduced-motion: no-preference) {
   .branch[open] .detail { animation: reveal-detail 180ms ease-out }
   @keyframes reveal-detail { from { opacity: 0; transform: translateY(-3px) } }
+}
+
+/* Every third pulse, carry a glint down the flexible spine and around each bend. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .now-tree header { --arrival: 80ms }
+  .branch:nth-of-type(1) { --arrival: 560ms }
+  .branch:nth-of-type(2) { --arrival: 1040ms }
+  .branch:nth-of-type(3) { --arrival: 1520ms }
+  .now-tree header::before, .branch:not(:last-of-type)::before {
+    width: 2px;
+    left: -.5px;
+    border: 0;
+    background:
+      linear-gradient(transparent, var(--live) 75%, transparent) 0 -20px / 2px 20px no-repeat,
+      linear-gradient(var(--rule) 0 0) center / 1px 100% no-repeat;
+    animation: now-spine 6s linear var(--arrival) infinite;
+  }
+  @keyframes now-spine {
+    0% { background-position: 0 -20px, center }
+    8%, 100% { background-position: 0 calc(100% + 20px), center }
+  }
+  @supports (offset-path: path("M0 0L1 1")) {
+    .branch summary::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 1;
+      pointer-events: none;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--live);
+      box-shadow: 0 0 4px var(--live);
+      opacity: 0;
+      offset-path: path("M.5 0 V11 A11.5 11.5 0 0 0 12 22.5 H21.5");
+      animation: now-bend 6s linear var(--arrival) infinite;
+    }
+    @keyframes now-bend {
+      0% { offset-distance: 0; opacity: 0 }
+      .5% { opacity: .9 }
+      3.5% { opacity: .9 }
+      4%, 100% { offset-distance: 100%; opacity: 0 }
+    }
+  }
+  .branch .topic::after {
+    animation: now-echo 6s ease-out calc(var(--arrival) + 210ms) infinite;
+  }
+  @keyframes now-echo {
+    0% { transform: scale(1); opacity: .46 }
+    9%, 100% { transform: scale(3.2); opacity: 0 }
+  }
 }

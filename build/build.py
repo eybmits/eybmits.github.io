@@ -379,7 +379,7 @@ NOW_COPY = {
 
 def now_branch(label, url, title, summary):
     title, summary = NOW_COPY.get(url, (title, summary))
-    return f'''<details class="branch {label.lower()}" name="current-work"{' open' if label == 'Writing' else ''}>
+    return f'''<details class="branch {label.lower()}" name="current-work"{' open' if label == 'Research' else ''}>
 <summary><span class="topic">{label}</span><span class="subject">{e(title)}</span></summary>
 <a class="detail" href="{e(url)}">{e(summary)} <span aria-hidden="true">↗</span></a>
 </details>'''
