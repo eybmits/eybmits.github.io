@@ -272,7 +272,7 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
 {nav}<div class="wrap{(' ' + wrap_cls) if wrap_cls else ''}">
 {main}
 <footer class="endnote">
-<a href="/rss.xml">RSS</a><a href="#top">Back to top ↑</a>
+<a href="#top">Back to top ↑</a>
 </footer>
 </div>
 </body>
