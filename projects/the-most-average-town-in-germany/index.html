@@ -48,18 +48,21 @@
 .prose .glance span{font-family:var(--sans);font-size:12px;line-height:1.38;color:var(--muted)}
 @media(max-width:600px){.prose .glance{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+.post .body,.prose{min-width:0;max-width:100%;width:100%}
 .prose h2{margin:2.0em 0 .55em;letter-spacing:-.012em}
 .prose code{white-space:nowrap}
-.tbl-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1.0em 0 1.5em}
+.tbl-wrap{display:block;width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1.0em 0 1.5em}
 .prose table.avg-tbl{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:13.5px;font-variant-numeric:tabular-nums;margin:0;display:table}
 .prose table.avg-tbl th,.prose table.avg-tbl td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--rule);vertical-align:baseline}
 .prose table.avg-tbl th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 .prose table.avg-tbl td.num,.prose table.avg-tbl th.num{text-align:right;font-family:var(--fw-mono);font-size:12.5px;white-space:nowrap}
 .prose table.avg-tbl tr.hi td{font-weight:600;background:rgba(184,82,51,0.045)}
 @media(max-width:560px){
-  .prose table.avg-tbl{font-size:12.5px}
-  .prose table.avg-tbl th,.prose table.avg-tbl td{padding:8px 8px 8px 0}
-  .prose table.avg-tbl td.num,.prose table.avg-tbl th.num{font-size:11.5px}
+  .prose table.avg-tbl{font-size:12px}
+  .prose table.avg-tbl th,.prose table.avg-tbl td{padding:7px 6px 7px 0}
+  .prose table.avg-tbl td.num,.prose table.avg-tbl th.num{font-size:11px}
+  .prose table.avg-tbl td.sz{white-space:normal;line-height:1.25}
+  .prose table.avg-tbl td.sz span{display:block}
 }
 
 /* Editorial SVG Figures */
@@ -271,7 +274,7 @@
   </div>
 
   <div class="avg-search-row">
-    <input type="text" class="avg-search" id="avg-search" placeholder="Search 10,625 towns or PLZ (Berlin, Munich, Haßloch)…">
+    <input type="text" class="avg-search" id="avg-search" placeholder="Search 10,625 towns (Berlin, Munich, Haßloch)…">
     <div class="avg-dropdown" id="avg-dropdown"></div>
   </div>
 
@@ -320,12 +323,12 @@
 <div class="tbl-wrap">
 <table class="avg-tbl">
   <thead>
-    <tr><th>Definition</th><th class="num">Target size</th><th>#1 Winner</th><th class="num">Index</th><th class="num">Vote</th></tr>
+    <tr><th>Definition</th><th class="num">Target</th><th>#1 Winner</th><th class="num">Index</th><th class="num">Vote</th></tr>
   </thead>
   <tbody>
-    <tr class="hi"><td>Town Mean</td><td class="num">7,864 · 33 km²</td><td>Bad Schwalbach (HE)</td><td class="num">79.3</td><td class="num">4.4 pp</td></tr>
-    <tr><td>Median Town</td><td class="num">1,850 · 20 km²</td><td>Sterley (SH)</td><td class="num">76.2</td><td class="num">4.7 pp</td></tr>
-    <tr><td>Typical Home</td><td class="num">31,817 · 80 km²</td><td>Gelnhausen (HE)</td><td class="num">74.6</td><td class="num">5.2 pp</td></tr>
+    <tr class="hi"><td>Town Mean</td><td class="num sz">7,864 <span>33 km²</span></td><td>Bad Schwalbach (HE)</td><td class="num">79.3</td><td class="num">4.4 pp</td></tr>
+    <tr><td>Median Town</td><td class="num sz">1,850 <span>20 km²</span></td><td>Sterley (SH)</td><td class="num">76.2</td><td class="num">4.7 pp</td></tr>
+    <tr><td>Typical Home</td><td class="num sz">31,817 <span>80 km²</span></td><td>Gelnhausen (HE)</td><td class="num">74.6</td><td class="num">5.2 pp</td></tr>
   </tbody>
 </table>
 </div>
