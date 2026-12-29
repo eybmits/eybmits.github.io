@@ -1,6 +1,7 @@
 [
  {
   "id": "hidden-matching",
+  "takeaway": "The message size grows with the number of questions, even with shared entanglement.",
   "short": "Hidden Matching",
   "date": "2026-12-10",
   "status": "preprint",
@@ -25,6 +26,7 @@
  },
  {
   "id": "pess",
+  "takeaway": "A quantum computer can learn the common sum before finding either subset.",
   "short": "Equal Subset Sum",
   "date": "2026-12-07",
   "status": "preprint",
@@ -50,6 +52,7 @@
  },
  {
   "id": "clock",
+  "takeaway": "The oscillations of a noisy clock reveal a lower bound on its number of states.",
   "short": "Size of a clock",
   "date": "2026-11-06",
   "status": "submitted",
@@ -75,6 +78,7 @@
  },
  {
   "id": "measurement-allocation",
+  "takeaway": "A few initial measurements can guide how to spend the remaining budget.",
   "short": "Measurement allocation",
   "date": "2026-11-02",
   "status": "published",
@@ -98,6 +102,7 @@
  },
  {
   "id": "memory-ceiling",
+  "takeaway": "The supply of fresh qubits sets a limit on how long a noisy reservoir can remember.",
   "short": "Memory ceiling",
   "date": "2026-10-19",
   "status": "preprint",
@@ -124,6 +129,7 @@
  },
  {
   "id": "same-spectrum",
+  "takeaway": "Two circuits can represent the same functions yet respond very differently to training.",
   "short": "Same spectrum",
   "date": "2026-10-15",
   "status": "preprint",
@@ -154,6 +160,7 @@
  },
  {
   "id": "qelm",
+  "takeaway": "A short input window works when the more distant past has stopped affecting the output.",
   "short": "QELM or reservoir",
   "date": "2026-09-25",
   "status": "accepted",
@@ -181,6 +188,7 @@
  },
  {
   "id": "dissipation",
+  "takeaway": "When qubits lose energy together, stronger dissipation can prolong memory.",
   "short": "Form of dissipation",
   "date": "2026-08-14",
   "status": "preprint",
@@ -209,6 +217,7 @@
  },
  {
   "id": "implicit-differentiation",
+  "takeaway": "Reusing measurements can save circuit runs when tuning an optimizer’s outer parameters.",
   "short": "Implicit differentiation",
   "date": "2026-08-07",
   "status": "published",
@@ -239,6 +248,7 @@
  },
  {
   "id": "problem-graph-alignment",
+  "takeaway": "An agent learned the structure of a MaxCut graph without seeing the graph itself.",
   "short": "RL-found QAOA layouts",
   "date": "2026-08-07",
   "status": "published",
@@ -269,12 +279,13 @@
  },
  {
   "id": "symmetry",
+  "takeaway": "Matching the data’s symmetries improved forecasts in simulations and on IBM hardware.",
   "short": "Symmetry in QRC",
   "date": "2026-07-01",
   "status": "accepted",
   "venue": "IEEE QAI 2026",
   "group": "IEEE QAI",
-  "award": "Best Paper Award, ranked #1 of all papers",
+  "award": "Best Paper Award · 1st Place",
   "title": "Exploiting Symmetry in Quantum Reservoir Computing",
   "authors": [
    "M. Baumann",
@@ -298,6 +309,7 @@
  },
  {
   "id": "symmetry-ansatz",
+  "takeaway": "In Tic-Tac-Toe, gates that follow the winning lines made the biggest difference.",
   "short": "Symmetry is not an ansatz",
   "date": "2026-06-11",
   "status": "accepted",
@@ -324,6 +336,7 @@
  },
  {
   "id": "operating-band",
+  "takeaway": "A simple memory test can identify useful reservoir settings before a task begins.",
   "short": "Operating band",
   "date": "2026-06-11",
   "status": "accepted",
@@ -352,6 +365,7 @@
  },
  {
   "id": "agnostic-entanglement",
+  "takeaway": "On MaxCut, the benefit of entanglement depends on how closely it follows the graph.",
   "short": "Agnostic entanglement",
   "date": "2026-05-19",
   "status": "published",
@@ -381,6 +395,7 @@
  },
  {
   "id": "parity",
+  "takeaway": "Training on parity patterns helped a generative model produce unseen valid states.",
   "short": "Parity supervision",
   "date": "2026-05-11",
   "status": "accepted",
@@ -410,6 +425,7 @@
  },
  {
   "id": "architecture-shape",
+  "takeaway": "Adding parameters to a serial circuit can leave some of them disconnected from the loss.",
   "short": "Architecture shape",
   "date": "2026-05-07",
   "status": "preprint",
@@ -440,6 +456,7 @@
  },
  {
   "id": "shot-grouping",
+  "takeaway": "Regrouping existing measurements reduced forecasting errors without extra quantum runs.",
   "short": "Shot grouping",
   "date": "2026-04-30",
   "status": "accepted",
@@ -468,6 +485,7 @@
  },
  {
   "id": "trainable-frequency",
+  "takeaway": "The initial placement of frequencies matters because training rarely moves them far.",
   "short": "Trainable frequencies",
   "date": "2026-02-26",
   "status": "preprint",
@@ -495,6 +513,7 @@
  },
  {
   "id": "topology-qugan",
+  "takeaway": "Following the geometry of the target graphs helped a quantum generator produce valid samples.",
   "short": "Topology-guided QuGANs",
   "date": "2025-12-11",
   "status": "published",
@@ -524,6 +543,7 @@
  },
  {
   "id": "policy-evaluation",
+  "takeaway": "A quantum environment built from classical data enabled policy evaluation on hardware.",
   "short": "Policy evaluation",
   "date": "2025-08-30",
   "status": "published",

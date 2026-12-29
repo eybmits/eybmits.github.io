@@ -76,7 +76,7 @@ SELECTED_WORK = f'''<section id="work" class="selected">
 <div class="award">
 <svg aria-hidden="true" width="17" height="19" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
 <path d="M5 11 3 19l6-3 6 3-2-8"/>
-<circle cx="9" cy="7" r="6" fill="#ffedb9"/>
+<circle cx="9" cy="7" r="6" fill="var(--gold-bg)"/>
 <path d="m9 3.2 1.1 2.4 2.7.3-2 1.9.5 2.6L9 9.1l-2.3 1.3.5-2.6-2-1.9 2.7-.3Z" fill="currentColor" stroke="none"/>
 </svg>
 <span>Best Paper Award · 1st&nbsp;Place</span>
@@ -245,6 +245,8 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191a19">
 <meta name="theme-color" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
 <title>{e(full_title)}</title>
@@ -259,6 +261,7 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={asset_version()}">
 <script>{TRANSITIONS}</script>
+<script defer src="/assets/reading.js?v={asset_version('reading.js')}"></script>
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{e(full_title)}">
 <meta property="og:description" content="{e(description)}">
@@ -266,9 +269,13 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
 <meta property="og:image" content="{SITE}{og_image}">
 <meta name="twitter:card" content="summary">
 {extra_head}</head>
-<body>
+<body id="top" data-section="{path.strip('/').split('/')[0] or 'home'}">
 {nav}<div class="wrap{(' ' + wrap_cls) if wrap_cls else ''}">
 {main}
+<footer class="endnote">
+<svg viewBox="-40 -40 80 80" width="56" height="56" fill="none" stroke="currentColor" aria-hidden="true"><path/></svg>
+<a href="/rss.xml">RSS</a><a href="#top">Back to top ↑</a>
+</footer>
 </div>
 </body>
 </html>
@@ -439,8 +446,9 @@ def build_posts_index(posts):
     rows = ''
     for y in sorted(years, reverse=True):
         items = '\n'.join(f'''<div class="entry">
-<div class="line"><a class="strong" href="{p["url"]}">{e(p["title"])}</a><span class="meta">{p["date"].day} {p["date"].strftime("%b")}</span></div>
+<div class="line"><a class="strong" href="{p["url"]}">{e(p["title"])}</a></div>
 <p class="meta">{e(p["description"])}</p>
+<div class="reading-time"><time datetime="{p['published']}">{p['date'].day} {p['date'].strftime('%b')}</time>{' · ' + reading_time(p) if reading_time(p) else ''}</div>
 </div>''' for p in years[y])
         rows += row(str(y), items)
     main = f'''<header class="row hero small">
@@ -451,11 +459,27 @@ def build_posts_index(posts):
     write('posts/index.html', page('Writing', 'All writing by Markus Baumann.', '/posts/', main))
 
 
+def reading_time(p):
+    return f'{p["minutes"]} min read' if p.get("minutes") else ''
+
+
 def post_meta(p):
     meta = [f'<time datetime="{p["published"]}">{nice_date(p["date"])}</time>']
     if p.get('minutes'):
-        meta.append(f'{p["minutes"]} min read')
+        meta.append(reading_time(p))
     return meta
+
+
+def related_posts(post, posts):
+    # Prefer shared subjects, then pieces published around the same time.
+    tags = set(post.get('tags', [])) - {'writing'}
+    others = [p for p in posts if p['url'] != post['url']]
+    others.sort(key=lambda p: (-len(tags.intersection(p.get('tags', []))), abs(p['date'] - post['date'])))
+    if not others:
+        return ''
+    links = ''.join(f'<li><a href="{p["url"]}">{e(p["title"])}</a>'
+                    f'<span class="reading-time">{reading_time(p)}</span></li>' for p in others[:2])
+    return f'<nav class="related" aria-label="Related writing"><h2>Related writing</h2><ul>{links}</ul></nav>'
 
 
 def build_post(p, posts):
@@ -463,12 +487,14 @@ def build_post(p, posts):
     if p.get('updated'):
         u = datetime.fromisoformat(p['updated'].replace('Z', '+00:00'))
         meta.append(f'Updated {nice_date(u)}')
-    main = f'''<article class="row post">
+    main = f'''<div class="reading-progress" aria-hidden="true"></div>
+<article class="row post">
 <div class="label">{'<br>'.join(meta)}</div>
 <div class="body">
 <h1>{e(p["title"])}</h1>
 {f'<p class="lede">{e(p["description"])}</p>' + chr(10) if p.get('lede', True) else ''}<div class="prose">
 {p["body"]}</div>
+{related_posts(p, posts)}
 <nav class="pager"><a href="/posts/">← All writing</a></nav>
 </div>
 </article>
@@ -518,13 +544,12 @@ def paper_url(p):
     return links.get('arxiv') or links.get('paper') or links.get('code')
 
 
-def paper_meta(p):
+def paper_actions(p):
     links = p['links']
-    parts = [authors_html(p['authors'])]
-    parts += [f'<a href="{e(links[k])}">{label}</a>' for k, label in (('arxiv', 'arXiv'), ('paper', 'paper'), ('code', 'code')) if links.get(k)]
+    parts = [f'<a href="{e(links[k])}">{label}</a>' for k, label in (('arxiv', 'arXiv'), ('paper', 'Paper'), ('code', 'Code')) if links.get(k)]
     if p['cited']['count']:
-        parts.append(f"cited by {p['cited']['count']}")
-    return ' \u00b7 '.join(parts)
+        parts.append(f"<span>Cited by {p['cited']['count']}</span>")
+    return ''.join(parts)
 
 
 def paper_kicker(p):
@@ -536,15 +561,20 @@ def paper_kicker(p):
 
 def paper_card(p):
     fig = p.get('figure')
-    award = f'<div class="award">{e(p["award"])}</div>\n' if p['award'] else ''
+    award = f'<span class="award">{e(p["award"])}</span>' if p['award'] else ''
+    takeaway = f'<p>{e(p["takeaway"])}</p>' if p.get('takeaway') else ''
     figure = (f'<a class="feature-fig" href="{fig["src"]}" title="Open the figure"><img src="{fig["src"]}" alt="{e(fig["alt"])}" '
               f'width="{fig["w"]}" height="{fig["h"]}" loading="lazy"></a>\n') if fig else ''
     return f'''<article class="feature paper{'' if fig else ' nofig'}" id="{p['id']}">
 <div class="feature-text">
-<div class="kicker">{e(paper_kicker(p))}</div>
+<div class="kicker">{e(paper_kicker(p))}{award}</div>
 <h3><a href="{e(paper_url(p))}">{e(p['title'])}</a></h3>
-{award}<p>{p['summary']}</p>
-<div class="meta">{paper_meta(p)}</div>
+{takeaway}
+<div class="meta">{authors_html(p['authors'])}</div>
+<div class="paper-actions">
+<details><summary>Short abstract</summary><p>{p['summary']}</p></details>
+{paper_actions(p)}
+</div>
 </div>
 {figure}</article>'''
 
@@ -558,7 +588,8 @@ def latest_card(lp):
         summary = lead + ' for this paper.'
     byline = latest_byline(lp)
     description = f'<p>{summary}</p>\n' if summary else ''
-    meta = f'<div class="meta">{e(byline)}</div>\n' if byline else ''
+    meta = (f'<details><summary>Publication details</summary><p>{e(byline)}</p></details>'
+            if byline else '')
     return f'''<article class="feature paper nofig">
 <div class="feature-text">
 <div class="kicker">New paper · {date}</div>
@@ -628,11 +659,11 @@ def build_research():
     per_year = cites_by_year(by_year)
     note = (f'<div class="sources"><span><a href="{OPENALEX}">OpenAlex</a> &nbsp; · &nbsp; '
             f'<time datetime="{as_of.date()}">{nice_date(as_of)}</time></span>'
-            f'<a href="{SCHOLAR}" rel="me">Google Scholar <span aria-hidden="true">↗</span></a></div>')
+            f'<a href="{SCHOLAR}" rel="me">Google Scholar</a></div>')
     rows = row('At a glance', f'<div class="glance-wrap">{numbers}{per_year}</div>{note}', 'overview')
     lp = latest_if_new(papers)
     if lp:
-        rows += row('Newest', latest_card(lp))
+        rows += row('Newest', '<div class="cards">' + latest_card(lp) + '</div>')
     rows += row('First author', '<div class="cards">\n' + '\n'.join(paper_card(p) for p in first) + '\n</div>')
     rows += row('Co-author', '<div class="cards">\n' + '\n'.join(paper_card(p) for p in co) + '\n</div>', 'last')
     main = hero('Research', 'All my papers in quantum computation, information theory and physics, each with a short summary and links to the paper and its code.') + rows
@@ -653,11 +684,12 @@ def project_card(pr, eager=False):
     return f'''<article class="feature project">
 <div class="feature-text">
 <div class="kicker">{e(pr['kicker'])}</div>
-<h3><a href="{e(pr['url'])}">{e(pr['name'])}</a></h3>
-<p>{e(pr['summary'])}</p>
+<h2><a href="{e(pr['url'])}">{e(pr['name'])}</a></h2>
+<p>{e(pr['tagline'])}</p>
+<details><summary>About this project</summary><p>{e(pr['summary'])}</p></details>
 <div class="meta">{' · '.join(links)}</div>
 </div>
-<div class="feature-fig"><img src="{src}" alt="{e(alt)}" width="{w}" height="{h}"{'' if eager else ' loading="lazy"'}></div>
+<a class="feature-fig" href="{e(pr['url'])}" aria-label="{e(pr['name'])}"><img src="{src}" alt="{e(alt)}" width="{w}" height="{h}"{'' if eager else ' loading="lazy"'}></a>
 </article>'''
 
 

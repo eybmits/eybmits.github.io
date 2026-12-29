@@ -4,14 +4,14 @@
 .glance { display: grid; grid-template-columns: repeat(4, 1fr); flex: 1 1 430px; gap: 18px }
 .glance div { gap: 6px }
 .glance b { font-size: 39px; line-height: 1.06; letter-spacing: -1px }
-.glance span { font-size: 12px; color: #545652 }
+.glance span { font-size: 12px; color: var(--muted) }
 .cites { min-width: 132px; text-align: center; font-size: 11px; font-variant-numeric: tabular-nums }
 .cy-plot, .cy-years { justify-content: center; gap: 10px; border: 0 }
 .cy-plot { height: 60px }
 .cy, .cy-years span { width: 46px }
-.cy { border-bottom: 1px solid #d2d7e5; padding-bottom: 2px }
+.cy { border-bottom: 1px solid color-mix(in srgb, var(--research) 12%, var(--rule)); padding-bottom: 2px }
 .cy b { font: inherit; margin-bottom: 3px }
-.cy i { width: 26px; min-height: 0; height: calc(var(--f) * 38px); background: #2546ba; border-radius: 3px 3px 0 0 }
+.cy i { width: 26px; min-height: 0; height: calc(var(--f) * 38px); background: var(--research); border-radius: 3px 3px 0 0 }
 @media screen and (prefers-reduced-motion: no-preference) {
   .cy i {
     transform-origin: bottom;
@@ -31,4 +31,20 @@
 @container metrics (max-width: 430px) {
   .glance { grid-template-columns: repeat(2, 1fr) }
   .glance b { font-size: 36px }
+}
+
+.cards .paper:not(.nofig) { grid-template-columns: minmax(0, 1fr) 22%; align-items: start }
+.cards .paper .feature-fig { cursor: zoom-in; align-self: start; margin-top: 20px }
+.cards .paper .feature-fig img { object-fit: contain; max-height: 152px }
+.paper .kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px }
+.paper .award { color: var(--gold); background: var(--gold-bg); padding: 2px 6px; border-radius: 4px }
+.paper-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font: var(--caption) }
+.paper-actions details[open] { flex-basis: 100%; margin-bottom: 5px }
+.paper-actions details p { font: 400 17px/1.55 var(--serif) }
+.paper-actions span { color: var(--muted) }
+.paper .meta { text-wrap: pretty }
+@container entries (max-width: 550px) {
+  .cards .paper:not(.nofig) { grid-template-columns: 1fr; gap: 12px }
+  .cards .paper .feature-fig { margin: 0; justify-self: center; max-width: 240px }
+  .paper:has(details:not([open])) .feature-fig { display: none }
 }

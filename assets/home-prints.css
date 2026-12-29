@@ -1,15 +1,12 @@
 /* Artwork for the homepage section headings. */
 #research .label {
   --print: url("prints/research.svg");
-  --accent: #2f52b5;
 }
 #projects .label {
   --print: url("prints/projects.svg");
-  --accent: #bd521e;
 }
 #writing .label {
   --print: url("prints/writing.svg");
-  --accent: #127261;
 }
 
 .home { container: homepage / inline-size }
@@ -21,15 +18,15 @@
   margin: 2px 0;
   padding: 5px 8px 5px 6px;
   border-radius: 5px;
-  background: #fff5da;
-  color: #805000;
+  background: var(--gold-bg);
+  color: var(--gold);
   font: 600 14px/1.35 var(--sans);
 }
 .selected .award svg { flex: none }
 .home > .row {
   display: grid;
-  grid-template-columns: clamp(140px, 15cqi, 160px) minmax(0, 1fr);
-  gap: clamp(22px, 4.8cqi, 48px);
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 48px;
 }
 .home .label {
   align-self: start;
@@ -93,7 +90,7 @@
   left: -6px;
   width: 13px;
   height: 13px;
-  box-shadow: 0 0 0 4px #3f9a5c2b;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--live) 18%, transparent);
 }
 .now-tree header p {
   margin: 8px 0 0;
@@ -101,9 +98,9 @@
   text-wrap: balance;
 }
 .branch { position: relative; padding-left: 31px; overflow-wrap: anywhere }
-.branch.research { --tone: #3053ba }
-.branch.project { --tone: #b14a16 }
-.branch.writing { --tone: #08705e }
+.branch.research { --tone: var(--research) }
+.branch.project { --tone: var(--projects) }
+.branch.writing { --tone: var(--writing) }
 .branch::after {
   content: "";
   position: absolute;

@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191a19">
 <meta name="theme-color" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
 <title>The Emptiest Spot in Germany · Markus Baumann</title>
@@ -15,7 +17,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="Markus Baumann" href="/rss.xml">
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=5413308d7a">
+<link rel="stylesheet" href="/assets/site.css?v=9c8232889c">
 <script>(() => {
   // Clear temporary names before a page can be reused from the back/forward cache.
   function nameForTransition(element, name, transition) {
@@ -48,6 +50,7 @@
   })
 })()
 </script>
+<script defer src="/assets/reading.js?v=5f2a84a170"></script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Emptiest Spot in Germany · Markus Baumann">
 <meta property="og:description" content="We rasterized 21.5 million OpenStreetMap nodes and 65.7 million ways onto an exact 25 m grid covering all 357,167 km² of Germany, solved every top void to 1 cm precision, cross-checked official BKG maps and satellite imagery, and mapped the legal driving routes to photograph them.">
@@ -55,7 +58,7 @@
 <meta property="og:image" content="https://markus-baumann.github.io/assets/projects/emptiest-spot.webp?v=d4c926c97d">
 <meta name="twitter:card" content="summary">
 </head>
-<body>
+<body id="top" data-section="projects">
 <header class="topnav">
 <a class="back" href="/">← Home</a>
 <nav aria-label="Main"><a href="/projects/" aria-current="page">Projects</a><a href="/research/">Research</a><a href="/posts/">Writing</a><a href="/about/">About</a></nav>
@@ -129,6 +132,10 @@
 .fw-pill[aria-pressed="true"]{background:var(--fw-ink);border-color:var(--fw-ink);color:var(--fw-linen)}
 
 .fw-seg{display:inline-flex;padding:2.5px;border-radius:999px;background:rgba(24,36,30,0.06);border:1px solid rgba(24,36,30,0.10)}
+@media(max-width:420px){
+  #expedition-section .fw-top .fw-seg{flex-wrap:wrap;max-width:100%;border-radius:12px}
+  #expedition-section .fw-top .fw-seg button{flex:auto;min-height:36px}
+}
 .fw-seg button{border:0;background:transparent;cursor:pointer;padding:3.5px 10px;border-radius:999px;font-family:var(--sans);font-size:11.5px;font-weight:600;color:var(--muted)}
 .fw-seg button[aria-pressed="true"]{background:#fff;color:var(--fw-ink);box-shadow:0 1px 3px rgba(24,36,30,0.12)}
 
@@ -976,6 +983,10 @@ window.__EMPTY_DATA__ = {"atlas_regimes":{"map_void_free_access":{"median_m":37.
 </div>
 </article>
 
+<footer class="endnote">
+<svg viewBox="-40 -40 80 80" width="56" height="56" fill="none" stroke="currentColor" aria-hidden="true"><path/></svg>
+<a href="/rss.xml">RSS</a><a href="#top">Back to top ↑</a>
+</footer>
 </div>
 </body>
 </html>

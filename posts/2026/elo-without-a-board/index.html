@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191a19">
 <meta name="theme-color" content="#ffffff">
 <meta name="format-detection" content="telephone=no">
 <title>Elo Without a Board · Markus Baumann</title>
@@ -15,7 +17,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="Markus Baumann" href="/rss.xml">
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=5413308d7a">
+<link rel="stylesheet" href="/assets/site.css?v=9c8232889c">
 <script>(() => {
   // Clear temporary names before a page can be reused from the back/forward cache.
   function nameForTransition(element, name, transition) {
@@ -48,6 +50,7 @@
   })
 })()
 </script>
+<script defer src="/assets/reading.js?v=5f2a84a170"></script>
 <meta property="og:type" content="article">
 <meta property="og:title" content="Elo Without a Board · Markus Baumann">
 <meta property="og:description" content="How accurately can you estimate a chess player&#x27;s rating if you hide the board completely and only watch the clock?">
@@ -55,12 +58,13 @@
 <meta property="og:image" content="https://markus-baumann.github.io/avatar.png">
 <meta name="twitter:card" content="summary">
 </head>
-<body>
+<body id="top" data-section="posts">
 <header class="topnav">
 <a class="back" href="/">← Home</a>
 <nav aria-label="Main"><a href="/projects/">Projects</a><a href="/research/">Research</a><a href="/posts/" aria-current="page">Writing</a><a href="/about/">About</a></nav>
 </header>
 <div class="wrap">
+<div class="reading-progress" aria-hidden="true"></div>
 <article class="row post">
 <div class="label"><time datetime="2026-12-26T22:00:00.000Z">26 Dec 2026</time><br>5 min read</div>
 <div class="body">
@@ -1076,10 +1080,15 @@ def conformal_range(val_mu, val_sig, val_y, test_mu, test_sig, alpha=0.20):
 })();
 </script>
 </div>
+<nav class="related" aria-label="Related writing"><h2>Related writing</h2><ul><li><a href="/posts/2026/lying-with-the-chess-clock/">Lying With the Chess Clock</a><span class="reading-time">7 min read</span></li><li><a href="/posts/2026/every-solution-starts-with-a-guess/">Every Solution Starts With a Guess</a><span class="reading-time">2 min read</span></li></ul></nav>
 <nav class="pager"><a href="/posts/">← All writing</a></nav>
 </div>
 </article>
 
+<footer class="endnote">
+<svg viewBox="-40 -40 80 80" width="56" height="56" fill="none" stroke="currentColor" aria-hidden="true"><path/></svg>
+<a href="/rss.xml">RSS</a><a href="#top">Back to top ↑</a>
+</footer>
 </div>
 </body>
 </html>
