@@ -566,11 +566,28 @@ def cites_by_year(by_year):
     years = sorted(by_year)
     top = max(by_year.values()) or 1
     said = '; '.join(f'{y}: {by_year[y]}' for y in years)
-    cols = ''.join(f'<div class="cy" style="--f:{by_year[y] / top:.3f}" title="{y}: {by_year[y]} citation{"" if by_year[y] == 1 else "s"}"><b>{by_year[y]}</b><i></i></div>' for y in years)
+    cols = ''.join(
+        f'<div class="cy" style="--f:{by_year[y] / top:.3f};--index:{i}" '
+        f'title="{y}: {by_year[y]} citation{"" if by_year[y] == 1 else "s"}"><b>{by_year[y]}</b><i></i></div>'
+        for i, y in enumerate(years))
     labels = ''.join(f'<span>{y}</span>' for y in years)
     return (f'<figure class="cites" role="img" aria-label="Citations per year: {said}">'
             f'<div class="cy-plot">{cols}</div><div class="cy-years">{labels}</div>'
-            f'<figcaption>Citations per year</figcaption></figure>\n')
+            '''<figcaption>Citations per year</figcaption></figure>
+<script>
+// On short screens, wait until the chart scrolls into view.
+if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  const plot = document.querySelector('.cy-plot')
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < 0.9) return
+    plot.classList.remove('waiting')
+    observer.disconnect()
+  }, {threshold: 0.9})
+  plot.classList.add('waiting')
+  observer.observe(plot)
+}
+</script>
+''')
 
 
 def build_research():
