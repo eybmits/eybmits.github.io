@@ -359,6 +359,50 @@ def home_projects():
     return '\n'.join(items) + '\n<a class="more" href="/projects/">All projects</a>'
 
 
+# Short homepage copy for these specific entries. Newer work falls back to its own metadata.
+NOW_COPY = {
+    'https://doi.org/10.5281/zenodo.25527633': (
+        'Training quantum circuits', 'Which changes help a quantum circuit start learning again?'),
+    '/projects/the-most-average-town-in-germany/': (
+        'Germany’s most average town', 'I compared 10,625 towns by age, size, weather and election results.'),
+    '/posts/2026/lying-with-the-chess-clock/': (
+        'Lying With the Chess Clock', 'Can playing instantly in a bad position make your opponent blunder?'),
+}
+
+
+def now_branch(label, url, title, summary):
+    title, summary = NOW_COPY.get(url, (title, summary))
+    return f'''<details class="branch {label.lower()}" name="current-work"{' open' if label == 'Writing' else ''}>
+<summary><span class="topic">{label}</span><span class="subject">{e(title)}</span></summary>
+<a class="detail" href="{e(url)}">{e(summary)} <span aria-hidden="true">↗</span></a>
+</details>'''
+
+
+def home_now(posts):
+    branches = []
+    paper = load_latest()
+    if paper:
+        branches.append(now_branch('Research', paper['url'] or '/research/', paper['title'],
+                                   'Read the paper · ' + nice_date(datetime.fromisoformat(paper['date']))))
+    if PROJECT_DOCS:
+        project = max(PROJECT_DOCS, key=lambda pr: pr['date'])
+        branches.append(now_branch('Project', project['url'], project['name'], project['tagline']))
+    if posts:
+        post = posts[0]
+        branches.append(now_branch('Writing', post['url'], post['title'], post['description']))
+    previous = ''
+    if PREVIOUSLY:
+        previous = f'<h3 class="tl-label">Previously</h3><div class="tl-past">{" · ".join(e(x) for x in PREVIOUSLY)}</div>'
+    return f'''<section class="now-tree" aria-labelledby="now-title">
+<header>
+<h2 class="tl-label now" id="now-title"><span class="tl-dot live" aria-hidden="true"></span>Now</h2>
+<p>{e(ROLE)}</p>
+</header>
+{''.join(branches)}
+{previous}
+</section>'''
+
+
 def build_home(posts):
     writing = '\n'.join(
         home_item(p['url'], p['title'], ' · '.join(post_meta(p)))
@@ -369,28 +413,6 @@ def build_home(posts):
         'affiliation': {'@type': 'Organization', 'name': 'LMU Munich / QAR-Lab'},
         'sameAs': [u for _, u in LINKS if not u.startswith('mailto')],
     }
-    lp = load_latest()
-    working = ''
-    if lp:
-        d = datetime.fromisoformat(lp['date'])
-        working = (f'<div class="tl-meta">Working on <a href="{e(lp["url"])}">{e(lp["title"])}</a>'
-                   f'<br>{nice_date(d)}</div>')
-    prev = ''
-    if PREVIOUSLY:
-        prev = f'''<li class="tl-item">
-<span class="tl-dot past" aria-hidden="true"></span>
-<h2 class="tl-label">Previously</h2>
-<div class="tl-past">{" · ".join(e(x) for x in PREVIOUSLY)}</div>
-</li>'''
-    now_html = f'''<ol class="timeline">
-<li class="tl-item">
-<span class="tl-dot live" aria-hidden="true"></span>
-<h2 class="tl-label now">Now</h2>
-<div class="tl-role">{e(ROLE)}</div>
-{working}
-</li>
-{prev}
-</ol>'''
     main = f'''<section class="intro">
 <div class="intro-text">
 <a class="portrait-link" href="https://github.com/eybmits" title="GitHub: eybmits"><img class="portrait" src="/assets/portrait.jpg" alt="Markus Baumann on GitHub" width="144" height="144"></a>
@@ -400,7 +422,7 @@ def build_home(posts):
 {links_html()}
 </div>
 </div>
-{now_html}
+{home_now(posts)}
 </section>
 ''' + SELECTED_WORK + row('<a href="/research/"><span>Research</span></a>', home_research(), 'spaced', 'research') \
       + row('<a href="/projects/"><span>Projects</span></a>', home_projects(), id='projects') \

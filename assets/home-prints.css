@@ -77,3 +77,92 @@
   .home .item { gap: 5px; margin-bottom: 8px }
   .home .line { gap: 10px }
 }
+
+/* Current work branches off the pulsing Now marker. */
+.now-tree { margin-left: 12px; min-width: 0 }
+.now-tree header { position: relative; padding-left: 18px }
+.now-tree header::before, .branch:not(:last-of-type)::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-left: 1px solid var(--rule);
+}
+.now-tree header::before { top: 10px }
+.now-tree .tl-dot {
+  top: 3px;
+  left: -6px;
+  width: 13px;
+  height: 13px;
+  box-shadow: 0 0 0 4px #3f9a5c2b;
+}
+.now-tree header p {
+  margin: 8px 0 0;
+  font: 500 22px/1.25 var(--serif);
+  text-wrap: balance;
+}
+.branch { position: relative; padding-left: 31px; overflow-wrap: anywhere }
+.branch.research { --tone: #3053ba }
+.branch.project { --tone: #b14a16 }
+.branch.writing { --tone: #08705e }
+.branch::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 21px;
+  height: 22px;
+  border: solid var(--rule);
+  border-width: 0 0 1px 1px;
+  border-bottom-left-radius: 12px;
+  pointer-events: none;
+}
+.branch summary {
+  display: grid;
+  grid-template-columns: 1fr 16px;
+  column-gap: 8px;
+  row-gap: 3px;
+  padding: 14px 0 2px;
+  list-style: none;
+  cursor: pointer;
+}
+.branch summary::-webkit-details-marker { display: none }
+.branch summary::after {
+  content: "";
+  grid-area: 1 / 2 / 3;
+  place-self: center end;
+  width: 12px;
+  height: 12px;
+  background: linear-gradient(var(--muted) 0 0) center/100% 1px no-repeat,
+              linear-gradient(var(--muted) 0 0) center/1px 100% no-repeat;
+}
+.branch[open] summary::after { background-size: 100% 1px, 0 0 }
+.branch .topic { font: 500 12px/17px var(--sans); color: var(--tone) }
+.branch .topic::before {
+  content: "";
+  position: absolute;
+  top: 19px;
+  left: 18px;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 50%;
+  z-index: 1;
+}
+.branch .subject { font: 500 18px/1.22 var(--serif) }
+.branch .detail {
+  display: block;
+  padding: 4px 10px 4px 0;
+  font: 400 13px/1.5 var(--sans);
+  color: var(--muted);
+  text-decoration: none;
+  text-wrap: pretty;
+}
+.branch summary:focus-visible, .branch .detail:focus-visible { outline: 2px solid var(--tone); outline-offset: 3px }
+@media (hover: hover) {
+  .branch summary:hover .subject, .branch .detail:hover { color: var(--tone) }
+  .branch .detail:hover { text-decoration: underline }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .branch[open] .detail { animation: reveal-detail 180ms ease-out }
+  @keyframes reveal-detail { from { opacity: 0; transform: translateY(-3px) } }
+}
