@@ -682,10 +682,12 @@ def project_card(pr, eager=False):
         links.append(e(pr['status']))
     return f'''<article class="feature project">
 <div class="feature-text">
-<div class="kicker">{e(pr['kicker'])}</div>
 <h2><a href="{e(pr['url'])}">{e(pr['name'])}</a></h2>
 <p>{e(pr['tagline'])}</p>
-<details><summary>About this project</summary><p>{e(pr['summary'])}</p></details>
+<details><summary>About this project</summary>
+<p>{e(pr['summary'])}</p>
+<p class="meta">{e(pr['kicker'])}</p>
+</details>
 <div class="meta">{' · '.join(links)}</div>
 </div>
 <a class="feature-fig" href="{e(pr['url'])}" aria-label="{e(pr['name'])}"><img src="{src}" alt="{e(alt)}" width="{w}" height="{h}"{'' if eager else ' loading="lazy"'}></a>
