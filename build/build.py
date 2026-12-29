@@ -261,7 +261,6 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={asset_version()}">
 <script>{TRANSITIONS}</script>
-<script defer src="/assets/reading.js?v={asset_version('reading.js')}"></script>
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{e(full_title)}">
 <meta property="og:description" content="{e(description)}">
@@ -273,7 +272,6 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
 {nav}<div class="wrap{(' ' + wrap_cls) if wrap_cls else ''}">
 {main}
 <footer class="endnote">
-<svg viewBox="-40 -40 80 80" width="56" height="56" fill="none" stroke="currentColor" aria-hidden="true"><path/></svg>
 <a href="/rss.xml">RSS</a><a href="#top">Back to top ↑</a>
 </footer>
 </div>
@@ -500,7 +498,9 @@ def build_post(p, posts):
 </article>
 '''
     og = p['url'] + 'index.png' if os.path.exists(os.path.join(ROOT, p['url'].strip('/'), 'index.png')) else '/avatar.png'
-    write(p['url'].strip('/') + '/index.html', page(p['title'], p['description'], p['url'], main, og_image=og, og_type='article'))
+    progress = f'<script defer src="/assets/reading.js?v={asset_version("reading.js")}"></script>'
+    write(p['url'].strip('/') + '/index.html', page(p['title'], p['description'], p['url'], main,
+                                                    og_image=og, og_type='article', extra_head=progress))
 
 
 def build_about():
