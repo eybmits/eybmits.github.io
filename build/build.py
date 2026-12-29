@@ -269,8 +269,9 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
 
 
 def row(label, body, cls='', id=''):
+    heading = f'<h2 class="label">{label}</h2>' if label else '<div class="label"></div>'
     return f'''<section{f' id="{id}"' if id else ''} class="row{(' ' + cls) if cls else ''}">
-<h2 class="label">{label}</h2>
+{heading}
 <div class="body">
 {body}
 </div>
@@ -621,7 +622,7 @@ def project_notes():
 def build_projects():
     cards = '\n'.join(project_card(pr, eager=(i < 2)) for i, pr in enumerate(sorted(PROJECT_DOCS, key=lambda pr: pr['date'], reverse=True)))
     main = hero('Projects', 'Apps and experiments I’ve built, with screenshots, notes on how they work and links to the code where it’s public.') \
-        + row('Apps', f'<div class="cards">\n{cards}\n</div>', 'last')
+        + row('', f'<div class="cards">\n{cards}\n</div>', 'last')
     write('projects/index.html', page('Projects', 'Apps and research projects by Markus Baumann, with screenshots and notes on how they work.',
                                       '/projects/', main, wrap_cls='wide'))
     for pr in project_notes():
