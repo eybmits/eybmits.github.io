@@ -15,7 +15,39 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="Markus Baumann" href="/rss.xml">
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=a21a2fc740">
+<link rel="stylesheet" href="/assets/site.css?v=5413308d7a">
+<script>(() => {
+  // Clear temporary names before a page can be reused from the back/forward cache.
+  function nameForTransition(element, name, transition) {
+    element.style.viewTransitionName = name
+    transition.finished.finally(() => element.style.removeProperty('view-transition-name'))
+  }
+
+  let source
+  if (location.pathname === '/') {
+    document.addEventListener('click', event => {
+      source = event.target.closest('.home .label a, .home .more')
+    })
+  }
+  addEventListener('pageswap', ({viewTransition, activation}) => {
+    const link = source
+    source = null
+    if (!viewTransition) return
+    // A scrolled-away header should fade in with the next page, not cover the old one.
+    if (scrollY > 0) nameForTransition(document.querySelector('.topnav'), 'none', viewTransition)
+    if (!link || link.href !== activation?.entry.url) return
+    const title = link.closest('.row').querySelector('.label a span')
+    const box = title.getBoundingClientRect()
+    if (box.top >= 0 && box.bottom <= innerHeight) nameForTransition(title, 'section-title', viewTransition)
+  })
+  addEventListener('pagereveal', ({viewTransition}) => {
+    const from = window.navigation?.activation?.from?.url
+    if (!viewTransition || !from || new URL(from).pathname !== '/') return
+    const title = document.querySelector('.hero h1, .post h1')
+    if (title) nameForTransition(title, 'section-title', viewTransition)
+  })
+})()
+</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Most Average Town in Germany · Markus Baumann">
 <meta property="og:description" content="We merged four official German datasets across all 10,625 municipalities—Zensus 2022 age, Destatis population and area, DWD 1991–2020 climate grids, and 2025 federal election results with mail-in reallocation—to find Germany’s most average town and inspect it on the ground.">

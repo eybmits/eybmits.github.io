@@ -17,9 +17,12 @@ import json
 import os
 from datetime import datetime, timezone
 from email.utils import format_datetime
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, 'build', 'content')
+# Inline the listeners so they are registered before the browser reveals the page.
+TRANSITIONS = (Path(ROOT) / 'build' / 'transitions.js').read_text(encoding='utf-8')
 SITE = 'https://markus-baumann.github.io'
 # Keep the existing feed's item IDs stable for readers subscribed at the original URL.
 RSS_ID_BASE = 'https://eybmits.github.io'
@@ -248,6 +251,7 @@ def page(title, description, path, main, og_image='/avatar.png', og_type='websit
 <link rel="alternate" type="application/rss+xml" title="{NAME}" href="/rss.xml">
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={asset_version()}">
+<script>{TRANSITIONS}</script>
 <meta property="og:type" content="{og_type}">
 <meta property="og:title" content="{e(full_title)}">
 <meta property="og:description" content="{e(description)}">
@@ -390,9 +394,9 @@ def build_home(posts):
 </div>
 {now_html}
 </section>
-''' + SELECTED_WORK + row('<a href="/research/">Research</a>', home_research(), 'spaced', 'research') \
-      + row('<a href="/projects/">Projects</a>', home_projects(), id='projects') \
-      + row('<a href="/posts/">Writing</a>', writing + '\n<a class="more" href="/posts/">All writing</a>', id='writing') + CONTACT
+''' + SELECTED_WORK + row('<a href="/research/"><span>Research</span></a>', home_research(), 'spaced', 'research') \
+      + row('<a href="/projects/"><span>Projects</span></a>', home_projects(), id='projects') \
+      + row('<a href="/posts/"><span>Writing</span></a>', writing + '\n<a class="more" href="/posts/">All writing</a>', id='writing') + CONTACT
     head = f'<link rel="stylesheet" href="/assets/home-prints.css?v={asset_version("home-prints.css")}">\n'
     head += f'<script type="application/ld+json">{json.dumps(person)}</script>\n'
     write('index.html', page(NAME, DESCRIPTION, '/', main, extra_head=head, bar=False, wrap_cls='home'))

@@ -15,7 +15,39 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="Markus Baumann" href="/rss.xml">
 <link rel="preload" href="/assets/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=a21a2fc740">
+<link rel="stylesheet" href="/assets/site.css?v=5413308d7a">
+<script>(() => {
+  // Clear temporary names before a page can be reused from the back/forward cache.
+  function nameForTransition(element, name, transition) {
+    element.style.viewTransitionName = name
+    transition.finished.finally(() => element.style.removeProperty('view-transition-name'))
+  }
+
+  let source
+  if (location.pathname === '/') {
+    document.addEventListener('click', event => {
+      source = event.target.closest('.home .label a, .home .more')
+    })
+  }
+  addEventListener('pageswap', ({viewTransition, activation}) => {
+    const link = source
+    source = null
+    if (!viewTransition) return
+    // A scrolled-away header should fade in with the next page, not cover the old one.
+    if (scrollY > 0) nameForTransition(document.querySelector('.topnav'), 'none', viewTransition)
+    if (!link || link.href !== activation?.entry.url) return
+    const title = link.closest('.row').querySelector('.label a span')
+    const box = title.getBoundingClientRect()
+    if (box.top >= 0 && box.bottom <= innerHeight) nameForTransition(title, 'section-title', viewTransition)
+  })
+  addEventListener('pagereveal', ({viewTransition}) => {
+    const from = window.navigation?.activation?.from?.url
+    if (!viewTransition || !from || new URL(from).pathname !== '/') return
+    const title = document.querySelector('.hero h1, .post h1')
+    if (title) nameForTransition(title, 'section-title', viewTransition)
+  })
+})()
+</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Paper Arena · Markus Baumann">
 <meta property="og:description" content="I built Paper Arena to help researchers find the strongest machine learning papers and compare their own drafts with 99 ICML papers. One AI judge answers the same question in every match. Replay two simulated runs to see why two drafts with six wins each finished 64 places apart.">

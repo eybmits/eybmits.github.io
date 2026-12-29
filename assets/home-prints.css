@@ -42,6 +42,14 @@
 @media (hover: hover) {
   .home .label a:hover { color: var(--accent) }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .home .label a { transition: color 160ms ease }
+  .home .label a::before { transition: transform 180ms ease-out }
+  @media (hover: hover) {
+    .home .label a:hover::before { transform: translateY(-2px) }
+  }
+  .home .label a:active::before { transform: scale(.96) }
+}
 @container homepage (max-width: 640px) {
   .home > .row {
     grid-template-columns: minmax(0, 1fr);

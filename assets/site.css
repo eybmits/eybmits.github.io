@@ -24,8 +24,23 @@ img{max-width:100%;height:auto}
   ::view-transition-group(site-header),::view-transition-new(site-header){animation:none}
   ::view-transition-old(site-header){display:none}
   ::view-transition-old(root){animation:page-fade 100ms ease-out reverse both}
+  ::view-transition-new(site-header):only-child,
   ::view-transition-new(root){animation:page-fade 250ms ease-out 100ms both}
   @keyframes page-fade{from{opacity:0}to{opacity:1}}
+
+  /* Let the section name grow into its heading as the rest of the page fades. */
+  .hero h1{width:fit-content}
+  ::view-transition-group(section-title){
+    animation-duration:380ms;
+    animation-timing-function:cubic-bezier(.22,.72,.18,1);
+  }
+  ::view-transition-old(section-title),::view-transition-new(section-title){
+    height:100%;
+    animation-duration:180ms;
+  }
+  /* A post or an offscreen label has no matching title to move from. */
+  ::view-transition-new(section-title):only-child{animation:title-in 260ms ease-out 90ms both}
+  @keyframes title-in{from{opacity:0;transform:translateY(8px)}}
 }
 
 .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:-56px 0 64px;font-family:var(--sans);font-size:15px}
