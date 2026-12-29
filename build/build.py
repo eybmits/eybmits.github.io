@@ -590,7 +590,7 @@ def build_research():
                                       extra_head=f'<link rel="stylesheet" href="/assets/research.css?v={asset_version("research.css")}">'))
 
 
-def project_card(pr):
+def project_card(pr, eager=False):
     src, w, h, alt = pr['shot']
     if pr.get('thumbnail'):
         src, w, h = pr['thumbnail']
@@ -606,7 +606,7 @@ def project_card(pr):
 <p>{e(pr['summary'])}</p>
 <div class="meta">{' · '.join(links)}</div>
 </div>
-<div class="feature-fig"><img src="{src}" alt="{e(alt)}" width="{w}" height="{h}" loading="lazy"></div>
+<div class="feature-fig"><img src="{src}" alt="{e(alt)}" width="{w}" height="{h}"{'' if eager else ' loading="lazy"'}></div>
 </article>'''
 
 
@@ -615,7 +615,7 @@ def project_notes():
 
 
 def build_projects():
-    cards = '\n'.join(project_card(pr) for pr in sorted(PROJECT_DOCS, key=lambda pr: pr['date'], reverse=True))
+    cards = '\n'.join(project_card(pr, eager=(i < 2)) for i, pr in enumerate(sorted(PROJECT_DOCS, key=lambda pr: pr['date'], reverse=True)))
     main = hero('Projects', 'Apps and experiments I’ve built, with screenshots, notes on how they work and links to the code where it’s public.') \
         + row('Apps', f'<div class="cards">\n{cards}\n</div>', 'last')
     write('projects/index.html', page('Projects', 'Apps and research projects by Markus Baumann, with screenshots and notes on how they work.',
