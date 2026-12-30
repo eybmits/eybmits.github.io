@@ -677,6 +677,7 @@ def project_card(pr, eager=False):
     src, w, h, alt = pr['shot']
     if pr.get('thumbnail'):
         src, w, h = pr['thumbnail']
+    src_v = f"{src}?v={asset_version(src.removeprefix('/assets/'))}"
     links = [f'<a href="{e(pr["url"])}">{e(pr["open"])}</a>']
     if pr.get('code'):
         links.append(f'<a href="{e(pr["code"])}">Code on GitHub</a>')
@@ -692,7 +693,7 @@ def project_card(pr, eager=False):
 </details>
 <div class="meta">{' · '.join(links)}</div>
 </div>
-<a class="feature-fig" href="{e(pr['url'])}" aria-label="{e(pr['name'])}"><img src="{src}" alt="{e(alt)}" width="{w}" height="{h}"{'' if eager else ' loading="lazy"'}></a>
+<a class="feature-fig" href="{e(pr['url'])}" aria-label="{e(pr['name'])}"><img src="{src_v}" alt="{e(alt)}" width="{w}" height="{h}"{'' if eager else ' loading="lazy"'}></a>
 </article>'''
 
 
