@@ -91,20 +91,6 @@ SELECTED_WORK = f'''<section id="work" class="selected">
 
 PROJECT_DOCS = [  # cards on /projects/, newest first; the newest three also on the homepage
     {
-        'name': 'QRC learning platform',
-        'date': '2026-12-30',
-        'tagline': 'A five-part interactive book on quantum reservoir computing, with live physics animations and spaced repetition',
-        'url': 'https://eybmits.github.io/qrc-learning-platform/',
-        'code': 'https://github.com/eybmits/qrc-learning-platform',
-        'kicker': 'Learning platform · JavaScript and HTML5 Canvas',
-        'summary': ('A five-part interactive path through quantum reservoir computing, rebuilt as short essays '
-                    'with six live physics animations—from a 3D Bloch sphere and a 3-qubit QELM-vs-QRC simulator '
-                    'to hardware pulse propagation and finite-shot sampling. Seventy review cards inside the essays '
-                    'feed a spaced-repetition deck saved in your browser.'),
-        'open': 'Open the platform',
-        'shot': ('/assets/projects/qrc-learning.webp', 1200, 760, 'The QRC learning platform: Introduction to quantum reservoir computing with an interactive 5-qubit reservoir animation'),
-    },
-    {
         'name': 'The Most Average Town in Germany',
         'date': '2026-12-29',
         'tagline': 'Which of Germany\u2019s 10,625 towns sits closest to the national average\u2014and what is there when you go?',
@@ -184,6 +170,20 @@ PROJECT_DOCS = [  # cards on /projects/, newest first; the newest three also on 
                     'Everything is saved in your browser, with no account.'),
         'open': 'Open the app',
         'shot': ('/assets/projects/pomodoro.webp', 1200, 800, 'The 100x100 Pomodoro app with its 25:00 timer'),
+    },
+    {
+        'name': 'QRC learning platform',
+        'date': '2026-02',
+        'tagline': 'A five-part interactive book on quantum reservoir computing, with live physics animations and spaced repetition',
+        'url': 'https://eybmits.github.io/qrc-learning-platform/',
+        'code': 'https://github.com/eybmits/qrc-learning-platform',
+        'kicker': 'Learning platform · JavaScript and HTML5 Canvas',
+        'summary': ('A five-part interactive path through quantum reservoir computing, rebuilt as short essays '
+                    'with six live physics animations—from a 3D Bloch sphere and a 3-qubit QELM-vs-QRC simulator '
+                    'to hardware pulse propagation and finite-shot sampling. Seventy review cards inside the essays '
+                    'feed a spaced-repetition deck saved in your browser.'),
+        'open': 'Open the platform',
+        'shot': ('/assets/projects/qrc-learning.webp', 1200, 760, 'The QRC learning platform: Introduction to quantum reservoir computing with an interactive 5-qubit reservoir animation'),
     },
 ]
 
