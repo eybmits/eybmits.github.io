@@ -1,14 +1,21 @@
 {
+  "id": "latest",
   "title": "Learning Rate, Ansatz Parameters or Feature Maps? Remedies for Stalled Training of Data Re-Uploading Circuits",
-  "url": "https://doi.org/10.5281/zenodo.25527633",
   "date": "2026-12-22",
-  "venue": "Zenodo (CERN European Organization for Nuclear Research)",
-  "coauthors": [
+  "status": "conference-paper",
+  "venue": "Zenodo",
+  "authors": [
     "M. Poppel",
+    "M. Baumann",
     "N. Kraus",
     "T. Rohe",
-    "C. Linnhoff–Popien",
+    "C. Linnhoff-Popien",
     "J. Stein"
   ],
-  "summary": "Notebooks, code and results for \"Learning Rate, Ansatz Parameters or Feature Maps?"
+  "takeaway": "",
+  "summary": "",
+  "links": {
+    "code": "https://doi.org/10.5281/zenodo.25527633"
+  },
+  "award": ""
 }

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 444 356" width="888" height="712" role="img" aria-labelledby="title description">
+  <title id="title">Successful runs out of 60 by target degree</title>
+  <desc id="description">One qubit, tuned learning rates, equal parameter counts. A successful run reaches test R² of at least 0.95 after 5,000 steps. At degrees 8, 12, 20, 28, 32, 36 and 40, extra encoding layers succeed in 60, 60, 60, 53, 54, 44 and 32 runs. Extra trainable gates succeed in 58, 52, 49, 40, 27, 22 and 5.</desc>
+  <metadata>Data by M. Poppel, M. Baumann, N. Kraus, T. Rohe, C. Linnhoff-Popien and J. Stein (2026), https://doi.org/10.5281/zenodo.25527634, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Plot of tuned_5k for rot1, fm x2 and gates x2 in notebooks/results/nb_fm8_x64/summary.csv.</metadata>
+  <rect width="444" height="356" fill="white"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#454541">
+    <text x="42" y="27" fill="#2546ba" font-weight="bold">Extra encodings</text>
+    <text x="265" y="27" fill="#aa4916" font-weight="bold">Extra gates</text>
+    <text x="42" y="57">Successful runs out of 60</text>
+    <path d="M42 268H378" stroke="#dededb" stroke-width="2"/>
+    <text x="30" y="275" text-anchor="end">0</text>
+    <path d="M42 204H378" stroke="#dededb" stroke-width="2"/>
+    <text x="30" y="211" text-anchor="end">20</text>
+    <path d="M42 140H378" stroke="#dededb" stroke-width="2"/>
+    <text x="30" y="147" text-anchor="end">40</text>
+    <path d="M42 76H378" stroke="#dededb" stroke-width="2"/>
+    <text x="30" y="83" text-anchor="end">60</text>
+    <text x="42" y="298" text-anchor="middle">8</text>
+    <text x="84" y="298" text-anchor="middle">12</text>
+    <text x="168" y="298" text-anchor="middle">20</text>
+    <text x="252" y="298" text-anchor="middle">28</text>
+    <text x="294" y="298" text-anchor="middle">32</text>
+    <text x="336" y="298" text-anchor="middle">36</text>
+    <text x="378" y="298" text-anchor="middle">40</text>
+    <text x="210" y="337" text-anchor="middle">Target degree</text>
+    <g fill="#aa4916">
+      <polyline points="42,82.4 84,101.6 168,111.2 252,140 294,181.6 336,197.6 378,252" fill="none" stroke="#aa4916" stroke-width="5" stroke-linejoin="round" stroke-dasharray="11 7"/>
+      <rect x="36" y="76.4" width="12" height="12"/>
+      <rect x="78" y="95.6" width="12" height="12"/>
+      <rect x="162" y="105.2" width="12" height="12"/>
+      <rect x="246" y="134" width="12" height="12"/>
+      <rect x="288" y="175.6" width="12" height="12"/>
+      <rect x="330" y="191.6" width="12" height="12"/>
+      <rect x="372" y="246" width="12" height="12"/>
+      <rect x="239" y="13" width="12" height="12"/>
+      <text x="393" y="260" font-size="25" font-weight="bold">5</text>
+    </g>
+    <g fill="#2546ba">
+      <polyline points="42,76 84,76 168,76 252,98.4 294,95.2 336,127.2 378,165.6" fill="none" stroke="#2546ba" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="42" cy="76" r="6.5"/>
+      <circle cx="84" cy="76" r="6.5"/>
+      <circle cx="168" cy="76" r="6.5"/>
+      <circle cx="252" cy="98.4" r="6.5"/>
+      <circle cx="294" cy="95.2" r="6.5"/>
+      <circle cx="336" cy="127.2" r="6.5"/>
+      <circle cx="378" cy="165.6" r="6.5"/>
+      <circle cx="22" cy="19" r="6.5"/>
+      <text x="393" y="173.6" font-size="25" font-weight="bold">32</text>
+    </g>
+  </g>
+</svg>

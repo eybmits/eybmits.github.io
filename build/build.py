@@ -300,32 +300,6 @@ def links_html():
     return '\n'.join(out)
 
 
-def load_latest():
-    """The newest paper, saved by update_latest.py; None if never fetched."""
-    path = os.path.join(CONTENT, 'latest.json')
-    if not os.path.exists(path):
-        return None
-    with open(path) as f:
-        return json.load(f)
-
-
-def latest_byline(lp):
-    who = ('with ' + ', '.join(lp['coauthors'][:-1]) + (' and ' if len(lp['coauthors']) > 1 else '') + lp['coauthors'][-1]) if lp['coauthors'] else ''
-    return ' · '.join(x for x in (who, lp.get('venue')) if x)
-
-
-def latest_html(lp):
-    d = datetime.fromisoformat(lp['date'])
-    meta = ' · '.join(filter(None, (f'New paper, {nice_date(d)}', latest_byline(lp))))
-    out = f'''<div class="item">
-<a class="strong" href="{e(lp["url"])}">{e(lp["title"])}</a>
-<div class="meta">{e(meta)}</div>
-</div>'''
-    if lp.get('summary'):
-        out += f'\n<p>{lp["summary"]}</p>'  # already escaped by update_latest.py
-    return out
-
-
 def home_status(p):
     when = datetime.fromisoformat(p['date']).strftime('%b %Y')
     if p['status'] == 'preprint':
@@ -352,8 +326,8 @@ def home_paper(p):
     return home_item(paper_url(p), p['title'], ' · '.join(meta), p['award'])
 
 
-def home_research():
-    papers = sorted(load_content_json('papers.json'),
+def home_research(papers):
+    papers = sorted(papers,
                     key=lambda p: (p['id'] == HOME_PINNED_PAPER, p['date']), reverse=True)
     items = [home_paper(p) for p in papers[:HOME_COUNT]]
     return '\n'.join(items) + '\n<a class="more" href="/research/">All research</a>'
@@ -384,11 +358,10 @@ def now_branch(label, url, title, summary):
 </details>'''
 
 
-def home_now(posts):
+def home_now(posts, paper):
     branches = []
-    paper = load_latest()
     if paper:
-        branches.append(now_branch('Research', paper['url'] or '/research/', paper['title'],
+        branches.append(now_branch('Research', paper_url(paper), paper['title'],
                                    'Read the paper · ' + nice_date(datetime.fromisoformat(paper['date']))))
     if PROJECT_DOCS:
         project = max(PROJECT_DOCS, key=lambda pr: pr['date'])
@@ -409,7 +382,7 @@ def home_now(posts):
 </section>'''
 
 
-def build_home(posts):
+def build_home(posts, papers):
     writing = '\n'.join(
         home_item(p['url'], p['title'], ' · '.join(post_meta(p)))
         for p in posts[:HOME_COUNT])
@@ -428,9 +401,9 @@ def build_home(posts):
 {links_html()}
 </div>
 </div>
-{home_now(posts)}
+{home_now(posts, papers[0])}
 </section>
-''' + SELECTED_WORK + row('<a href="/research/"><span>Research</span></a>', home_research(), 'spaced', 'research') \
+''' + SELECTED_WORK + row('<a href="/research/"><span>Research</span></a>', home_research(papers), 'spaced', 'research') \
       + row('<a href="/projects/"><span>Projects</span></a>', home_projects(), id='projects') \
       + row('<a href="/posts/"><span>Writing</span></a>', writing + '\n<a class="more" href="/posts/">All writing</a>', id='writing') + CONTACT
     head = f'<link rel="stylesheet" href="/assets/home-prints.css?v={asset_version("home-prints.css")}">\n'
@@ -504,12 +477,11 @@ def build_post(p, posts):
                                                     og_image=og, og_type='article', extra_head=progress))
 
 
-def build_about():
+def build_about(latest):
     with open(os.path.join(CONTENT, 'about.html')) as f:
         body = f.read()
-    lp = load_latest()
-    if lp:
-        body = body.replace('<!--LATEST-->', latest_html(lp))
+    if '<!--LATEST-->' in body:
+        body = body.replace('<!--LATEST-->', home_paper(latest))
     main = f'''<header class="row hero small">
 <div class="label"><a class="portrait-link" href="https://github.com/eybmits" title="GitHub: eybmits"><img class="portrait" src="/assets/me.jpg" alt="Markus Baumann on GitHub" width="136" height="136"></a></div>
 <div class="body"><h1>About</h1></div>
@@ -547,7 +519,12 @@ def paper_url(p):
 
 def paper_actions(p):
     links = p['links']
-    parts = [f'<a href="{e(links[k])}">{label}</a>' for k, label in (('arxiv', 'arXiv'), ('paper', 'Paper'), ('code', 'Code')) if links.get(k)]
+    parts = []
+    if p.get('summary'):
+        parts.append(f'<details><summary>Short abstract</summary><p>{p["summary"]}</p></details>\n')
+    for key, label in (('arxiv', 'arXiv'), ('paper', 'Paper'), ('code', 'Code')):
+        if links.get(key):
+            parts.append(f'<a href="{e(links[key])}">{label}</a>')
     if p['cited']['count']:
         parts.append(f"<span>Cited by {p['cited']['count']}</span>")
     return ''.join(parts)
@@ -573,46 +550,25 @@ def paper_card(p):
 {takeaway}
 <div class="meta">{authors_html(p['authors'])}</div>
 <div class="paper-actions">
-<details><summary>Short abstract</summary><p>{p['summary']}</p></details>
 {paper_actions(p)}
 </div>
 </div>
 {figure}</article>'''
 
 
-def latest_card(lp):
-    date = nice_date(datetime.fromisoformat(lp['date']))
-    summary = lp.get('summary') or ''  # already escaped by update_latest.py
-    # The abstract excerpt can stop at a question mark in the quoted paper title.
-    lead, _, quote = summary.rpartition(' for "')
-    if lead and quote and lp['title'].startswith(quote):
-        summary = lead + ' for this paper.'
-    byline = latest_byline(lp)
-    description = f'<p>{summary}</p>\n' if summary else ''
-    meta = (f'<details><summary>Publication details</summary><p>{e(byline)}</p></details>'
-            if byline else '')
-    return f'''<article class="feature paper nofig">
-<div class="feature-text">
-<div class="kicker">New paper · {date}</div>
-<h3><a href="{e(lp['url'])}">{e(lp['title'])}</a></h3>
-{description}{meta}</div>
-</article>'''
-
-
 def glance(items):
     return '<div class="glance">' + ''.join(f'<div><b>{v}</b><span>{e(l)}</span></div>' for v, l in items) + '</div>'
 
 
-def latest_if_new(papers):
-    """The newest paper found by update_latest.py, if papers.json does not list it yet."""
-    lp = load_latest()
-    if not lp:
-        return None
-    ids = {p['links'].get('arxiv', '').rsplit('/', 1)[-1] for p in papers} - {''}
-    titles = {p['title'].lower() for p in papers}
-    if lp.get('url', '').rsplit('/', 1)[-1] in ids or lp['title'].lower() in titles:
-        return None
-    return lp
+def load_papers():
+    """Use the curated card when OpenAlex also reports the same work."""
+    papers = load_content_json('papers.json')
+    if os.path.exists(os.path.join(CONTENT, 'latest.json')):
+        latest = load_content_json('latest.json')
+        if not any(p['title'].casefold() == latest['title'].casefold()
+                   or paper_url(latest) in p['links'].values() for p in papers):
+            papers.append(latest)
+    return sorted(papers, key=lambda p: p['date'], reverse=True)
 
 
 def cites_by_year(by_year):
@@ -644,27 +600,26 @@ if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-
 ''')
 
 
-def build_research():
-    papers = load_content_json('papers.json')
+def build_research(papers):
     cites = load_content_json('citations.json')  # saved by update_citations.py
     for p in papers:
         p['cited'] = cites['papers'].get(p['id'], {'count': 0, 'by_year': {}})
-    first = [p for p in papers if p['authors'][0] == ME]
-    co = [p for p in papers if p['authors'][0] != ME]
+    newest = papers[0]
+    first = [p for p in papers[1:] if p['authors'][0] == ME]
+    co = [p for p in papers[1:] if p['authors'][0] != ME]
+    first_count = sum(p['authors'][0] == ME for p in papers)
     as_of = datetime.fromisoformat(cites['as_of'])
     counts = sorted((p['cited']['count'] for p in papers), reverse=True)
     h_index = sum(n > i for i, n in enumerate(counts))
     since = min(datetime.fromisoformat(p['date']).year for p in papers)
     by_year = {y: sum(p['cited']['by_year'].get(str(y), 0) for p in papers) for y in range(since, as_of.year + 1)}
-    numbers = glance([(len(papers), 'Papers'), (sum(counts), 'Citations'), (h_index, 'h-index'), (len(first), 'First author')])
+    numbers = glance([(len(papers), 'Papers'), (sum(counts), 'Citations'), (h_index, 'h-index'), (first_count, 'First author')])
     per_year = cites_by_year(by_year)
     note = (f'<div class="sources"><span><a href="{OPENALEX}">OpenAlex</a> &nbsp; · &nbsp; '
             f'<time datetime="{as_of.date()}">{nice_date(as_of)}</time></span>'
             f'<a href="{SCHOLAR}" rel="me">Google Scholar</a></div>')
     rows = row('At a glance', f'<div class="glance-wrap">{numbers}{per_year}</div>{note}', 'overview')
-    lp = latest_if_new(papers)
-    if lp:
-        rows += row('Newest', '<div class="cards">' + latest_card(lp) + '</div>')
+    rows += row('Newest', '<div class="cards">' + paper_card(newest) + '</div>')
     rows += row('First author', '<div class="cards">\n' + '\n'.join(paper_card(p) for p in first) + '\n</div>')
     rows += row('Co-author', '<div class="cards">\n' + '\n'.join(paper_card(p) for p in co) + '\n</div>', 'last')
     main = hero('Research', 'All my papers in quantum computation, information theory and physics, each with a short summary and links to the paper and its code.') + rows
@@ -785,12 +740,13 @@ def build_feeds(posts):
 
 def main():
     posts = load_posts()
-    build_home(posts)
+    papers = load_papers()
+    build_home(posts, papers)
     build_posts_index(posts)
     for p in posts:
         build_post(p, posts)
-    build_about()
-    build_research()
+    build_about(papers[0])
+    build_research(papers)
     build_projects()
     build_404()
     build_redirects()

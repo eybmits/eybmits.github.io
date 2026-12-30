@@ -1,5 +1,34 @@
 [
  {
+  "id": "reuploading-remedies",
+  "takeaway": "On one qubit, extra encoding layers helped more than extra trainable gates.",
+  "short": "Training data re-uploading circuits",
+  "date": "2026-12-22",
+  "status": "conference-paper",
+  "venue": "QAIO 2027",
+  "group": "QAIO",
+  "title": "Learning Rate, Ansatz Parameters or Feature Maps? Remedies for Stalled Training of Data Re-Uploading Circuits",
+  "authors": [
+   "M. Poppel",
+   "M. Baumann",
+   "N. Kraus",
+   "T. Rohe",
+   "C. Linnhoff-Popien",
+   "J. Stein"
+  ],
+  "summary": "We compared three ways to reduce training failures in circuits with one to four qubits. In one test, we tuned the learning rate for two single-qubit circuits with 246 parameters each. After 5,000 steps on degree-40 targets, 32 of 60 runs reached a test <i>R</i>² of at least 0.95 with extra encoding layers, compared with 5 of 60 with extra gates.",
+  "links": {
+   "code": "https://doi.org/10.5281/zenodo.25527633"
+  },
+  "figure": {
+   "src": "/assets/figures/papers/reuploading-remedies.svg",
+   "alt": "Single-qubit runs reaching a test R² of 0.95 in 5,000 steps. Extra encoding layers outperform extra trainable gates at every tested target degree from 8 to 40.",
+   "w": 444,
+   "h": 356
+  },
+  "award": ""
+ },
+ {
   "id": "hidden-matching",
   "takeaway": "The message size grows with the number of questions, even with shared entanglement.",
   "short": "Hidden Matching",

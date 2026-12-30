@@ -69,7 +69,7 @@
 <section class="row overview">
 <h2 class="label">At a glance</h2>
 <div class="body">
-<div class="glance-wrap"><div class="glance"><div><b>20</b><span>Papers</span></div><div><b>21</b><span>Citations</span></div><div><b>3</b><span>h-index</span></div><div><b>11</b><span>First author</span></div></div><figure class="cites" role="img" aria-label="Citations per year: 2025: 0; 2026: 21"><div class="cy-plot"><div class="cy" style="--f:0.000;--index:0" title="2025: 0 citations"><b>0</b><i></i></div><div class="cy" style="--f:1.000;--index:1" title="2026: 21 citations"><b>21</b><i></i></div></div><div class="cy-years"><span>2025</span><span>2026</span></div><figcaption>Citations per year</figcaption></figure>
+<div class="glance-wrap"><div class="glance"><div><b>21</b><span>Papers</span></div><div><b>21</b><span>Citations</span></div><div><b>3</b><span>h-index</span></div><div><b>11</b><span>First author</span></div></div><figure class="cites" role="img" aria-label="Citations per year: 2025: 0; 2026: 21"><div class="cy-plot"><div class="cy" style="--f:0.000;--index:0" title="2025: 0 citations"><b>0</b><i></i></div><div class="cy" style="--f:1.000;--index:1" title="2026: 21 citations"><b>21</b><i></i></div></div><div class="cy-years"><span>2025</span><span>2026</span></div><figcaption>Citations per year</figcaption></figure>
 <script>
 // On short screens, wait until the chart scrolls into view.
 if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
@@ -89,12 +89,18 @@ if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-
 <section class="row">
 <h2 class="label">Newest</h2>
 <div class="body">
-<div class="cards"><article class="feature paper nofig">
+<div class="cards"><article class="feature paper" id="reuploading-remedies">
 <div class="feature-text">
-<div class="kicker">New paper · 22 Dec 2026</div>
+<div class="kicker">QAIO 2027</div>
 <h3><a href="https://doi.org/10.5281/zenodo.25527633">Learning Rate, Ansatz Parameters or Feature Maps? Remedies for Stalled Training of Data Re-Uploading Circuits</a></h3>
-<p>Notebooks, code and results for this paper.</p>
-<details><summary>Publication details</summary><p>with M. Poppel, N. Kraus, T. Rohe, C. Linnhoff–Popien and J. Stein · Zenodo (CERN European Organization for Nuclear Research)</p></details></div>
+<p>On one qubit, extra encoding layers helped more than extra trainable gates.</p>
+<div class="meta">M. Poppel, <span class="self">M. Baumann</span>, N. Kraus, T. Rohe, C. Linnhoff-Popien and J. Stein</div>
+<div class="paper-actions">
+<details><summary>Short abstract</summary><p>We compared three ways to reduce training failures in circuits with one to four qubits. In one test, we tuned the learning rate for two single-qubit circuits with 246 parameters each. After 5,000 steps on degree-40 targets, 32 of 60 runs reached a test <i>R</i>² of at least 0.95 with extra encoding layers, compared with 5 of 60 with extra gates.</p></details>
+<a href="https://doi.org/10.5281/zenodo.25527633">Code</a>
+</div>
+</div>
+<a class="feature-fig" href="/assets/figures/papers/reuploading-remedies.svg" title="Open the figure"><img src="/assets/figures/papers/reuploading-remedies.svg" alt="Single-qubit runs reaching a test R² of 0.95 in 5,000 steps. Extra encoding layers outperform extra trainable gates at every tested target degree from 8 to 40." width="444" height="356" loading="lazy"></a>
 </article></div>
 </div>
 </section>
